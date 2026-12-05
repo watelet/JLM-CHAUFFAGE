@@ -17,7 +17,7 @@ Vérifier sur cet espace, sans modifier les services existants :
 - la disponibilité d’un HTTPS valide et d’une destination de préproduction distincte ;
 - la possibilité de servir le domaine final, les modalités de sauvegarde et le retour arrière.
 
-Ne pas publier dans GitHub les identifiants de contrat, serveurs ou comptes SFTP, captures privées du compte, mots de passe, clés ou données de formulaires. Aucun changement de contrat, d’hébergement ou de DNS n’a été réalisé dans ce lot.
+Ne pas publier dans GitHub les identifiants de contrat, serveurs ou comptes SFTP, captures privées du compte, mots de passe, clés ou données de formulaires. Un nouveau sous-domaine de préproduction a été raccordé au dossier isolé ; les enregistrements des services existants ont été préservés. Aucun transfert de domaine ni changement de contrat n’a été effectué. Voir le [bilan d’activation](etat-refonte.md) pour les résultats et les points encore ouverts.
 
 ## 2. Construire et vérifier localement
 
