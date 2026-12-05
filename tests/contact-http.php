@@ -74,7 +74,20 @@ function httpRequest(string $base, string $method = 'POST', ?array $payload = nu
             $headers[strtolower(trim($name))] = trim($value);
         }
     }
-    return ['status' => (int) $match[1], 'headers' => $headers, 'body' => json_decode($raw, true, 16, JSON_THROW_ON_ERROR)];
+    try {
+        $body = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+    } catch (JsonException $exception) {
+        throw new RuntimeException('Local HTTP ' . $match[1] . ' returned invalid JSON: ' . substr($raw, 0, 300), 0, $exception);
+    }
+    return ['status' => (int) $match[1], 'headers' => $headers, 'body' => $body];
+}
+
+function httpStartupFailure(string $reason, string $lastProbe, string $logPath): RuntimeException
+{
+    // Both the response and log belong to this isolated fixture; no real configuration is loaded.
+    $log = is_file($logPath) ? file_get_contents($logPath) : false;
+    return new RuntimeException($reason . "\nLast loopback probe: " . $lastProbe
+        . "\nLocal PHP server log:\n" . ($log === false ? '(unavailable)' : substr($log, -2500)));
 }
 
 function startHttpServer(string $configPath, string $documentRoot, string $collector, string $logPath): array
@@ -90,12 +103,19 @@ function startHttpServer(string $configPath, string $documentRoot, string $colle
     if ($address === false || !preg_match('~^127\.0\.0\.1:[0-9]+$~D', $address)) {
         throw new RuntimeException('Unexpected local server address.');
     }
-    $sendmailCommand = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($collector);
+    // -d values pass through PHP's INI parser: a leading shell quote is consumed there.
+    // Restrict these generated absolute paths to shell-safe characters before joining them.
+    foreach ([PHP_BINARY, $collector] as $path) {
+        if (!preg_match('~^/[a-zA-Z0-9_./-]+$~D', $path)) {
+            throw new RuntimeException('The local collector requires shell-safe absolute fixture paths.');
+        }
+    }
+    $sendmailCommand = PHP_BINARY . ' ' . $collector;
     $guard = dirname($collector) . '/require-local-transport.php';
     file_put_contents($guard, '<?php if (ini_get("sendmail_path") !== ' . var_export($sendmailCommand, true)
-        . ') { http_response_code(503); echo "{}"; exit; }');
+        . ') { http_response_code(503); echo \'{"error":"local_transport_guard_mismatch"}\'; exit; }');
     chmod($guard, 0600);
-    $command = [PHP_BINARY, '-d', 'display_errors=0', '-d', 'log_errors=0', '-d', 'opcache.enable_cli=0',
+    $command = [PHP_BINARY, '-d', 'display_errors=0', '-d', 'log_errors=1', '-d', 'opcache.enable_cli=0',
         '-d', 'auto_prepend_file=' . $guard, '-d', 'mail.force_extra_parameters=', '-d', 'sendmail_path=' . $sendmailCommand,
         '-S', $address, '-t', $documentRoot];
     $environment = getenv();
@@ -109,20 +129,28 @@ function startHttpServer(string $configPath, string $documentRoot, string $colle
     $servers[] = $process;
     $base = 'http://' . $address;
     $deadline = microtime(true) + 5;
+    $lastProbe = '(not attempted)';
     do {
         if (!proc_get_status($process)['running']) {
-            throw new RuntimeException('The local PHP server exited before becoming ready.');
+            throw httpStartupFailure('The local PHP server exited before becoming ready.', $lastProbe, $logPath);
         }
+        $response = null;
         try {
-            if (httpRequest($base, 'GET')['status'] === 405) {
-                return ['process' => $process, 'base' => $base];
-            }
+            $response = httpRequest($base, 'GET');
         } catch (Throwable $exception) {
             // Startup only: the server may not yet be listening.
+            $lastProbe = $exception->getMessage();
+        }
+        if ($response !== null) {
+            if ($response['status'] === 405) {
+                return ['process' => $process, 'base' => $base];
+            }
+            $lastProbe = 'HTTP ' . $response['status'] . ' ' . substr(json_encode($response['body'], JSON_THROW_ON_ERROR), 0, 300);
+            throw httpStartupFailure('The local PHP endpoint returned an unexpected readiness response.', $lastProbe, $logPath);
         }
         usleep(25000);
     } while (microtime(true) < $deadline);
-    throw new RuntimeException('The local PHP endpoint did not become ready.');
+    throw httpStartupFailure('The local PHP endpoint did not become ready.', $lastProbe, $logPath);
 }
 
 function capturedMessages(string $path): array
