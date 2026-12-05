@@ -123,6 +123,7 @@ try {
         ['commune' => ''],
         ['nom' => ['unexpected array']],
         ['message' => 'court'],
+        ['message' => str_repeat('a', 19)],
         ['message' => str_repeat('é', 5001)],
         ['besoin' => 'unknown'],
         ['requestId' => '../../state'],
@@ -132,6 +133,7 @@ try {
         $answer = handle(server(), jsonBody($invalid), fixture('validation-' . $index), $never, $clock);
         expect($answer['status'] === 422 && !$answer['body']['ok'] && isset($answer['body']['errors']), 'Invalid fields must fail validation without sending.');
     }
+    expect(handle(server(), jsonBody(['message' => str_repeat('a', 20)]), fixture('message-minimum'), $transport, $clock)['status'] === 200, 'A message of exactly 20 characters is valid, matching the browser constraint.');
     foreach (['{', '[]', 'null', 'true'] as $invalidJson) {
         expect(handle(server(), $invalidJson, fixture('json'), $never, $clock)['status'] === 400, 'Invalid JSON shape must be refused.');
     }
@@ -157,9 +159,11 @@ try {
         $uncertainCount++;
         throw new RuntimeException('Simulated shutdown after an uncertain transport result');
     };
-    expect(handle(server(), jsonBody(), $uncertainConfig, $uncertain, $clock)['status'] === 503, 'An ambiguous transport result fails closed.');
+    $uncertainFirst = handle(server(), jsonBody(), $uncertainConfig, $uncertain, $clock);
+    expect($uncertainFirst['status'] === 503 && isset($uncertainFirst['body']['reference']), 'An ambiguous transport result fails closed and immediately exposes its reference.');
     $uncertainRetry = handle(server(), jsonBody(), $uncertainConfig, $uncertain, $clock);
     expect($uncertainRetry['status'] === 503 && $uncertainCount === 1 && isset($uncertainRetry['body']['reference']), 'A pending request must not be sent twice after a network/process problem.');
+    expect($uncertainRetry['body']['reference'] === $uncertainFirst['body']['reference'], 'The first ambiguous response and its retry must expose the same reference.');
 
     $rateConfig = fixture('rate');
     $newId = static fn (int $number): string => sprintf('8cd580a4-e7e0-4adc-989b-%012d', $number);

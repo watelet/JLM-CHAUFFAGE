@@ -50,6 +50,7 @@ L’aperçu s’ouvre sur `http://127.0.0.1:8766`. Il affiche une version de tra
 ```sh
 node --test tests/*.test.mjs
 php tests/contact.php
+php tests/contact-http.php # véritable point d’entrée PHP, transport capturé localement
 node tests/apache-routing.mjs # Apache local, chemins configurables dans le guide
 node scripts/package-ionos.mjs # après la construction de dist/
 ```
@@ -61,6 +62,7 @@ node scripts/package-ionos.mjs # après la construction de dist/
 - [Formulaire et configuration privée](docs/formulaire-ionos.md)
 - [Préparation du déploiement IONOS](docs/deploiement-ionos.md)
 - [Paquet de préproduction et vérification Apache](docs/preparation-ionos.md)
+- [Mesures Lighthouse mobiles et limites des contrôles locaux](docs/verification-locale.md)
 
 La commande `node scripts/build.mjs --production` refuse volontairement une livraison tant que les 17 URL n’ont pas leur contenu et que les prérequis de publication ne sont pas validés. Aucune automatisation ne déploie le site public. Le paquet IONOS est verrouillé par défaut et ne contient aucun secret. Les secrets, la configuration réelle et les messages des clients restent hors GitHub.
 

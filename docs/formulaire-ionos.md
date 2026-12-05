@@ -43,7 +43,7 @@ IONOS impose un `From` appartenant à un domaine du **contrat d’hébergement q
 | `telephone` | Numéro de 7 à 15 chiffres, au plus 30 caractères avec espaces, `+`, points, tirets et parenthèses. Facultatif si l’e-mail est valide. |
 | `commune` | Texte de 2 à 100 caractères : commune ou code postal. |
 | `besoin` | `chauffage`, `pac`, `climatisation`, `plomberie`, `ventilation` ou `autre`. |
-| `message` | Texte de 10 à 5 000 caractères ; retours à la ligne autorisés. |
+| `message` | Texte de 20 à 5 000 caractères ; retours à la ligne autorisés. |
 | `website` | Champ antispam qui doit rester vide. Une valeur non vide est refusée, jamais traitée comme un succès. |
 | `requestId` | UUID de la tentative, par exemple produit par `crypto.randomUUID()`. Conserver cette même valeur et le même contenu pendant les reprises réseau de cette tentative. |
 
@@ -85,9 +85,11 @@ Réponse de validation :
 - Les entrées expirent logiquement à 1 heure pour la fréquence et à 24 heures pour l’idempotence. Elles sont supprimées lors d’une écriture ultérieure du fichier d’état. En l’absence totale de trafic, le fichier peut donc conserver des empreintes expirées : prévoir un nettoyage de maintenance si une suppression physique à heure fixe est requise. Ne jamais effacer les entrées actives ou changer le secret pendant les 24 heures de protection, ce qui ferait perdre la détection des doublons.
 - Aucune exception ni donnée personnelle n’est journalisée par le code applicatif. Les journaux du serveur Web et du transport de l’hébergeur relèvent de leur configuration et de la politique de conservation retenue.
 
-L’interface doit désactiver le bouton pendant l’envoi, garder le UUID après un échec réseau, préserver la saisie en cas d’erreur et ne générer une nouvelle référence que pour une nouvelle demande explicite. Une erreur 503 avec référence d’envoi incertaine doit inviter à contacter JLM avec cette référence, plutôt qu’à envoyer immédiatement une nouvelle demande.
+L’interface empêche les doubles clics et conserve le contenu ainsi que l’UUID après un échec réseau, un délai expiré, une réponse illisible ou une erreur avec référence d’envoi incertaine. Les champs restent consultables mais ne sont plus modifiables ; « Réessayer la même demande » rejoue exactement cette tentative. Une réponse incertaine avec référence invite à appeler JLM pour vérifier la réception. Un refus initial sans envoi possible laisse la saisie modifiable. Après acceptation du service d’envoi, le bouton « Faire une nouvelle demande » réinitialise explicitement le formulaire et son identifiant ; aucun nouvel envoi ne part automatiquement.
 
 ## Vérification sans envoi réel
+
+`php tests/contact-http.php` complète les tests de bibliothèque par le véritable point d’entrée HTTP : configuration privée, validation, origine, contenu MIME, référence et rejeu sans double transmission. Le transport natif est obligatoirement remplacé par un collecteur local ; aucun message ne quitte l’environnement de test. Ce test ne valide ni les règles Apache ni une réception dans la boîte IONOS.
 
 ```sh
 php -l server/contact.php
@@ -97,7 +99,7 @@ php -l tests/contact.php
 php tests/contact.php
 ```
 
-La bibliothèque accepte une fonction d’envoi injectée et une horloge contrôlée. Les tests simulent validation, refus, indisponibilité, conflit de contenu, reprise après réponse perdue, verrou concurrent, exception avec résultat incertain, quotas et expiration. Ils vérifient aussi l’absence de contenu personnel dans le stockage technique. **Aucun test n’utilise le transport réel.** PHP n’était pas disponible sur le poste de préparation ; ces commandes doivent être exécutées par la CI PHP 8.2 avant publication.
+La bibliothèque accepte une fonction d’envoi injectée et une horloge contrôlée. Les tests simulent validation, refus, indisponibilité, conflit de contenu, reprise après réponse perdue, verrou concurrent, exception avec résultat incertain, quotas et expiration. Ils vérifient aussi l’absence de contenu personnel dans le stockage technique. **Aucun test n’utilise le transport réel.** PHP n’était pas disponible sur le poste de préparation ; ces commandes sont exécutées par la CI PHP 8.3 avant publication. Les scénarios JavaScript de `tests/contact-browser.test.mjs` exercent le véritable script avec un DOM et un transport simulés, sans navigateur réel ni email ; ils complètent les contrôles manuels dans Chrome.
 
 ## Recette sur le domaine publié
 

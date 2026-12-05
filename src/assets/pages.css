@@ -3,3 +3,13 @@
 
 .article-summary{background:#fff;border-top:4px solid var(--orange);padding:30px;border-radius:4px;box-shadow:0 12px 30px #173b5008}.article-summary ol{padding-left:22px;margin-top:16px}.article-summary li{padding:9px 0;color:var(--action);line-height:1.55}.article-summary a{text-underline-offset:4px}.service-hero-editorial .service-hero-grid{grid-template-columns:1.4fr 1fr}.article-section a,.project-aside a{overflow-wrap:anywhere}.aside-links{border-top:1px solid var(--line);margin-top:24px;padding-top:8px;font-size:.9rem}.article-section:target{scroll-margin-top:24px}.article-section:target h2{color:var(--action)}
 @media(max-width:800px){.service-hero-editorial .service-hero-grid{grid-template-columns:1fr}.article-summary{padding:24px}.service-hero h1{overflow-wrap:break-word}}
+
+/* Match link/button focus, including programmatically focused form feedback. */
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+#form-status:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--white);
+}

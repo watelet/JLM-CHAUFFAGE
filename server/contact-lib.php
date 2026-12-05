@@ -51,7 +51,7 @@ function validate(array $input): array
         }
         $data[$field] = trim(str_replace(["\r\n", "\r"], "\n", $value));
     }
-    foreach (['nom' => [2, 100], 'commune' => [2, 100], 'message' => [10, 5000]] as $field => [$min, $max]) {
+    foreach (['nom' => [2, 100], 'commune' => [2, 100], 'message' => [20, 5000]] as $field => [$min, $max]) {
         $length = textLength($data[$field]);
         if ($length < $min || $length > $max) {
             $errors[$field] = "Saisissez entre $min et $max caractères.";
@@ -264,6 +264,7 @@ function handle(array $server, string $rawBody, array $config, callable $sendMai
         fclose($lock);
         return response(503, 'Une demande est en cours de traitement. Réessayez avec la même référence.', [], ['Retry-After' => '3']);
     }
+    $reservedReference = null;
     try {
         $now = $clock === null ? time() : $clock();
         if (!is_int($now) || $now < 0) {
@@ -310,6 +311,7 @@ function handle(array $server, string $rawBody, array $config, callable $sendMai
         if (!writeState($directory, $state)) {
             return unavailable();
         }
+        $reservedReference = $reference;
         $body = "Nouvelle demande depuis le site JLM CHAUFFAGE\n"
             . "Référence : $reference\n"
             . "Nom : {$data['nom']}\n"
@@ -341,6 +343,9 @@ function handle(array $server, string $rawBody, array $config, callable $sendMai
         return response(200, 'Votre demande a été transmise au service d’envoi.', ['reference' => $reference]);
     } catch (\Throwable $exception) {
         // No exception text or personal data is logged or returned.
+        if ($reservedReference !== null) {
+            return response(503, 'Le résultat de cet envoi doit être vérifié. Contactez-nous avec cette référence.', ['reference' => $reservedReference]);
+        }
         return unavailable();
     } finally {
         flock($lock, LOCK_UN);

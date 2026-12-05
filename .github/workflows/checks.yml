@@ -17,3 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: php -l server/contact.php && php -l server/contact-lib.php && php tests/contact.php
+      - run: php -l tests/contact-http.php && php tests/contact-http.php

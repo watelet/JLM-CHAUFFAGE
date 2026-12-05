@@ -10,3 +10,61 @@
 .brand img{width:100%;height:auto}.eyebrow,.hero-copy .eyebrow{font-size:14px;letter-spacing:.065em}.service-number{font-size:14px;letter-spacing:.035em}.photo-caption p>span{font-size:14px;line-height:1.55}.hero-detail,.steps p,.section-heading>p{font-size:16px}.reassurance,.reassurance b,.topline{font-size:14px}.contact-details span{font-size:14px}.footer-bottom{font-size:12px}.hero-actions .text-link{font-size:15px}
 
 .skip-link:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;white-space:nowrap}
+
+/* Two colours keep the focus indicator visible on both light and dark panels. */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--white);
+}
+
+@media (max-width: 800px) {
+  :root {
+    /* 46px control + 22px vertical padding + 1px border, plus device inset. */
+    --mobile-actions-clearance: calc(69px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: var(--mobile-actions-clearance);
+  }
+  :where(a, button, input, select, textarea, [tabindex]):focus {
+    /* Extra room for the two focus rings above the fixed contact bar. */
+    scroll-margin-top: 12px;
+    scroll-margin-bottom: 12px;
+  }
+  .footer-bottom {
+    padding-bottom: max(110px, calc(var(--mobile-actions-clearance) + 24px));
+  }
+}
+
+/* Preserve native hidden behaviour even for controls styled as flex buttons. */
+[hidden] {
+  display: none !important;
+}
+.button-secondary {
+  margin-top: 12px;
+  background: var(--white);
+  color: var(--action);
+  border-color: var(--action);
+}
+.button-secondary:hover {
+  background: var(--pale);
+  color: var(--ink);
+}
+
+/* Navigation remains available until the menu script has initialized. */
+@media (max-width: 800px) {
+  .menu-toggle {
+    display: none;
+  }
+  .navigation {
+    display: flex;
+    flex-direction: column;
+  }
+  .navigation-ready .menu-toggle {
+    display: flex;
+  }
+  .navigation-ready .navigation:not(.is-open) {
+    display: none;
+  }
+}

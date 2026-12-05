@@ -19,6 +19,7 @@ document.addEventListener('keydown', event => {
 matchMedia('(min-width: 801px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });
+document.documentElement.classList.add('navigation-ready');
 
 document.addEventListener('click', event => {
   if (event.target.closest('a[href^="tel:"]')) window.dispatchEvent(new CustomEvent('clic_telephone'));
