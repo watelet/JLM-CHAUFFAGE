@@ -18,7 +18,7 @@ Le commanditaire a confirmé la conservation des devis pendant **un an** et l’
 - Le formulaire PHP reste celui vérifié au premier lot (58 assertions avec transport fictif). La suite GitHub Actions contrôle à nouveau sa syntaxe et ses tests à chaque mise à jour.
 - Le rendu de production et son sitemap de 17 canoniques sont vérifiés en mémoire ; aucune validation d’exploitation n’est forcée pour fabriquer une version publiable.
 
-Les rapports locaux restent sous `.local/`, hors dépôt. Les objectifs Lighthouse et l’accessibilité complète sur la cible finale restent à mesurer conformément au cahier des charges. Aucun email réel envoyé et aucune réception en production vérifiée dans ce lot.
+Les rapports locaux restent sous `.local/`, hors dépôt. Les objectifs Lighthouse et l’accessibilité complète sur la cible finale restent à mesurer conformément au cahier des charges. Aucun email réel n’a encore été envoyé par le nouveau formulaire PHP et aucune réception de la refonte en production n’est vérifiée. Le test séparé du site actuel est décrit ci-dessous.
 
 ## Préparation IONOS effectuée
 
@@ -32,7 +32,19 @@ Une configuration réelle `private/contact.php` a été créée séparément et 
 
 Le nouveau sous-domaine `preprod.jlm-chauffage.fr` a été créé et connecté uniquement à `jlm-refonte-preproduction/public`. IONOS confirme le raccordement. Les 17 enregistrements existants du domaine principal, dont les MX, SPF et DKIM, ont été comparés avant/après et sont inchangés. La configuration privée reste hors de la racine du sous-domaine. Les accès HTTP à la préproduction et à la configuration privée restent refusés (403) ; aucune page n’est ouverte aux visiteurs.
 
-La destination `info@jlm-chauffage.fr` est une redirection email existante, vérifiée dans IONOS. Ses destinataires ont été relevés en privé pour la recette ; aucun réglage de messagerie n’a été modifié. La session d’administration IONOS ne donne pas accès au contenu des boîtes : une connexion au webmail destinataire est encore nécessaire. Aucun test réel n’a été envoyé et aucune réception n’est déclarée acquise.
+La destination `info@jlm-chauffage.fr` est une redirection email existante, vérifiée dans IONOS. Aucun réglage de messagerie n’a été modifié. Le commanditaire s’est connecté au webmail destinataire, puis a autorisé le contrôle reCAPTCHA et l’envoi du test le 5 décembre 2026.
+
+### Test du formulaire actuel
+
+Le message `JLM-TEST-20261205-RECEPTION-01` a été soumis une seule fois depuis la page `/contact` du site MyWebsite actuellement public. Le site a affiché sa confirmation d’envoi. Le courriel correspondant a été ouvert dans la boîte de réception à **13 h 58 le 5 décembre 2026** : identité de test, adresse, consentement et texte attendu sont présents. L’expéditeur est `no-reply@website-editor.net`, le destinataire affiché est `contact@jlm-chauffage.fr` et l’adresse de réponse est `info@jlm-chauffage.fr` (adresse saisie pour cet essai).
+
+Ce résultat valide le circuit du **formulaire actuel vers contact**, et ne démontre ni une livraison à `info@jlm-chauffage.fr`, ni l’exécution du nouveau formulaire PHP.
+
+### Test séparé de l’adresse info
+
+Un second message technique, référencé `JLM-TEST-20261205-INFO-02`, a été adressé à `info@jlm-chauffage.fr` depuis le webmail. Il a été retrouvé puis ouvert dans la **boîte de réception de contact à 14 h 01 le 5 décembre 2026**, avec `info@jlm-chauffage.fr` comme destinataire affiché et le contenu de test attendu. Cette réception vérifie l’acheminement de l’adresse info vers cette boîte dans le cadre d’un envoi depuis IONOS ; la livraison vers les autres destinataires de la redirection n’a pas été contrôlée.
+
+Ces deux essais sont distincts. Ils ne constituent pas une recette du nouveau formulaire PHP. La recette de la refonte reste ouverte jusqu’à son test réel sur l’hébergement sécurisé puis immédiatement après publication.
 
 ### HTTPS et rattachement : points non résolus
 
@@ -40,7 +52,18 @@ Le domaine email préexistant n’a pas été réutilisé. Le nouveau sous-domai
 
 Le compte possède un certificat **SSL Starter Wildcard pour `*.jlm-chauffage.com`**, actuellement sécurisé et lié au domaine du site existant. Pour les sous-domaines `.com`, l’interface confirme l’absence d’espace Web dans leur contrat et propose un transfert de domaine ; cette opération n’a pas été effectuée. Le certificat existant n’a été ni réaffecté, ni révoqué, ni réémis.
 
-Après filtrage sur le contrat cible Pack Email, l’interface SSL n’affiche aucun certificat disponible et propose un achat. L’offre SSL Starter Wildcard consultée le 5 décembre 2026 est de **85 € HT/an, soit 102 € TTC/an, avec engagement minimal de douze mois**, sans options supplémentaires. Une autorisation explicite de cette dépense a été demandée ; aucune commande ni acceptation des conditions de vente n’a été effectuée à ce stade. Une éventuelle autre offre accordée par IONOS reste à qualifier, sans supposer qu’elle existe.
+Après filtrage sur le contrat cible Pack Email, l’interface SSL n’affiche aucun certificat disponible et propose un achat. L’offre SSL Starter Wildcard consultée le 5 décembre 2026 est de **85 € HT/an, soit 102 € TTC/an, avec engagement minimal de douze mois**, sans options supplémentaires. **Le commanditaire a refusé cette dépense et demandé une alternative gratuite.** Aucune commande ni acceptation des conditions de vente n’a été effectuée.
+
+### Recherche d’une solution gratuite
+
+- **Let’s Encrypt sur l’espace actuel : non validé.** Obtenir un certificat gratuit ne permet pas de l’installer si l’hébergement ne donne pas accès à la configuration TLS. IONOS indique que les certificats autogérés ne sont pas utilisables avec ses contrats Hébergement ; aucune fonction d’import n’a été trouvée sur le Pack Email. La documentation ACME IONOS vise les produits Serveur. [Limite des certificats autogérés](https://www.ionos.fr/assistance/certificats-ssl/avant-linstallation/que-sont-les-certificats-ssl-geres-par-vous-meme/)
+- **Adresse technique : échec réel HTTPS**, avant toute réponse HTTP, avec validation normale du certificat et sans contournement. Elle ne constitue pas une solution HTTPS utilisable. La mention historique d’un proxy SSL dans les journaux IONOS ne démontre ni sa disponibilité actuelle ni sa gratuité sur ce contrat.
+- **Droit SSL inclus : non confirmé par IONOS.** Sur autorisation du commanditaire, la demande a été envoyée à l’assistant IONOS le 5 décembre 2026 : activation HTTPS gratuite sur l’espace existant, sans achat, transfert de domaine, changement de contrat, réaffectation du certificat `.com`, modification de MyWebsite ou de la messagerie. L’assistant a reconnu ne pas pouvoir vérifier précisément le contrat. La relance pour obtenir un conseiller humain ou un dossier n’a fourni qu’un contact téléphonique. Aucune référence de dossier, activation ou gratuité n’est confirmée. L’offre payante suggérée dans la réponse n’a pas été suivie.
+- **Netlify Free : alternative techniquement crédible, non choisie ni déployée.** Usage professionnel permis, HTTPS sur une adresse `netlify.app` et certificat automatique sur domaine personnalisé, avec domaine et emails pouvant rester chez IONOS. Il faudrait adapter le formulaire PHP à Netlify Forms et modifier les règles de routage pour cet hébergeur. La préproduction privée par connexion du propriétaire est proposée sur Free ; les nouveaux sites publics Free affichent un badge Netlify. [Usage professionnel](https://www.netlify.com/solutions/web-applications/), [HTTPS](https://docs.netlify.com/manage/domains/secure-domains-with-https/https-ssl/), [visibilité privée](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/), [badge](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/)
+
+Le plan Netlify Free actuel prévoit 300 crédits mensuels avec plafond strict et suspension en cas d’épuisement, sans recharge automatique ; les formulaires sont annoncés gratuits et illimités sur les plans à crédits. La notification vers l’adresse JLM requiert un destinataire membre de l’équipe ou une confirmation email, dont la disponibilité doit être contrôlée dans le compte. Les demandes seraient également stockées chez Netlify : l’information de confidentialité et la suppression au bout d’un an devraient être adaptées. Les garanties anti-doublons du PHP actuel ne seraient pas transférées automatiquement. [Tarification](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/), [limites](https://docs.netlify.com/manage/accounts-and-billing/billing/resume-paused-projects/), [notifications](https://docs.netlify.com/manage/forms/notifications/)
+
+Le commanditaire a choisi de solliciter **IONOS pour une activation gratuite**. La réponse de son assistant exige désormais une vérification par un conseiller humain ; le seul canal présenté dans l’espace connecté est le téléphone. Netlify n’a pas été choisi. Aucun nouveau fournisseur, certificat, compte ou abonnement n’a été activé. Les protections de la préproduction IONOS restent en place.
 
 ## Avant une publication
 
