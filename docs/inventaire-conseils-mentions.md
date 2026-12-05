@@ -41,13 +41,14 @@ Le commanditaire a confirmé le 5 décembre 2026 une conservation des devis pend
 
 Le commanditaire confirme également les tarifs présents dans les mentions actuelles. Nouvelle lecture de la [page publique](https://www.jlm-chauffage.com/mentions-legales) : plomberie **55 € HT/h**, soit **66 € TTC sous TVA 20 %** ou **60,50 € TTC sous TVA 10 %** ; chauffage/ENR **80 € HT/h**, soit **96 € TTC sous TVA 20 %** ; **toute heure commencée est due** ; **devis gratuit**. Ces montants et conditions sont repris dans la page refondue, avec leurs conditions de TVA. Aucun taux applicable à un projet particulier, autre montant TTC ou frais de déplacement n’a été calculé ou ajouté.
 
+Le commanditaire a désigné **CM2C comme médiateur de la consommation le 5 décembre 2026**. Le blocage relatif à l’absence de désignation est levé. Aucun contrat d’adhésion n’a été vérifié dans cet inventaire et cette confirmation ne vaut pas validation de l’ensemble des mentions légales. Les coordonnées ont été vérifiées le 5 décembre 2026 sur la [page officielle de saisine de CM2C](https://www.cm2c.net/comment-nous-saisir.php) : 49 rue de Ponthieu, 75008 Paris ; declarer-un-litige@cm2c.net. La section `mediation-consommation` des mentions légales les reprend avec un lien vers la saisine en ligne. Les conditions de réclamation préalable et de délai suivent la [fiche du ministère de l’Économie](https://www.economie.gouv.fr/particuliers/mes-droits-conso/mediateur-de-la-consommation-comment-le-saisir-et-dans-quels-delais), vérifiée le même jour. Les huit contrôles existants des pages et des liens ont réussi après cet ajout.
+
 **Ne pas déclarer la notice et les mentions prêtes pour publication tant que les éléments suivants ne sont pas renseignés et répercutés :**
 
 1. Application de la conservation des devis à un an : point de départ, suppression/archivage et règles distinctes des demandes générales et dossiers devenus clients. Le réglage de la messagerie ou d’un outil de gestion n’a pas été modifié par cette rédaction. `privacyNoticeApproved` demeure à valider après ces précisions et les points 2 et 3.
 2. Liste effective des destinataires et prestataires, localisation et garanties de traitement selon le contrat d’hébergement/messagerie retenu ; journaux serveur, sauvegardes et durées associées.
 3. Coordination interne de l’exercice des droits et confirmation des bases légales retenues.
-4. **Médiateur de la consommation : le commanditaire indique qu’il n’est pas encore défini.** Sa désignation et ses coordonnées restent un point bloquant des mentions légales pour la publication ; aucun nom provisoire n’est affiché. Le médiateur d’IONOS ne doit pas être repris comme celui de JLM.
-5. Si des frais de déplacement ou d’autres conditions tarifaires existent, les fournir avant publication. La grille déjà confirmée est intégrée ; ce point ne remet pas cette confirmation en question.
+4. Si des frais de déplacement ou d’autres conditions tarifaires existent, les fournir avant publication. La grille déjà confirmée est intégrée ; ce point ne remet pas cette confirmation en question.
 
 ### Protection technique du formulaire
 
