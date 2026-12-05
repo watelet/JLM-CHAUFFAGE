@@ -343,6 +343,30 @@
             "Aucun traceur publicitaire ni outil de mesure d’audience tiers n’est intégré à ce site. Le formulaire utilise des mécanismes de protection contre les envois abusifs et répétés. Les informations nécessaires au fonctionnement de l’hébergement relèvent également des services du prestataire."
           ],
           "links": []
+        },
+        {
+          "id": "mediation-consommation",
+          "heading": "Médiation de la consommation",
+          "paragraphs": [
+            "En cas de litige de consommation, adressez d’abord votre réclamation écrite à JLM CHAUFFAGE, par courriel à info@jlm-chauffage.fr ou par courrier au 772 route de Fléville, 54710 Ludres.",
+            "Si la réponse ne vous satisfait pas ou en l’absence de réponse dans les deux mois suivant votre réclamation, vous pouvez recourir gratuitement au médiateur désigné par JLM CHAUFFAGE : CM2C, Centre de la médiation de la consommation des conciliateurs de justice.",
+            "CM2C : 49 rue de Ponthieu, 75008 Paris. Courriel : declarer-un-litige@cm2c.net.",
+            "La saisine doit intervenir dans l’année suivant votre réclamation écrite auprès de JLM CHAUFFAGE, sous réserve des conditions de recevabilité précisées par CM2C."
+          ],
+          "links": [
+            {
+              "label": "Saisir CM2C en ligne",
+              "href": "https://www.cm2c.net/declarer-un-litige.php"
+            },
+            {
+              "label": "Coordonnées et modalités de saisine de CM2C",
+              "href": "https://www.cm2c.net/comment-nous-saisir.php"
+            },
+            {
+              "label": "Écrire à CM2C",
+              "href": "mailto:declarer-un-litige@cm2c.net"
+            }
+          ]
         }
       ]
     }
