@@ -49,7 +49,21 @@ Chaque passage produit son rapport JSON et HTML. `summary.json` contient les neu
 
 Les rapports sont joints au run comme artefact GitHub pendant **14 jours**. Leur accès dépend des droits du dépôt : **un artefact d’un dépôt public ne doit pas être considéré comme confidentiel**. Ils ne doivent contenir que les pages publiques de JLM et les données de mesure locales, jamais des devis, identifiants, cookies authentifiés ou configurations serveur. Aucune publication Pages ni transmission à un service de rapport externe n’est prévue.
 
-À ce stade, ajouter ce workflow ne constitue pas un résultat de mesure : seuls un run GitHub terminé et ses neuf rapports permettent d’annoncer les scores. La validation du futur hébergement et du formulaire réel reste distincte.
+## Résultats constatés le 5 décembre 2026
+
+[Run GitHub terminé avec succès](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47527692233), code `be44b9bdb2bc25311c2c53ba57ee9d03da8ea789`, Lighthouse 13.7.0, Chrome 158.0.8127.88 et Node 24.22.3. Les neuf rapports sont complets. Les valeurs ci-dessous sont les médianes de trois passages par page.
+
+| Page | Performance | Accessibilité automatisée | SEO automatisé | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|
+| Accueil | 100 | 100 | 100 | 904 ms | 0 | 0 ms |
+| Climatisation | 100 | 100 | 100 | 1 127 ms | 0 | 0 ms |
+| Contact | 100 | 100 | 100 | 902 ms | 0 | 0 ms |
+
+Sur les neuf passages, la performance varie de 99 à 100, le LCP de 902 à 1 128 ms et le TBT de 0 à 132,5 ms ; aucun décalage d’affichage n’a été mesuré. Les scores automatisés d’accessibilité et de SEO valent 100 à chaque passage. Tous les seuils sont respectés sans arrondir les mesures avant comparaison.
+
+Le premier contrôle avait révélé un repli tardif du menu mobile qui déplaçait le contenu. Le petit contrôleur externe est maintenant initialisé avant les styles et le contenu. La navigation sans JavaScript et la CSP sont préservées. Son chargement devient critique pour le rendu : vérifier aussi ce comportement sur le véritable hébergement.
+
+Ces scores de laboratoire ne prédisent pas le classement Google, ne constituent pas une certification d’accessibilité et ne valident pas le futur hébergement ni la réception des devis. La recette réelle après publication reste ouverte.
 
 ## Références officielles vérifiées le 5 décembre 2026
 

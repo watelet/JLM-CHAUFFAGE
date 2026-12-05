@@ -13,7 +13,7 @@ Les mentions reprennent les tarifs du site existant confirmés par le commandita
 ## Corrections de finalisation
 
 - Focus clavier bicolore lisible sur fonds clairs et foncés ; réserve de défilement pour la barre de contact mobile et la zone sûre.
-- Navigation mobile disponible même si JavaScript ne charge pas ; repli activé uniquement après initialisation du menu.
+- Navigation mobile disponible même si JavaScript ne charge pas ; le petit contrôleur externe initialise les interactions avant le contenu pour éviter le repli tardif et le décalage d’affichage. La politique CSP est conservée.
 - Lien « Haut de page » du pied de page conservé sur la page courante ; logo d’en-tête relié à l’accueil.
 - Après un résultat d’envoi incertain, contenu et identifiant de la demande sont figés. Le réessai transmet exactement la même tentative. Après succès, une nouvelle demande nécessite une action explicite.
 - Message de 20 caractères minimum, avec validation identique côté navigateur et serveur ; erreurs associées aux champs et saisie conservée.
@@ -28,9 +28,10 @@ Les mentions reprennent les tarifs du site existant confirmés par le commandita
 | Affichage Chrome | 17 pages à 360, 390, 768 et 1 440 px : aucun débordement horizontal constaté. |
 | Navigation clavier | Menu mobile ouvert au clavier ; Échap ferme le menu et restitue le focus au bouton. Le retour en haut depuis les mentions conserve leur adresse. |
 | Formulaire dans Chrome | Erreur de contact manquant, puis refus HTTP 503 attendu dans la simulation locale du rendu final, saisie conservée et aucun faux succès. |
-| PHP et Lighthouse | Résultats à confirmer sur le nouveau commit GitHub. Les tests ne constituent pas une réception réelle de devis. |
+| PHP | 61 assertions métier et 22 assertions HTTP réussies sur GitHub : point d’entrée réel, message MIME capturé localement, répétition sans doublon, erreurs et configuration privée. Aucun courriel réel envoyé. |
+| Lighthouse mobile | Neuf passages terminés : médianes de 100/100 en performance, accessibilité et SEO sur accueil, climatisation et contact ; CLS nul, LCP médian entre 902 et 1 127 ms. Simulation locale GitHub, pas mesure de l’hébergement final. |
 
-Le protocole Lighthouse mesure trois fois l’accueil, une page métier et le contact. Il retient les médianes de performance, accessibilité, SEO, LCP, CLS et TBT, avec les seuils du cahier des charges. Les rapports et leurs limites sont décrits dans [la vérification locale](verification-locale.md).
+Le protocole Lighthouse mesure trois fois l’accueil, une page métier et le contact. Il retient les médianes de performance, accessibilité, SEO, LCP, CLS et TBT, avec les seuils du cahier des charges. Les [contrôles du code et du formulaire](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47527692246) et les [mesures Lighthouse](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47527692233) ont réussi sur le code `be44b9bdb2bc25311c2c53ba57ee9d03da8ea789`. Les rapports et leurs limites sont décrits dans [la vérification locale](verification-locale.md).
 
 Ces résultats ne remplacent pas les contrôles du véritable hébergement, de Firefox/Safari, d’un téléphone physique, d’un lecteur d’écran ou du clavier virtuel, qui restent non validés. Ils ne constituent pas une recette de production.
 
