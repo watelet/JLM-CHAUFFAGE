@@ -6,6 +6,10 @@ Projet de refonte du site Internet de JLM CHAUFFAGE avec Codex Web.
 
 https://www.jlm-chauffage.com/
 
+## Cahier des charges
+
+Le [cahier des charges de la refonte](docs/cahier-des-charges-refonte.md) rassemble l’audit SEO du 5 décembre 2026, les exigences de préservation de l’identité et des URL, les priorités de développement et les critères de recette, dont l’envoi réel du formulaire et la vérification de sa réception immédiatement après publication.
+
 ## Objectif
 
 Site professionnel en français, adapté aux téléphones et ordinateurs : accueil, entreprise, prestations, réalisations, contact et demande de devis.
