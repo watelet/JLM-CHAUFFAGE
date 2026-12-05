@@ -1,0 +1,105 @@
+# Déploiement IONOS — préparation, préproduction et bascule
+
+Version du 5 décembre 2026. Ce document prépare le déploiement ; **aucune publication du premier lot n’est autorisée par son seul succès de construction**. Voir le [cahier des charges](cahier-des-charges-refonte.md), la [matrice](matrice-migration.json) et les [règles de migration SEO](migration-seo.md).
+
+## 1. Qualifier l’offre disponible
+
+La cible technique du nouveau code est un **espace Web Linux exécutant PHP 8.2 au minimum**, avec transfert sécurisé et prise en charge des règles `.htaccess`. Retenir une version PHP encore maintenue, compatible avec le code et effectivement proposée par l’offre au moment du déploiement. La version minimale du projet n’est pas une recommandation de rester sur une version proche de sa fin de maintenance. IONOS documente la sélection de version par domaine pour ses offres Linux ; un changement doit être testé sur la cible avant la bascule. [Gestion de PHP chez IONOS](https://www.ionos.fr/assistance/hebergement/gerer-la-version-php-dans-le-espace-client/afficher-ou-changer-la-version-de-php/)
+
+Le site actuel utilise MyWebsite Plus. IONOS précise que les sites MyWebsite n’offrent pas d’accès FTP : le déploiement de ce code PHP ne consiste donc pas à envoyer `dist/` dans l’éditeur MyWebsite. Un **espace Web distinct avec PHP et SFTP a été repéré dans le compte** ; il reste à qualifier avant de le choisir. Cela ne démontre ni sa compatibilité complète ni la nécessité d’acheter un nouvel hébergement. [Transferts et limites MyWebsite](https://www.ionos.fr/assistance/hebergement/configurer-et-gerer-lacces-ftp/transferer-des-fichiers-en-toute-securite-avec-ftpsftp/)
+
+Vérifier sur cet espace, sans modifier les services existants :
+
+- le volume disponible par rapport au poids réel de `dist/`, les quotas de fichiers et les limites d’exécution ;
+- la version PHP sur la future cible, les extensions utilisées par le formulaire et les possibilités d’envoi ;
+- la compatibilité des règles `.htaccess`, des URL sans extension et du vrai statut 404 ;
+- la possibilité de placer la configuration et les données de fonctionnement hors de la racine publique ;
+- la disponibilité d’un HTTPS valide et d’une destination de préproduction distincte ;
+- la possibilité de servir le domaine final, les modalités de sauvegarde et le retour arrière.
+
+Ne pas publier dans GitHub les identifiants de contrat, serveurs ou comptes SFTP, captures privées du compte, mots de passe, clés ou données de formulaires. Un nouveau sous-domaine de préproduction a été raccordé au dossier isolé ; les enregistrements des services existants ont été préservés. Aucun transfert de domaine ni changement de contrat n’a été effectué. Voir le [bilan d’activation](etat-refonte.md) pour les résultats et les points encore ouverts.
+
+## 2. Construire et vérifier localement
+
+Depuis la racine du dépôt :
+
+```bash
+node scripts/build.mjs
+node scripts/preview.mjs
+```
+
+Le premier appel construit le lot dans `dist/`. Le second sert la prévisualisation locale selon l’adresse indiquée par le script. Arrêter la prévisualisation quand elle n’est plus nécessaire. Le succès de cette prévisualisation ne valide pas l’exécution PHP de l’hébergement.
+
+Exécuter les contrôles du projet :
+
+```bash
+node --test
+php tests/contact.php
+```
+
+Vérifier également le formulaire et les règles HTTP sur un environnement représentatif de la cible Linux/PHP. Ne pas traiter des tests unitaires ou un serveur de prévisualisation comme la preuve d’une réception réelle en production.
+
+La construction destinée à la production est distincte :
+
+```bash
+node scripts/build.mjs --production
+```
+
+Elle doit rester bloquée tant que les **17 routes historiques** ne sont pas complètes et que les autres prérequis obligatoires ne sont pas satisfaits. Les 17 routes sont maintenant implémentées ; les validations éditoriales et d’exploitation restent nécessaires. `config/release.json` consigne les validations sans contenir de secrets ; cocher une case ne remplace ni les contrôles automatiques ni l’examen des preuves. Ne pas contourner le garde en chargeant la sortie d’une construction de préproduction sur le domaine public.
+
+## 3. Séparer fichiers publics et configuration privée
+
+**N’envoyer dans la racine publique que le contenu de `dist/`**, y compris les fichiers cachés produits et nécessaires, notamment `.htaccess`. Ne pas envoyer l’ensemble du dépôt, `.git`, `node_modules`, `config/`, `docs/`, les tests ou les archives de sauvegarde dans cette racine. IONOS propose SFTP pour ses espaces d’hébergement Linux. [Transfert sécurisé](https://www.ionos.fr/assistance/hebergement/configurer-et-gerer-lacces-ftp/transferer-des-fichiers-en-toute-securite-avec-ftpsftp/)
+
+Organisation indicative à adapter au chemin réel autorisé par le contrat :
+
+```text
+répertoire-du-projet/
+├── private/
+│   └── contact.php          configuration serveur privée
+└── public/                 racine Web du domaine cible
+    └── contenu de dist/    pages, médias, endpoint PHP et .htaccess
+```
+
+Placer la configuration effective dans `private/contact.php`, hors de `dist/` et hors de toute racine Web accessible. Définir côté serveur `JLM_CONTACT_CONFIG` avec son chemin absolu ; vérifier que le processus PHP peut le lire et que la politique de l’offre autorise cet accès. Utiliser les paramètres attendus par l’exemple de configuration du projet et le code PHP effectivement déployé. Ne jamais mettre une valeur secrète dans une URL, le JavaScript navigateur, le dépôt ou le fichier public de validation de livraison.
+
+Si l’offre ne permet ni ce chemin privé ni une configuration serveur équivalente correctement protégée, **la cible n’est pas encore validée**. Ne pas déplacer les secrets dans le répertoire public pour faire fonctionner le formulaire. Vérifier également l’emplacement privé des éventuels journaux ou fichiers de limitation d’abus, leurs permissions et leur durée de conservation.
+
+## 4. Préproduction protégée
+
+Déployer le lot dans un répertoire ou sous-domaine de préproduction distinct, sans remplacer le site actuel. Exiger une authentification HTTP avant accès au contenu et conserver des directives `noindex` dans cette version. `noindex` n’est pas une protection d’accès et un blocage `robots.txt` seul ne garantit pas la disparition d’une URL des résultats.
+
+La méthode de protection IONOS dépend de l’offre. Pour les contrats récents, suivre la documentation `.htaccess`/SSH liée par IONOS ; l’ancien outil de protection de dossiers est réservé à certains contrats. Fusionner les règles avec celles du projet et les tester : ne pas écraser le `.htaccess` qui assure les URL, redirections ou erreurs. [Protection de dossiers IONOS](https://www.ionos.fr/assistance/hebergement/gerer-lespace-disque/configurer-une-protection-de-dossiers-chez-11-ionos/)
+
+Tester dans cette préproduction : accès refusé sans authentification, navigation, responsive, clavier, formulaire valide/invalide, transmission et réception de test, gestion des erreurs, HTTP 404, médias, configuration privée inaccessible depuis le Web et absence de secrets dans les fichiers publics. Le test de réception en préproduction ne remplace pas le test obligatoire après publication.
+
+## 5. Conditions préalables à la bascule
+
+La bascule n’a lieu que lorsque tous les points suivants sont vérifiés :
+
+1. **Migration complète :** les 17 URL du sitemap historique ont leur contenu final ; les titres, descriptions et canoniques sont validés ; la matrice et les tests correspondent à l’artefact produit. Les URL `newpage*` sont conservées dans ce premier périmètre de migration.
+2. **Formulaire :** configuration serveur confirmée, destination réelle définie, tests réalisés et accès disponible à la boîte ou au système de réception. Aucun faux message de succès.
+3. **Contenus :** accord sur les coordonnées, horaires, prestations, zone, qualifications, tarifs, photos, droits et informations légales ; aucun texte provisoire.
+4. **Sauvegarde et retour arrière :** copie exploitable du site ou procédure de restauration adaptée à MyWebsite, réglages utiles et version connue fonctionnelle ; procédure de rétablissement préparée. Les sauvegardes d’espace Web documentées par IONOS concernent l’espace Web, pas un export complet garanti de MyWebsite. [Sauvegardes IONOS](https://www.ionos.fr/assistance/hebergement/sauvegarde-et-restauration-de-fichiers/creer-des-sauvegardes-regulieres/)
+5. **Domaine et messagerie :** inventaire préalable des DNS, des enregistrements MX et des réglages de messagerie pertinents. Ne pas modifier les DNS ou MX avant cet inventaire et la définition d’une opération précise. La refonte du site n’autorise pas à remplacer les réglages de courriel.
+6. **Exploitation :** offre cible qualifiée, espace et quotas suffisants, HTTPS opérationnel, fichiers privés protégés et moyens d’intervention disponibles pendant toute la recette immédiate.
+7. **SEO final :** sitemap complet des 17 canoniques préservées, liens valides, contrôle de `/home` en 301 directement vers `https://www.jlm-chauffage.com/`, véritable 404 et vérification Search Console préservée. La version publique ne doit pas conserver involontairement la protection ou les directives `noindex` de préproduction.
+
+La configuration de domaine et les changements éventuels se préparent avant la publication. Le compte rendu doit distinguer les opérations réellement effectuées des instructions restant à exécuter. Ne pas annoncer une migration terminée sur la seule base d’un transfert SFTP réussi.
+
+## 6. Publication et recette réelle, dans la même intervention
+
+Une fois les prérequis satisfaits et la bascule effectuée, enchaîner **immédiatement, sans pause ni jalon intermédiaire** :
+
+1. Ouvrir le domaine public sur ordinateur et mobile ; contrôler accueil, six parcours principaux, puis les autres pages historiques, images et liens.
+2. Vérifier les réponses HTTP des 17 pages, `/home`, une adresse inconnue, le HTTPS, les canoniques, le sitemap et l’absence de blocage d’indexation involontaire.
+3. Envoyer depuis le véritable formulaire publié un message clairement identifié `TEST REFONTE JLM — [date et référence]`, avec des coordonnées de test contrôlées.
+4. Vérifier **la réception effective** à la destination prévue, avec le contenu et l’horodatage attendus. Conserver la référence de test et la preuve de réception dans un emplacement privé. La confirmation visuelle et l’acceptation par un serveur d’envoi ne suffisent pas.
+5. Tester une saisie invalide, les erreurs, l’absence de faux succès et les autres critères d’affichage, accessibilité et performance du cahier des charges.
+6. Consigner les résultats ; corriger et retester les scénarios affectés. Si le site ou la réception des demandes ne fonctionne pas, appliquer le retour arrière préparé puis contrôler le rétablissement.
+
+La preuve de réception en production s’obtient après la bascule ; ce n’est pas une condition impossible à satisfaire avant elle. En revanche, la capacité à obtenir cette preuve immédiatement est un prérequis. Si une vérification obligatoire échoue ou reste inaccessible, **la recette et la livraison restent ouvertes**.
+
+## 7. Après la recette immédiate
+
+Suivre les erreurs et l’indexation à J+7, puis les clics et contacts utiles à J+28 et J+90, en excluant les tests. Conserver les mêmes périodes, filtres et périmètres pour comparer les performances. Ce suivi différé ne remplace pas la vérification réelle obligatoire à l’issue de la publication.

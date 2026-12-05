@@ -1,0 +1,20 @@
+name: Vérification du site
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.mjs
+  formulaire:
+    runs-on: ubuntu-latest
+    container: php:8.3-cli
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -l server/contact.php && php -l server/contact-lib.php && php tests/contact.php
+      - run: php -l tests/contact-http.php && php tests/contact-http.php

@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+private/
+config/contact.php
+config/release.json
+.DS_Store
+*.log
+.local/

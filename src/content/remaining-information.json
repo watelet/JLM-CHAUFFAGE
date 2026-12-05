@@ -1,0 +1,374 @@
+{
+  "pages": [
+    {
+      "path": "/newpage25da59e1",
+      "kind": "article",
+      "title": "Désembouage du chauffage : comprendre et agir – JLM",
+      "description": "Boues, tartre et corrosion dans le chauffage : comprendre les signes, le diagnostic et le nettoyage du circuit avec les conseils de JLM Chauffage à Ludres.",
+      "h1": "Désembouage : prendre soin du circuit de chauffage",
+      "intro": "Radiateurs, plancher chauffant et générateur partagent la même eau de chauffage. Sa qualité compte pour la circulation et les échanges de chaleur. Voici les points à examiner avant de décider d’un nettoyage.",
+      "sections": [
+        {
+          "heading": "Boues, tartre et corrosion : trois phénomènes différents",
+          "paragraphs": [
+            "Le tartre provient des minéraux de l’eau. La corrosion dégrade les composants métalliques ; l’oxygène, les matériaux et la qualité de l’eau y participent. Les boues regroupent des dépôts qui peuvent s’accumuler et gêner la circulation.",
+            "Un chauffage irrégulier, des pertes de débit ou des dysfonctionnements peuvent justifier un examen du circuit. Ces signes ne suffisent pas à établir seuls un diagnostic d’embouage."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Rechercher la cause avant de traiter",
+          "paragraphs": [
+            "L’examen porte sur le réseau, les appoints d’eau, les entrées d’air, les fuites et le vase d’expansion. Selon le matériel, des mesures de pH, de dureté, de conductivité ou de turbidité aident à caractériser l’eau.",
+            "Les valeurs à respecter dépendent des matériaux et des prescriptions du fabricant. Un réglage ou un produit adapté à une installation ne l’est pas nécessairement à une autre."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Nettoyer, rincer, puis protéger",
+          "paragraphs": [
+            "Le désembouage vise à mobiliser puis évacuer les dépôts. Selon l’état du réseau, le professionnel choisit une méthode de nettoyage, éventuellement avec circulation d’eau et produit adapté, puis un rinçage. Les débits et les réglages sont examinés à l’issue de l’intervention.",
+            "Le choix du traitement tient compte de l’âge du circuit, des joints, des métaux et des produits déjà présents. Une installation très corrodée demande une attention particulière : le nettoyage ne répare pas les composants détériorés."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Prévenir le retour des dépôts",
+          "paragraphs": [
+            "La protection du réseau et le contrôle de l’eau accompagnent l’entretien. Les résultats et les produits employés sont à conserver dans le suivi de l’installation ; les périodicités dépendent des notices et du traitement retenu."
+          ],
+          "links": [
+            {
+              "label": "Traitement de l’eau",
+              "href": "/le-traitement-de-leau"
+            },
+            {
+              "label": "Conseils du fabricant sur le nettoyage d’un circuit (en anglais)",
+              "href": "https://fernox.com/associated_content/how-to-clean-a-heating-system-2/"
+            }
+          ]
+        },
+        {
+          "heading": "Préparer votre échange avec JLM",
+          "paragraphs": [
+            "Indiquez votre commune, le type et l’âge du chauffage, les émetteurs concernés et les symptômes observés. Signalez les remplissages fréquents et les interventions récentes. Ces renseignements permettent de préparer l’étude de votre demande à Ludres et dans le secteur de Nancy."
+          ],
+          "links": [
+            {
+              "label": "Présenter mon installation",
+              "href": "/contact"
+            },
+            {
+              "label": "Pompes à chaleur et circuit de chauffage",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "Tous les dossiers techniques",
+              "href": "/notion-bruit-acoustique"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/notion-bruit-acoustique",
+      "kind": "directory",
+      "title": "Dossiers techniques chauffage et climatisation – JLM",
+      "description": "Les dossiers JLM Chauffage pour comprendre votre installation : désembouage, qualité de l’eau, bruit et décibels. Retrouvez des repères avant votre projet.",
+      "h1": "Des repères pour comprendre votre installation",
+      "intro": "Une fiche technique ne répond pas toujours à toutes vos questions. Nos dossiers expliquent les notions utiles pour échanger sur votre chauffage, votre pompe à chaleur ou votre climatisation.",
+      "sections": [
+        {
+          "heading": "L’eau du circuit de chauffage",
+          "paragraphs": [
+            "Tartre, corrosion et boues : découvrez les différences entre ces phénomènes, les points à contrôler et la place du nettoyage dans le suivi d’une installation."
+          ],
+          "links": [
+            {
+              "label": "Lire le dossier sur le désembouage",
+              "href": "/newpage25da59e1"
+            },
+            {
+              "label": "Découvrir le traitement de l’eau",
+              "href": "/le-traitement-de-leau"
+            }
+          ]
+        },
+        {
+          "heading": "Le bruit et les décibels",
+          "paragraphs": [
+            "Niveau sonore, fréquence, puissance et pression acoustiques : quelques distinctions permettent de mieux lire les caractéristiques d’un équipement et de préparer son implantation."
+          ],
+          "links": [
+            {
+              "label": "Lire le dossier sur le bruit",
+              "href": "/newpageff6c84e2"
+            },
+            {
+              "label": "Préparer une installation de climatisation",
+              "href": "/climatisation"
+            }
+          ]
+        },
+        {
+          "heading": "Appliquer ces repères à votre projet",
+          "paragraphs": [
+            "Les documents du fabricant, les caractéristiques du bâtiment et l’examen de l’existant restent nécessaires pour choisir une solution. Pour préparer notre échange, notez la référence de votre équipement et décrivez votre besoin."
+          ],
+          "links": [
+            {
+              "label": "Contacter JLM Chauffage",
+              "href": "/contact"
+            },
+            {
+              "label": "Retrouver toutes les prestations",
+              "href": "/prestations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/newpageff6c84e2",
+      "kind": "article",
+      "title": "Bruit et décibels : chauffage et climatisation – JLM",
+      "description": "Comprendre le bruit d’une pompe à chaleur ou d’une climatisation : décibels, fréquence, pression et puissance acoustiques, implantation et points de vigilance.",
+      "h1": "Le bruit, le son et les décibels",
+      "intro": "Le confort d’une installation dépend aussi de son environnement sonore. Comprendre les indications d’une fiche technique aide à comparer les appareils et à réfléchir à leur emplacement.",
+      "sections": [
+        {
+          "heading": "Distinguer le niveau et la fréquence",
+          "paragraphs": [
+            "Le son se propage par vibrations. Sa fréquence, exprimée en hertz, distingue notamment les sons graves des sons aigus. Le niveau sonore se mesure en décibels. La gêne dépend également de la situation, de la durée et du moment où le bruit est entendu.",
+            "La notation dB(A) applique une pondération tenant compte de la sensibilité de l’oreille. Il faut donc vérifier la grandeur et les conditions de mesure, au-delà du nombre indiqué."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Les décibels ne s’additionnent pas comme des mètres",
+          "paragraphs": [
+            "L’échelle est logarithmique : deux sources indépendantes de même niveau produisent ensemble environ 3 dB de plus qu’une seule, dans les mêmes conditions au point de mesure. Cela ne signifie pas que le bruit est perçu comme deux fois plus fort.",
+            "Une valeur isolée ne décrit donc pas tout le confort acoustique. La comparaison doit porter sur des conditions de fonctionnement et de mesure comparables."
+          ],
+          "links": [
+            {
+              "label": "Comprendre les décibels avec l’INRS",
+              "href": "https://www.inrs.fr/risques/bruit/definitions.html"
+            }
+          ]
+        },
+        {
+          "heading": "Puissance et pression acoustiques : deux indications distinctes",
+          "paragraphs": [
+            "La puissance acoustique caractérise l’émission d’une source. La pression acoustique correspond au niveau en un point donné : elle varie avec la distance, les obstacles et les réflexions sur les parois.",
+            "Un chiffre de puissance ne se compare pas directement à un chiffre de pression. Pour lire une fiche de PAC ou de climatisation, repérez la notation, le régime de fonctionnement et, pour la pression, la distance annoncée."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Penser l’implantation dès le départ",
+          "paragraphs": [
+            "Le choix de l’équipement et de son emplacement se prépare en tenant compte des pièces de repos, des ouvertures et du voisinage. Les parois proches, les supports et les transmissions de vibrations font partie de l’étude.",
+            "Une protection acoustique éventuelle doit rester compatible avec la circulation d’air et l’entretien prévus par le fabricant. L’examen du site permet de choisir les dispositions adaptées, sans déduire une conformité d’un simple chiffre de catalogue."
+          ],
+          "links": [
+            {
+              "label": "Votre projet de climatisation",
+              "href": "/climatisation"
+            },
+            {
+              "label": "Votre projet de pompe à chaleur",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "En parler avec JLM Chauffage",
+              "href": "/contact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/partenaires",
+      "kind": "directory",
+      "title": "Marques et équipements – Partenaires JLM Chauffage",
+      "description": "Retrouvez les marques présentées par JLM Chauffage pour le chauffage, la climatisation, la ventilation, le sanitaire et les installations professionnelles.",
+      "h1": "Les marques présentées par JLM Chauffage",
+      "intro": "Chauffage, climatisation, ventilation ou sanitaire : voici les marques figurant dans notre présentation des équipements. Le matériel proposé pour votre projet est précisé dans le devis.",
+      "sections": [
+        {
+          "heading": "Chauffage, pompes à chaleur et climatisation",
+          "paragraphs": [
+            "Daikin, Viessmann, Frisquet, Vaillant, Saunier Duval, Stiebel Eltron, De Dietrich, Atlantic et Hitachi."
+          ],
+          "links": [
+            {
+              "label": "Chaudières gaz",
+              "href": "/les-chaudieres-gaz"
+            },
+            {
+              "label": "Pompes à chaleur",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "Climatisation",
+              "href": "/climatisation"
+            }
+          ]
+        },
+        {
+          "heading": "Ventilation et traitement de l’air",
+          "paragraphs": [
+            "Helios, France Air et Aldes."
+          ],
+          "links": [
+            {
+              "label": "Centrales d’air et ventilation",
+              "href": "/les-centrales-dair"
+            }
+          ]
+        },
+        {
+          "heading": "Sanitaire et installations spécifiques",
+          "paragraphs": [
+            "Jacob Delafon, Villeroy & Boch et Grohe pour les équipements sanitaires ; POK et Milton Roy figurent également parmi les marques présentées."
+          ],
+          "links": [
+            {
+              "label": "Plomberie et autres prestations",
+              "href": "/prestations"
+            },
+            {
+              "label": "Réseaux incendie",
+              "href": "/reseaux-incendie"
+            },
+            {
+              "label": "Traitement de l’eau",
+              "href": "/le-traitement-de-leau"
+            }
+          ]
+        },
+        {
+          "heading": "Un choix adapté à votre installation",
+          "paragraphs": [
+            "Vous avez déjà un équipement ? Indiquez sa marque et sa référence pour préparer l’échange. Les possibilités d’intervention, la disponibilité du matériel et les conditions de garantie sont à vérifier pour chaque demande. La présence d’une marque sur cette page ne constitue pas l’annonce d’un agrément particulier."
+          ],
+          "links": [
+            {
+              "label": "Présenter mon projet",
+              "href": "/contact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/mentions-legales",
+      "kind": "legal",
+      "title": "Mentions légales et données personnelles – JLM Chauffage",
+      "description": "Identification de JLM Chauffage, coordonnées, hébergement et informations sur l’utilisation des données communiquées par le formulaire de contact.",
+      "h1": "Mentions légales et données personnelles",
+      "intro": "Retrouvez les informations d’identification de JLM CHAUFFAGE et les modalités de contact pour toute question concernant ce site ou vos données personnelles.",
+      "sections": [
+        {
+          "heading": "Éditeur du site",
+          "paragraphs": [
+            "JLM CHAUFFAGE, société à responsabilité limitée au capital de 47 600 €. Siège social : 772 route de Fléville, 54710 Ludres, France.",
+            "Immatriculation : RCS Nancy 400 640 934. SIREN : 400 640 934. Numéro de TVA intracommunautaire : FR82 400 640 934.",
+            "Directeur de la publication : Philippe Watelet. Téléphone : 03 83 25 72 00. Courriel : info@jlm-chauffage.fr."
+          ],
+          "links": [
+            {
+              "label": "Contacter JLM Chauffage",
+              "href": "/contact"
+            }
+          ]
+        },
+        {
+          "heading": "Information sur les prix",
+          "paragraphs": [
+            "Taux horaire plomberie : 55 € HT, soit 66 € TTC si la TVA de 20 % est appliquée, ou 60,50 € TTC si la TVA de 10 % est appliquée.",
+            "Taux horaire chauffage / ENR : 80 € HT, soit 96 € TTC si la TVA de 20 % est appliquée.",
+            "Toute heure commencée est due. Devis gratuit."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Hébergement",
+          "paragraphs": [
+            "IONOS SARL, 7 place de la Gare, BP 70109, 57200 Sarreguemines Cedex, France. Téléphone : 0970 808 911."
+          ],
+          "links": [
+            {
+              "label": "Coordonnées et informations légales IONOS",
+              "href": "https://www.ionos.fr/terms-gtc/terms-imprint/"
+            }
+          ]
+        },
+        {
+          "heading": "Contenus et marques",
+          "paragraphs": [
+            "Les textes, images et éléments graphiques de ce site sont soumis aux droits de leurs titulaires. Leur présence sur le site n’accorde aucun droit de réutilisation au-delà des usages permis par la loi. Pour une demande de reproduction, contactez JLM CHAUFFAGE.",
+            "Les noms de marques cités restent la propriété de leurs titulaires. Les informations techniques du site servent à préparer un échange ; le matériel et les conditions d’une intervention sont précisés pour chaque projet."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Données du formulaire de contact",
+          "paragraphs": [
+            "JLM CHAUFFAGE est responsable du traitement des informations adressées au moyen du formulaire. Le nom, un moyen de réponse, la commune, le besoin et le message permettent de comprendre votre demande et d’y répondre. Les champs obligatoires sont signalés ; sans ces informations, le formulaire ne peut pas transmettre la demande.",
+            "Les demandes de devis sont traitées pour préparer, à votre demande, une éventuelle prestation. Les autres questions sont traitées dans l’intérêt légitime de JLM CHAUFFAGE de répondre aux personnes qui la contactent. Le formulaire ne prévoit ni inscription à une liste publicitaire ni envoi de pièce jointe.",
+            "La demande est transmise par courriel à info@jlm-chauffage.fr et destinée aux personnes de JLM CHAUFFAGE chargées de son suivi. Les prestataires d’hébergement et de messagerie interviennent pour assurer la transmission et le fonctionnement du service. Évitez d’inclure des informations sensibles dans votre message.",
+            "Les devis sont conservés pendant un an."
+          ],
+          "links": [],
+          "id": "donnees-personnelles"
+        },
+        {
+          "heading": "Vos droits et votre contact",
+          "paragraphs": [
+            "Dans les conditions prévues par la réglementation, vous pouvez demander l’accès à vos données, leur rectification, leur effacement ou la limitation de leur traitement, ainsi que leur portabilité lorsque celle-ci s’applique. Vous pouvez également vous opposer à un traitement fondé sur l’intérêt légitime, selon votre situation.",
+            "Pour exercer ces droits, écrivez à info@jlm-chauffage.fr ou au siège social, en précisant l’objet de votre demande. Vous pouvez adresser une réclamation à la Commission nationale de l’informatique et des libertés (CNIL)."
+          ],
+          "links": [
+            {
+              "label": "Informations et démarches auprès de la CNIL",
+              "href": "https://www.cnil.fr/fr/mes-demarches/les-droits-pour-maitriser-vos-donnees-personnelles"
+            }
+          ]
+        },
+        {
+          "heading": "Fonctionnement du site",
+          "paragraphs": [
+            "Aucun traceur publicitaire ni outil de mesure d’audience tiers n’est intégré à ce site. Le formulaire utilise des mécanismes de protection contre les envois abusifs et répétés. Les informations nécessaires au fonctionnement de l’hébergement relèvent également des services du prestataire."
+          ],
+          "links": []
+        },
+        {
+          "id": "mediation-consommation",
+          "heading": "Médiation de la consommation",
+          "paragraphs": [
+            "En cas de litige de consommation, adressez d’abord votre réclamation écrite à JLM CHAUFFAGE, par courriel à info@jlm-chauffage.fr ou par courrier au 772 route de Fléville, 54710 Ludres.",
+            "Si la réponse ne vous satisfait pas ou en l’absence de réponse dans les deux mois suivant votre réclamation, vous pouvez recourir gratuitement au médiateur désigné par JLM CHAUFFAGE : CM2C, Centre de la médiation de la consommation des conciliateurs de justice.",
+            "CM2C : 49 rue de Ponthieu, 75008 Paris. Courriel : declarer-un-litige@cm2c.net.",
+            "La saisine doit intervenir dans l’année suivant votre réclamation écrite auprès de JLM CHAUFFAGE, sous réserve des conditions de recevabilité précisées par CM2C."
+          ],
+          "links": [
+            {
+              "label": "Saisir CM2C en ligne",
+              "href": "https://www.cm2c.net/declarer-un-litige.php"
+            },
+            {
+              "label": "Coordonnées et modalités de saisine de CM2C",
+              "href": "https://www.cm2c.net/comment-nous-saisir.php"
+            },
+            {
+              "label": "Écrire à CM2C",
+              "href": "mailto:declarer-un-litige@cm2c.net"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
