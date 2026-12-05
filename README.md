@@ -21,3 +21,16 @@ Vérifier les coordonnées, qualifications, tarifs et contenus avant publication
 ## Livraison
 
 Immédiatement après publication, vérifier le site en production sur ordinateur et mobile avec un envoi réel de données de test clairement identifié. Contrôler le résultat attendu et la réception de la demande. Ne pas considérer la livraison comme terminée avant ces vérifications.
+
+## Maquette d’accueil validée
+
+La proposition mobile et ordinateur a été validée le 5 décembre 2026.
+
+- [Dossier de conception et contrôles](design/accueil/README.md)
+- [Relevé de l’identité visuelle](design/accueil/identite-visuelle.md)
+- [Capture ordinateur](design/accueil/captures/maquette-ordinateur-complete.jpg) et [capture mobile](design/accueil/captures/maquette-mobile-complete.jpg)
+- [Maquette HTML autonome à télécharger puis ouvrir dans un navigateur](design/accueil/maquette-autonome.html)
+- [Comparatif avant/après](design/accueil/comparatif.html)
+
+Les fichiers HTML doivent être téléchargés pour être ouverts ; GitHub affiche leur code. La maquette ne constitue pas une publication du site.
+
