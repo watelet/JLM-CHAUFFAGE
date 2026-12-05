@@ -1,13 +1,17 @@
 {
   "name": "jlm-chauffage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:production": "node scripts/build.mjs --production",
     "preview": "node scripts/preview.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "package:ionos": "node scripts/build.mjs && node scripts/package-ionos.mjs",
+    "test:apache": "node tests/apache-routing.mjs"
   }
 }

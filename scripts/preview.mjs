@@ -3,6 +3,7 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {root} from './build.mjs';
+import {paths} from '../src/site.mjs';
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
 export function createPreviewServer() {
@@ -17,7 +18,10 @@ export function createPreviewServer() {
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD'});res.end();return;}
     if(path==='/home'||path==='/home/'){res.writeHead(301,{'Location':'/'});res.end();return;}
     if(path.includes('\\')||path.split('/').some(s=>s.startsWith('.'))||path.endsWith('.php')) {res.writeHead(404);res.end('Introuvable');return;}
-    let file=resolve(base,'.'+path);
+    const canonical=path==='/index.html'?'/':path.endsWith('.html')?path.slice(0,-5):path.endsWith('/')&&path!=='/'?path.slice(0,-1):null;
+    if(canonical&&paths.includes(canonical)){res.writeHead(301,{'Location':canonical});res.end();return;}
+    if(path==='/build-info.json'){res.writeHead(404);res.end();return;}
+    let file=resolve(base,path==='/'?'index.html':paths.includes(path)?path.slice(1)+'.html':'.'+path);
     if(file!==base&&!file.startsWith(base+sep)){res.writeHead(404);res.end();return;}
     try {
       const info=await stat(file);

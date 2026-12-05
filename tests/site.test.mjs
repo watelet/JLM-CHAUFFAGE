@@ -23,7 +23,46 @@ test('Redirections et vraie 404, aucune exposition des fichiers PHP dans aperçu
 test('Aucun succès simulé pour un envoi sur aperçu non configuré',async()=>{
   const response=await fetch(base+'/api/contact.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom:'Test',email:'test@example.com'})});assert.equal(response.status,503);assert.equal((await response.json()).ok,false);
 });
-test('La compilation de production refuse de remplacer 17 pages par un lot partiel',async()=>{
+test('La compilation de production reste bloquée tant que la recette n’est pas validée',async()=>{
   await assert.rejects(assertProductionReady(),/Production bloquée/);
   assert.ok((await readFile(resolve(root,'dist/robots.txt'),'utf8')).includes('Disallow: /'));
+});
+
+test('Les 17 URL historiques sont couvertes, avec métadonnées uniques et pages atteignables',async()=>{
+  const matrix=JSON.parse(await readFile(resolve(root,'docs/matrice-migration.json'),'utf8'));
+  assert.equal(paths.length,17);assert.equal(new Set(paths).size,17);
+  assert.deepEqual([...paths].sort(),matrix.routes.map(r=>r.path).sort());
+  const titles=new Set(),descriptions=new Set(),graph=new Map();
+  for(const path of paths){
+    const html=await(await fetch(base+path)).text();
+    const title=html.match(/<title>(.*?)<\/title>/s)?.[1];const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title&&description);assert.ok(!titles.has(title),path);assert.ok(!descriptions.has(description),path);titles.add(title);descriptions.add(description);
+    const links=[...html.matchAll(/href="(\/[^"]*)"/g)].map(m=>m[1]);
+    graph.set(path,links.map(l=>l.split('#')[0]).filter(l=>paths.includes(l)));
+    for(const href of links){
+      const [target,anchor]=href.split('#');
+      if(anchor&&paths.includes(target||path)){
+        const dest=target&&target!==path?await(await fetch(base+target)).text():html;
+        assert.ok(dest.includes(`id="${anchor}"`),`${path} → ${href}`);
+      }
+    }
+    assert.ok(!new RegExp(`<a[^>]+href="${origin}/`).test(html),`Lien interne encore absolu : ${path}`);
+  }
+  const visited=new Set(),queue=['/'];while(queue.length){const path=queue.shift();if(visited.has(path))continue;visited.add(path);queue.push(...graph.get(path));}
+  assert.deepEqual([...visited].sort(),[...paths].sort());
+});
+
+test('Le rendu de production et le sitemap préservent les 17 canoniques sans publier',async()=>{
+  const {renderPages,sitemap}=await import('../scripts/build.mjs');
+  const pages=renderPages(false);assert.equal(pages.length,17);
+  for(const page of pages){assert.ok(page.html.includes('content="index, follow"'));assert.ok(!page.html.includes('Version de travail'));assert.ok(!page.html.includes('noindex'));}
+  const locations=[...sitemap().matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+  assert.deepEqual(locations.sort(),paths.map(p=>origin+p).sort());
+});
+
+test('Les formes alternatives de pages convergent vers les URL historiques',async()=>{
+  for(const path of paths.filter(p=>p!=='/'))for(const suffix of ['/', '.html']){
+    const res=await fetch(base+path+suffix,{redirect:'manual'});assert.equal(res.status,301);assert.equal(res.headers.get('location'),path);
+  }
+  const index=await fetch(base+'/index.html',{redirect:'manual'});assert.equal(index.status,301);assert.equal(index.headers.get('location'),'/');
 });

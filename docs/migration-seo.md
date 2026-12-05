@@ -2,11 +2,11 @@
 
 Relevé du 5 décembre 2026. Références : [cahier des charges](cahier-des-charges-refonte.md) et [matrice exploitable par les contrôles](matrice-migration.json).
 
-## État de ce premier lot
+## État après reprise des 17 pages
 
-Ce lot est un développement en branche, **pas une migration complète ni une publication**. Il couvre six routes : `/`, `/prestations`, `/climatisation`, `/les-pompes-a-chaleur-pac`, `/les-chaudieres-gaz` et `/contact`. Les onze autres pages historiques restent à implémenter. Le statut `implemented` de la matrice ne signifie pas que les contenus sont approuvés, le formulaire configuré ou la recette de production réussie.
+Les 17 routes historiques ont désormais un contenu HTML dans le développement en branche. Les pages métiers, dossiers, partenaires et mentions sont intégrés sans renommage, et les 17 pages sont atteignables depuis l’accueil. Les [inventaires métiers](inventaire-pages-metiers-restantes.md) et [conseils/mentions](inventaire-conseils-mentions.md) expliquent les contenus conservés et les corrections factuelles.
 
-Les **17 adresses historiques sont des acquis à préserver**. Le sitemap public actuel en contient 17, et les 17 chemins correspondent à l’inventaire du cahier des charges. Ne pas remplacer le site actuel par les six pages du lot, ne pas publier un sitemap de production limité à ces six pages et ne pas rediriger les pages manquantes vers l’accueil. La préproduction doit rester protégée et non indexable.
+Il ne s’agit pas encore d’une publication. Le statut `implemented` de la matrice ne signifie pas que les mentions, droits des médias, paramètres d’envoi et contrôles sur IONOS sont validés. La préproduction reste non indexable et protégée. La production génère un sitemap des 17 canoniques ; cette sortie reste bloquée tant que les prérequis réels ne sont pas satisfaits.
 
 ## Observations HTTP et métadonnées
 
@@ -29,7 +29,7 @@ Le fichier robots actuel contient également `Content-Signal: search=yes, ai-inp
 | `/newpage25da59e1` | Conseils sur le désembouage du chauffage. |
 | `/newpageff6c84e2` | Bruit et acoustique des installations de chauffage et climatisation. |
 
-Ces métadonnées ne constituent pas encore l’inventaire exhaustif du corps des pages, des images, PDF ou liens entrants. Ne pas renommer ni fusionner ces adresses sans terminer ce relevé. `/notion-bruit-acoustique` présente actuellement un titre de conseils chauffage/climatisation ; ne pas supposer qu’il s’agit d’un doublon exact du dossier `newpageff6c84e2`.
+Le corps des onze pages a ensuite été relu dans les inventaires complémentaires. `/notion-bruit-acoustique` reste un index des deux dossiers et `/newpageff6c84e2` le dossier acoustique ; ces destinations ne sont ni fusionnées ni renommées. Les documents et liens entrants utiles demeurent à contrôler avant la bascule.
 
 ## Règles de migration
 
@@ -42,7 +42,7 @@ Ces métadonnées ne constituent pas encore l’inventaire exhaustif du corps de
 
 ## Garde de publication
 
-La construction d’une préproduction de six pages peut être permise. **La commande destinée à produire ou publier la version de production doit échouer tant qu’un prérequis obligatoire manque.** Un simple booléen modifié à la main ne constitue pas une preuve suffisante.
+La construction locale des 17 pages de préproduction est disponible. **La commande destinée à produire ou publier la version de production doit échouer tant qu’un prérequis obligatoire manque.** Un simple booléen modifié à la main ne constitue pas une preuve suffisante.
 
 Contrôles préalables attendus :
 
@@ -64,7 +64,7 @@ Vérifier ensuite le cas invalide, les erreurs, l’absence de faux succès et l
 
 ## Données restant à compléter
 
-- Inventaire complet des contenus et médias des onze routes non livrées dans ce lot.
+- Validation des informations commerciales et légales restantes, des droits des médias et des documents utiles avant bascule.
 - Résultats des contrôles sur le nouvel hébergement et les variantes HTTP/HTTPS, avec et sans `www`.
 - Configuration effective du formulaire, validation éditoriale et preuves de recette.
 - Mesure des contacts et suivi Search Console après bascule, dans des périodes comparables et en tenant compte de la saisonnalité.

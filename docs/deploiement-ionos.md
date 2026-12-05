@@ -45,7 +45,7 @@ La construction destinée à la production est distincte :
 node scripts/build.mjs --production
 ```
 
-Elle doit rester bloquée tant que les **17 routes historiques** ne sont pas complètes et que les autres prérequis obligatoires ne sont pas satisfaits. Ce premier lot n’en implémente que six. `config/release.json` consigne les validations sans contenir de secrets ; cocher une case ne remplace ni les contrôles automatiques ni l’examen des preuves. Ne pas contourner le garde en chargeant la sortie d’une construction de préproduction sur le domaine public.
+Elle doit rester bloquée tant que les **17 routes historiques** ne sont pas complètes et que les autres prérequis obligatoires ne sont pas satisfaits. Les 17 routes sont maintenant implémentées ; les validations éditoriales et d’exploitation restent nécessaires. `config/release.json` consigne les validations sans contenir de secrets ; cocher une case ne remplace ni les contrôles automatiques ni l’examen des preuves. Ne pas contourner le garde en chargeant la sortie d’une construction de préproduction sur le domaine public.
 
 ## 3. Séparer fichiers publics et configuration privée
 

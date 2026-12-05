@@ -1,5 +1,7 @@
 # Premier lot de développement
 
+> Compte rendu historique. Pour l’état actuel des 17 pages et d’IONOS, consulter [le suivi de refonte](etat-refonte.md).
+
 5 décembre 2026 — Maquette validée par le commanditaire. L’adresse de réception retenue est `info@jlm-chauffage.fr` ; IONOS est confirmé comme fournisseur.
 
 ## Réalisé dans le code
