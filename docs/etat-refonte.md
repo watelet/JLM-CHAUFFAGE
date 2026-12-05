@@ -8,7 +8,7 @@ La refonte reprend la maquette approuvée, le logo, la palette bleu/orange, les 
 
 Les titres, descriptions et canoniques sont propres à chaque page. Le sitemap prévu couvre les 17 canoniques. Les variantes slash et HTML sont redirigées vers les adresses historiques ; `/home` vise directement la racine HTTPS. Les adresses inconnues renvoient une vraie erreur 404.
 
-Les mentions reprennent les tarifs du site existant confirmés par le commanditaire et une conservation des demandes de devis pendant un an. Cette durée déclarée n’active pas de suppression automatique dans la messagerie. Le médiateur reste à désigner avant publication ; les autres validations éditoriales et droits des médias restent ouverts.
+Les mentions reprennent les tarifs du site existant confirmés par le commanditaire et une conservation des demandes de devis pendant un an. Cette durée déclarée n’active pas de suppression automatique dans la messagerie. Le commanditaire a désigné **CM2C comme médiateur de la consommation le 5 décembre 2026** : la désignation n’est plus en attente. Aucun contrat d’adhésion n’a été vérifié dans ce suivi ; cette confirmation ne valide pas l’ensemble des mentions légales. Les autres validations éditoriales et droits des médias restent ouverts.
 
 ## Corrections de finalisation
 
@@ -47,7 +47,7 @@ Une demande écrite concernant le HTTPS gratuit après la fin de l’ancienne fo
 
 1. Confirmer l’hébergement et le HTTPS, puis vérifier la préproduction protégée et l’exécution réelle de PHP.
 2. Tester le nouveau formulaire et sa réception réelle dans la boîte prévue ; préparer cet accès pour le contrôle immédiat après bascule.
-3. Compléter le médiateur, les modalités de conservation et les validations éditoriales et droits des médias.
+3. Compléter les modalités de conservation, les autres validations des mentions légales et des contenus, ainsi que les droits des médias.
 4. Préserver la vérification Search Console et les paramètres de messagerie ; préparer la sauvegarde et le retour arrière.
 5. Terminer les contrôles d’accessibilité, d’affichage et de performance sur la cible finale.
 6. Après publication, enchaîner immédiatement affichage réel, envoi d’une demande de test et vérification de sa réception. **La livraison reste ouverte tant que ces résultats ne correspondent pas aux attendus.**
