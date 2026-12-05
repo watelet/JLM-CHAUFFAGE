@@ -18,6 +18,10 @@ Les tests Node contrôlent les six routes, le HTML rendu, les liens/médias loca
 
 Les tests PHP injectent un transport fictif ; aucun email réel n’est envoyé par cette suite. Ils couvrent les coordonnées obligatoires, les données invalides, les injections d’en-tête, la limitation du corps, les origines, les quotas, le stockage privé, le verrouillage, l’échec du transport, les réponses incertaines et les reprises sans doublon. Le résultat d’exécution fait foi dans GitHub Actions ; la présence des tests ne suffit pas à les déclarer réussis.
 
+Contrôle manuel effectué dans Chrome : accueil et page climatisation à 1440 et 390 px ; contact aux largeurs 360, 390, 768 et 1440 px, sans débordement constaté. Le passage d’une prestation au devis, la validation email ou téléphone et le refus explicite d’envoi sur le serveur local ont été vérifiés avec des données fictives. La saisie et la possibilité de réessayer restent disponibles après erreur.
+
+Résultat archivé : [GitHub Actions — exécution 47500068643](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47500068643), commit `582c387460e09e53fb6ed3f16772fe232bd51ee5` : cinq scénarios Node réussis, syntaxe PHP valide et **58 assertions PHP réussies**, avec transport fictif et sans email réel.
+
 Les tests et le navigateur de développement ne valident pas encore le serveur Apache/IONOS, la délivrabilité ni la réception dans la boîte réelle. Les cibles Lighthouse et l’audit d’accessibilité complet restent à mesurer sur les pages finales.
 
 ## Hébergement observé et décisions restantes
