@@ -2,7 +2,7 @@
 
 ## État et destination
 
-Le serveur PHP utilise `mail()` natif, sans bibliothèque ni identifiant SMTP. La destination confirmée est **info@jlm-chauffage.fr**. Aucun envoi réel ni déploiement n’est effectué par les tests fournis.
+Le serveur PHP conserve `mail()` natif par défaut et propose un transport SMTP authentifié explicite, avec PHPMailer 7.4.1. La destination confirmée est **info@jlm-chauffage.fr**. Aucun envoi réel ni déploiement n’est effectué par les tests automatisés fournis.
 
 Le formulaire reste désactivé tant que la configuration privée n’a pas été complétée et que `enabled` n’est pas strictement `true`. Il retourne alors HTTP 503 avec `ok: false` ; il ne simule pas une réception réussie.
 
@@ -10,7 +10,7 @@ IONOS impose un `From` appartenant à un domaine du **contrat d’hébergement q
 
 ## Installation PHP 8.2 ou ultérieur
 
-1. Copier `server/contact.php` et `server/contact-lib.php` dans le dossier public `api/` de la version construite (`dist/api/` avant transfert).
+1. Utiliser la version construite, qui inclut `api/contact.php`, `api/contact-lib.php`, `api/contact-mail.php` et les dépendances PHPMailer dans `api/vendor/`. Installer les protections `.htaccess` et les dépendances avant le point d’entrée. Ne pas transférer uniquement `contact.php`.
 2. Créer un dossier privé **en dehors de la racine publique réelle configurée chez IONOS**. Copier `config/contact.example.php` vers `private/contact.php` dans ce dossier. Le serveur lit `JLM_CONTACT_CONFIG` s’il est défini ; sinon il cherche `dirname(__DIR__, 2) . '/private/contact.php'` depuis `api/contact.php`. Avec une racine publique `dist/`, il s’agit donc du dossier `private/` voisin de `dist/`. Si la racine publique ou l’arborescence IONOS diffère, configurer le chemin absolu explicitement.
 3. Renseigner `from_email`, puis le domaine exact de cette adresse dans `sender_domains` après vérification du contrat. Conserver la destination confirmée dans `recipient`.
 4. Générer localement `hash_secret` avec `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`, puis coller le résultat uniquement dans la configuration privée. Ce secret protège les empreintes des données techniques, pas l’envoi SMTP.
@@ -19,9 +19,26 @@ IONOS impose un `From` appartenant à un domaine du **contrat d’hébergement q
 7. Ajouter `/private/` et `/config/contact.php` aux exclusions Git ; ne jamais déployer la configuration réelle comme ressource publique. L’exemple seul est versionné. Ne pas désactiver les vérifications de chemin pour contourner une arborescence incorrecte.
 8. Passer `enabled` à `true` uniquement après préparation de la vérification de réception. Ne jamais placer le secret ou l’adresse d’expéditeur dans le JavaScript.
 
+## Expéditeur JLM par SMTP authentifié
+
+Le relais natif IONOS a livré les premiers tests en remplaçant l’expéditeur par une adresse technique. L’essai imposant l’enveloppe avec `-f` a ensuite été refusé par le relais ; il n’est pas retenu. Le transport natif à quatre arguments est conservé pendant la préparation de SMTP. Les diagnostics temporaires ne font pas partie du code livré.
+
+Pour activer l’identité « JLM Chauffage », créer une boîte dédiée `formulaire@jlm-chauffage.com` dans Web Plus, puis compléter uniquement la configuration privée :
+
+- `transport` : `smtp` ; `from_email` et `smtp.username` : la même adresse dédiée ;
+- `smtp.host` : `smtp.ionos.fr`, `smtp.port` : l’entier `465`, `smtp.encryption` : `ssl` ;
+- `smtp.password` : le mot de passe de cette boîte, conservé exclusivement hors du dépôt et de la racine publique ;
+- `recipient` reste `info@jlm-chauffage.fr` ; préserver le secret existant, les origines exactes et le stockage technique.
+
+Le serveur vérifie le certificat et le nom du serveur SMTP. Il fixe le nom visible à **JLM Chauffage** ; seule l’adresse de réponse provient du visiteur. Aucun repli automatique vers `mail()` n’est effectué après un échec SMTP. Une tentative dont le résultat est incertain conserve sa référence pour empêcher un doublon.
+
+Les tests hors réseau vérifient le message MIME produit par la bibliothèque réelle, les paramètres TLS et le comportement après un échec lors de la transmission. Ils ne prouvent pas la réception sur IONOS. Après activation, envoyer une demande clairement identifiée comme test depuis le navigateur, puis vérifier dans la boîte destinataire le nom visible, l’adresse, la référence et le corps reçu. La création de la boîte SMTP et cette vérification réelle restent nécessaires.
+
+Cette configuration ne nécessite pas de modification des boîtes, redirections ou DNS de la messagerie `.fr`. La [documentation IONOS](https://www.ionos.fr/assistance/hebergement/aucun-envoi-de-mails-avec-une-adresse-dexpediteur-differente/) décrit l’envoi authentifié avec PHPMailer. La bibliothèque et sa licence sont conservées dans `server/vendor/phpmailer/`, avec sa version épinglée.
+
 ## Contrat HTTP
 
-`POST /api/contact.php`, même origine, `Content-Type: application/json`, corps maximal **16 384 octets**. Le navigateur doit transmettre le JSON via `fetch`, et non un formulaire `mailto:`. Les requêtes `GET` et `OPTIONS` sont refusées ; aucun compte externe n’est nécessaire.
+`POST /api/contact.php`, même origine, `Content-Type: application/json`, corps maximal **16 384 octets**. Le navigateur doit transmettre le JSON via `fetch`, et non un formulaire `mailto:`. Les requêtes `GET` et `OPTIONS` sont refusées ; aucun compte n’est demandé au visiteur.
 
 ```json
 {
@@ -63,7 +80,7 @@ Réponse de validation :
 
 | HTTP | Sens pour l’interface |
 |---|---|
-| 200 | `mail()` a accepté la demande, ou cette même demande a déjà obtenu cette acceptation. Afficher la référence. |
+| 200 | Le transport configuré a accepté la demande, ou cette même demande a déjà obtenu cette acceptation. Afficher la référence. |
 | 400 / 413 / 415 | JSON invalide, corps trop volumineux ou mauvais type de contenu. Conserver la saisie et expliquer l’erreur. |
 | 403 | Origine non autorisée ; aucune transmission. |
 | 405 | Méthode autre que POST ; en-tête `Allow: POST`. |
@@ -72,14 +89,14 @@ Réponse de validation :
 | 429 | Limite de fréquence atteinte ; respecter `Retry-After`. |
 | 503 | Configuration désactivée/incomplète, stockage indisponible, verrou occupé, refus du transport ou résultat d’envoi incertain. Aucun faux message de succès. |
 
-`mail() === true` signifie **acceptation par le transport**, pas livraison à la boîte finale. Les vérifications de production doivent confirmer la réception effective. [Sémantique de PHP mail](https://www.php.net/manual/en/function.mail.php)
+Un succès de `mail()` ou du transport SMTP signifie **acceptation par le transport**, pas livraison à la boîte finale. Les vérifications de production doivent confirmer la réception effective. [Sémantique de PHP mail](https://www.php.net/manual/en/function.mail.php)
 
 ## Fréquence, idempotence et données conservées
 
 - Maximum **5 tentatives de transmission par heure et par IP**, espacées d’au moins **30 secondes**. Seule `REMOTE_ADDR` est utilisée ; les en-têtes proxy du visiteur ne sont pas fiables. Si un proxy est ajouté, l’adaptation des IP doit être faite côté serveur par une configuration de proxy de confiance.
 - Stockage privé sous verrou `flock`, avec écritures atomiques. Le refus d’un verrou concurrent produit 503 et `Retry-After: 3` ; le client réutilise le même UUID et conserve sa saisie.
 - Une même demande et le même UUID ne déclenchent qu’une transmission pendant **24 heures**. Le rejeu d’une réussite renvoie la même référence. Un UUID réutilisé avec un contenu différent renvoie 409.
-- Avant l’appel au transport, le serveur conserve un état `pending`. Si le processus s’arrête après l’envoi mais avant sa confirmation sur disque, le rejeu reste en 503, avec référence, **sans renvoyer le message**. Il faut alors vérifier la boîte de réception. Il n’existe pas de transaction atomique entre PHP `mail()` et le fichier local ; l’implémentation privilégie l’absence de doublon à une réémission aveugle.
+- Avant l’appel au transport, le serveur conserve un état `pending`. Si le processus s’arrête après l’envoi mais avant sa confirmation sur disque, le rejeu reste en 503, avec référence, **sans renvoyer le message**. Il faut alors vérifier la boîte de réception. Il n’existe pas de transaction atomique entre le transport mail et le fichier local ; l’implémentation privilégie l’absence de doublon à une réémission aveugle.
 - Un `false` explicite de `mail()` retire la réservation pour permettre une nouvelle tentative avec le même UUID, après le délai antispam. Une exception du transport conserve la réservation incertaine.
 - Aucun contenu de message, nom, adresse e-mail, téléphone ou IP en clair n’est enregistré dans ces fichiers. Ils contiennent les empreintes HMAC de l’IP, de l’UUID et du contenu, les horodatages, la référence et l’état. Le message lui-même est présent dans le courriel destiné à JLM.
 - Les entrées expirent logiquement à 1 heure pour la fréquence et à 24 heures pour l’idempotence. Elles sont supprimées lors d’une écriture ultérieure du fichier d’état. En l’absence totale de trafic, le fichier peut donc conserver des empreintes expirées : prévoir un nettoyage de maintenance si une suppression physique à heure fixe est requise. Ne jamais effacer les entrées actives ou changer le secret pendant les 24 heures de protection, ce qui ferait perdre la détection des doublons.

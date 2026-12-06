@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,rm,symlink} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,symlink,stat,chmod} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
@@ -79,6 +79,32 @@ test('Paquet reproductible, verrouillé par défaut, manifeste vérifiable et do
   assert.equal(entries.find(e=>e.path==='jlm-preproduction/private/').mode,0o700);
   assert.equal(entries.find(e=>e.path==='jlm-preproduction/private/contact.example.php').mode,0o600);
   assert.equal(entries.find(e=>e.path==='jlm-preproduction/public/index.html').mode,0o644);
+  for (const entry of entries.filter(e=>e.path.startsWith('jlm-preproduction/public/'))) {
+    assert.equal(entry.mode, entry.type === '5' ? 0o755 : 0o644, entry.path);
+  }
+});
+
+test('Le dossier transférable conserve public644/755 et privé600/700, y compris après un ancien paquet',async t=>{
+  const options=await fixture(t);
+  const result=await packagePreview(options);
+  const mode=async path=>(await stat(resolve(result.directory,path))).mode & 0o777;
+  const publicDirectories=['public','public/api','public/api/vendor','public/api/vendor/phpmailer','public/api/vendor/phpmailer/src','public/assets'];
+  const publicFiles=['public/.htaccess','public/index.html','public/api/contact.php','public/api/contact-lib.php','public/api/contact-mail.php',
+    'public/api/vendor/.htaccess','public/api/vendor/phpmailer/src/PHPMailer.php','public/api/vendor/phpmailer/src/SMTP.php',
+    'public/api/vendor/phpmailer/src/Exception.php','public/api/vendor/phpmailer/LICENSE','public/api/vendor/phpmailer/VERSION'];
+  for (const path of publicDirectories) assert.equal(await mode(path),0o755,path);
+  for (const path of publicFiles) assert.equal(await mode(path),0o644,path);
+  assert.equal(await mode('private'),0o700);
+  for (const path of ['private/contact.example.php','private/.htaccess','manifest.json','INSTALLATION.txt']) assert.equal(await mode(path),0o600,path);
+  assert.equal((await stat(result.archive)).mode & 0o777,0o600);
+  // Reproduce the old directory used to create the failing deployment ZIP.
+  for (const path of publicFiles) await chmod(resolve(result.directory,path),0o600);
+  for (const path of publicDirectories) await chmod(resolve(result.directory,path),0o700);
+  const repaired=await packagePreview(options);
+  assert.equal(repaired.sha256,result.sha256,'Permission repair must not change immutable artifact contents.');
+  for (const path of publicDirectories) assert.equal(await mode(path),0o755,path);
+  for (const path of publicFiles) assert.equal(await mode(path),0o644,path);
+  assert.equal(await mode('private/contact.example.php'),0o600,'Private configuration remains private.');
 });
 
 test('HTTP Basic exige un chemin privé et HTTPS ; aucun mot de passe n’est embarqué',async t=>{

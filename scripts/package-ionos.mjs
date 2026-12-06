@@ -1,4 +1,4 @@
-import {readFile, readdir, mkdir, writeFile, lstat} from 'node:fs/promises';
+import {readFile, readdir, mkdir, writeFile, lstat, chmod} from 'node:fs/promises';
 import {resolve, dirname, posix} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -71,11 +71,35 @@ function archive(entries) {
   return Buffer.concat([...chunks, Buffer.alloc(1024)]);
 }
 
-async function immutableWrite(path, data) {
+async function immutableWrite(path, data, mode = 0o600) {
   await mkdir(dirname(path), {recursive:true, mode:0o700});
-  try { await writeFile(path,data,{flag:'wx',mode:0o600}); }
+  try { await writeFile(path,data,{flag:'wx',mode}); }
   catch(error) {
-    if (error.code !== 'EEXIST' || !Buffer.from(await readFile(path)).equals(Buffer.from(data))) throw error;
+    if (error.code !== 'EEXIST') throw error;
+    const info = await lstat(path);
+    if (!info.isFile() || info.isSymbolicLink() || !Buffer.from(await readFile(path)).equals(Buffer.from(data))) throw error;
+  }
+  // Enforce deployment modes even with a restrictive umask or an older package.
+  await chmod(path, mode);
+}
+
+async function materializePackage(directory, entries) {
+  await mkdir(directory, {recursive:true, mode:0o700});
+  const directories = new Map([[directory, 0o700]]);
+  for (const entry of entries) {
+    const parts = entry.path.split('/');
+    for (let i=1;i<parts.length;i++) {
+      directories.set(resolve(directory,...parts.slice(0,i)), parts[0] === 'public' ? 0o755 : 0o700);
+    }
+  }
+  for (const [path, mode] of directories) {
+    await mkdir(path, {recursive:true, mode});
+    const info = await lstat(path);
+    if (!info.isDirectory() || info.isSymbolicLink()) throw Error('Paquet refusé : dossier de destination non régulier.');
+    await chmod(path, mode);
+  }
+  for (const entry of entries) {
+    await immutableWrite(resolve(directory,entry.path), entry.data, entry.path.startsWith('public/') ? 0o644 : 0o600);
   }
 }
 
@@ -137,7 +161,9 @@ export async function packagePreview({sourceDir=resolve(root,'dist'),destination
   const sha256 = digest(tar);
   const name = 'ionos-preproduction-' + sha256.slice(0,16);
   const directory = resolve(destinationDir,name);
-  for (const entry of entries) await immutableWrite(resolve(directory,entry.path),entry.data);
+  // A later ZIP/upload of this directory must preserve the same public/private
+  // permissions as the TAR, particularly Apache-readable .htaccess files.
+  await materializePackage(directory, entries);
   const archivePath = resolve(destinationDir,name+'.tar');
   await immutableWrite(archivePath,tar);
   await immutableWrite(archivePath+'.sha256',sha256+'  '+name+'.tar\n');
