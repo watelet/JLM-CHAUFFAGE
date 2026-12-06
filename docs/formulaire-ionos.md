@@ -2,7 +2,9 @@
 
 ## État et destination
 
-Le serveur PHP conserve `mail()` natif par défaut et propose un transport SMTP authentifié explicite, avec PHPMailer 7.4.1. La destination confirmée est **info@jlm-chauffage.fr**. Aucun envoi réel ni déploiement n’est effectué par les tests automatisés fournis.
+Le serveur PHP conserve `mail()` natif par défaut et propose un transport SMTP authentifié explicite, avec PHPMailer 7.4.1. **La préproduction IONOS utilise désormais SMTP**, avec la destination confirmée **info@jlm-chauffage.fr**. Les tests automatisés n’effectuent aucun envoi réel ; la réception a été vérifiée séparément depuis le navigateur.
+
+Le **6 décembre 2026 à 22 h 36, heure de Paris**, une demande envoyée dans Chrome sur l’aperçu HTTPS a été acceptée puis reçue en boîte de réception. L’expéditeur visible **JLM Chauffage <formulaire@jlm-chauffage.com>**, le destinataire, le `Reply-To` du visiteur, la référence et le corps complet avec accents ont été contrôlés. La boîte dédiée a été créée par l’utilisateur et la configuration SMTP active est conservée hors de la racine publique avec des permissions `600`. Les preuves détaillées restent privées. La recette sur le domaine public reste à effectuer après publication.
 
 Le formulaire reste désactivé tant que la configuration privée n’a pas été complétée et que `enabled` n’est pas strictement `true`. Il retourne alors HTTP 503 avec `ok: false` ; il ne simule pas une réception réussie.
 
@@ -21,9 +23,9 @@ IONOS impose un `From` appartenant à un domaine du **contrat d’hébergement q
 
 ## Expéditeur JLM par SMTP authentifié
 
-Le relais natif IONOS a livré les premiers tests en remplaçant l’expéditeur par une adresse technique. L’essai imposant l’enveloppe avec `-f` a ensuite été refusé par le relais ; il n’est pas retenu. Le transport natif à quatre arguments est conservé pendant la préparation de SMTP. Les diagnostics temporaires ne font pas partie du code livré.
+Le relais natif IONOS a livré les premiers tests en remplaçant l’expéditeur par une adresse technique. L’essai imposant l’enveloppe avec `-f` a ensuite été refusé par le relais (`111 / 4.3.0`) et abandonné. Le transport natif à quatre arguments avait été restauré avant l’activation SMTP. Les diagnostics temporaires ne font pas partie du code livré.
 
-Pour activer l’identité « JLM Chauffage », créer une boîte dédiée `formulaire@jlm-chauffage.com` dans Web Plus, puis compléter uniquement la configuration privée :
+La boîte dédiée `formulaire@jlm-chauffage.com` est créée dans Web Plus et l’identité « JLM Chauffage » est vérifiée en préproduction. Pour configurer une autre cible avec cette boîte, compléter uniquement sa configuration privée :
 
 - `transport` : `smtp` ; `from_email` et `smtp.username` : la même adresse dédiée ;
 - `smtp.host` : `smtp.ionos.fr`, `smtp.port` : l’entier `465`, `smtp.encryption` : `ssl` ;
@@ -32,7 +34,7 @@ Pour activer l’identité « JLM Chauffage », créer une boîte dédiée `form
 
 Le serveur vérifie le certificat et le nom du serveur SMTP. Il fixe le nom visible à **JLM Chauffage** ; seule l’adresse de réponse provient du visiteur. Aucun repli automatique vers `mail()` n’est effectué après un échec SMTP. Une tentative dont le résultat est incertain conserve sa référence pour empêcher un doublon.
 
-Les tests hors réseau vérifient le message MIME produit par la bibliothèque réelle, les paramètres TLS et le comportement après un échec lors de la transmission. Ils ne prouvent pas la réception sur IONOS. Après activation, envoyer une demande clairement identifiée comme test depuis le navigateur, puis vérifier dans la boîte destinataire le nom visible, l’adresse, la référence et le corps reçu. La création de la boîte SMTP et cette vérification réelle restent nécessaires.
+Les tests hors réseau vérifient le message MIME produit par la bibliothèque réelle, les paramètres TLS et le comportement après un échec lors de la transmission. Ils ne prouvent pas la réception sur IONOS. Le code `d32ddee` a passé la [CI du site et du formulaire](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47704343391) et les [contrôles Lighthouse](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47704343347). Le test réel de préproduction est confirmé à 22 h 36. Après activation sur le domaine public, envoyer une nouvelle demande identifiée comme test depuis le navigateur et vérifier sa réception, le nom visible, l’adresse, la référence et le corps reçu.
 
 Cette configuration ne nécessite pas de modification des boîtes, redirections ou DNS de la messagerie `.fr`. La [documentation IONOS](https://www.ionos.fr/assistance/hebergement/aucun-envoi-de-mails-avec-une-adresse-dexpediteur-differente/) décrit l’envoi authentifié avec PHPMailer. La bibliothèque et sa licence sont conservées dans `server/vendor/phpmailer/`, avec sa version épinglée.
 
