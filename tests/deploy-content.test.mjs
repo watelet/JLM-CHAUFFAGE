@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { publishContent, collectRelease, allowedPublicFile, hostVerifierFor, connectionOptions, validateConfig, historicalRoutes, publicDirectory, publicOrigin, repository } from '../scripts/deploy-content.mjs';
+import { publishContent, canPublishCommit, collectRelease, allowedPublicFile, hostVerifierFor, connectionOptions, validateConfig, historicalRoutes, publicDirectory, publicOrigin, repository } from '../scripts/deploy-content.mjs';
 
 const commit = 'a'.repeat(40), otherCommit = 'b'.repeat(40), hostKey = Buffer.from('local test host key');
 const config = { enabled: true, repository, branch: 'main', publicOrigin, publicDirectory };
@@ -28,6 +28,8 @@ async function fixture() {
   await put('build-info.json', JSON.stringify({ mode: 'production', contentRelease: true, routes: historicalRoutes }));
   await put('api/contact.php', '<?php // must never be published');
   await put('.htaccess', 'ROOT RULES MUST NEVER BE PUBLISHED');
+  await mkdir(resolve(directory, 'src/content/pages'), { recursive: true });
+  await writeFile(resolve(directory, 'src/content/pages/home.json'), JSON.stringify({ image: { src: '/assets/uploads/referenced.jpg' } }));
   return { directory, put, cleanup: () => rm(directory, { recursive: true, force: true }) };
 }
 class FakeSftp {
@@ -63,11 +65,17 @@ class FakeSftp {
   }
   async delete(path) { this.files.delete(path); this.events.push({ type: 'delete', path }); }
 }
-function fakeFetch(client, { heads = [commit], publicFailure = false, exposeStage = false } = {}) {
+function fakeFetch(client, { heads = [commit], publicFailure = false, exposeStage = false, changes = [{ filename: 'src/content/pages/home.json', status: 'modified' }], comparison = {}, comparisonStatus = 200 } = {}) {
   let headCalls = 0;
   return async address => {
     const url = new URL(address);
-    if (url.hostname === 'api.github.com') return new Response(JSON.stringify({ object: { sha: heads[Math.min(headCalls++, heads.length - 1)] } }), { status: 200 });
+    if (url.hostname === 'api.github.com') {
+      if (url.pathname.includes('/compare/')) {
+        assert.ok(url.pathname.startsWith(`/repos/${repository}/compare/${commit}...`));
+        return new Response(JSON.stringify({ status: 'ahead', base_commit: { sha: commit }, merge_base_commit: { sha: commit }, files: changes, ...comparison }), { status: comparisonStatus });
+      }
+      return new Response(JSON.stringify({ object: { sha: heads[Math.min(headCalls++, heads.length - 1)] } }), { status: 200 });
+    }
     assert.equal(url.origin, publicOrigin);
     if (url.pathname.startsWith('/.publication-')) return new Response(exposeStage ? client.files.get(publicDirectory + url.pathname) : 'Forbidden', { status: exposeStage ? 200 : 403 });
     if (url.pathname.startsWith('/verification-publication-')) return new Response(client.files.get(publicDirectory + '/404.html'), { status: 404 });
@@ -125,6 +133,76 @@ test('Une branche de brouillon ou une version dépassée ne se connecte jamais �
     await assert.rejects(run(f, client, {}, { GITHUB_REF: 'refs/heads/cms/draft' }), /ONLY_MAIN/);
     const report = await run(f, client, { heads: [otherCommit] });
     assert.equal(report.status, 'skipped'); assert.equal(client.connectCount, 0); assertPreviousPages(client);
+  } finally { await f.cleanup(); }
+});
+
+test('Un commit documentaire ou une photo inutilisée ne perd pas la publication demandée', async () => {
+  const f = await fixture();
+  try {
+    for (const heads of [[otherCommit], [commit, otherCommit]]) {
+      const client = new FakeSftp();
+      const report = await run(f, client, { heads, changes: [
+        { filename: 'docs/administration.md', status: 'modified' },
+        { filename: 'tests/site.test.mjs', status: 'modified' },
+        { filename: 'src/assets/uploads/unpublished-photo.jpg', status: 'added' },
+      ] });
+      assert.equal(report.status, 'published');
+      assert.equal(report.commit, commit, 'the original approved commit remains the published version');
+      const manifest = JSON.parse(client.files.get(report.stageDirectory + '/manifest.json').toString());
+      assert.equal(manifest.commit, commit);
+      assert.ok(!client.events.some(event => event.path?.includes('unpublished-photo')));
+      assertSensitiveUntouched(client);
+    }
+  } finally { await f.cleanup(); }
+});
+
+test('Tous les intrants publiables sont comparés, y compris les images référencées et les renommages', async () => {
+  const f = await fixture();
+  try {
+    const changes = [
+      { filename: 'src/content/pages/home.json', status: 'modified' },
+      { filename: 'src/assets/uploads/referenced.jpg', status: 'modified' },
+      { filename: 'src/assets/uploads/referenced.jpg', status: 'removed' },
+      { filename: 'src/assets/uploads/new.jpg', previous_filename: 'src/assets/uploads/referenced.jpg', status: 'renamed' },
+      { filename: 'docs/old-source.md', previous_filename: 'src/site.mjs', status: 'renamed' },
+      { filename: 'src/assets/styles.css', status: 'modified' },
+      { filename: 'src/admin/config.yml', status: 'modified' },
+      { filename: 'design/accueil/assets/logo.png', status: 'modified' },
+      { filename: 'scripts/build.mjs', status: 'modified' },
+      { filename: 'config/admin.example.json', status: 'modified' },
+      { filename: 'package-lock.json', status: 'modified' },
+      { filename: 'docs/matrice-migration.json', status: 'modified' },
+      { filename: '.github/workflows/publish.yml', status: 'modified' },
+    ];
+    for (const change of changes) {
+      assert.equal(await canPublishCommit(env, fakeFetch(null, { heads: [otherCommit], changes: [change] }), f.directory), false, change.filename);
+    }
+    const client = new FakeSftp();
+    const report = await run(f, client, { heads: [commit, otherCommit], changes: [changes[1]] });
+    assert.equal(report.status, 'skipped');
+    assert.equal(report.reason, 'NEWER_PUBLICATION_INPUTS');
+    assert.equal(client.events.filter(event => event.type === 'publish').length, 0);
+    assertPreviousPages(client);
+  } finally { await f.cleanup(); }
+});
+
+test('Une comparaison tronquée, indisponible ou une branche réécrite ne permet aucune publication', async () => {
+  const f = await fixture();
+  try {
+    for (const comparison of [
+      { status: 'behind' }, { status: 'diverged' },
+      { base_commit: { sha: otherCommit } }, { merge_base_commit: { sha: otherCommit } },
+    ]) {
+      assert.equal(await canPublishCommit(env, fakeFetch(null, { heads: [otherCommit], changes: [{ filename: 'README.md', status: 'modified' }], comparison }), f.directory), false);
+    }
+    for (const changes of [null, [], Array.from({ length: 300 }, (_, i) => ({ filename: `docs/${i}.md`, status: 'modified' }))]) {
+      const client = new FakeSftp();
+      await assert.rejects(run(f, client, { heads: [otherCommit], changes }), /GITHUB_COMPARISON_INCOMPLETE/);
+      assert.equal(client.connectCount, 0);
+    }
+    const client = new FakeSftp();
+    await assert.rejects(run(f, client, { heads: [otherCommit], comparisonStatus: 503 }), /GITHUB_COMPARISON_UNAVAILABLE/);
+    assert.equal(client.connectCount, 0);
   } finally { await f.cleanup(); }
 });
 

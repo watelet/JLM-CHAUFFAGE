@@ -23,24 +23,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - name: Ignorer une version dépassée avant de la préparer
+      - name: Vérifier que les fichiers à publier sont toujours actuels
         id: current
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$latest" == "$GITHUB_SHA" ]]; then
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
-            echo 'Une version plus récente est en attente ; celle-ci ne sera pas publiée.'
-          fi
+          node --input-type=module - <<'JS'
+          import { appendFile } from 'node:fs/promises';
+          import { canPublishCommit } from './scripts/deploy-content.mjs';
+          const publish = await canPublishCommit(process.env);
+          await appendFile(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
+          console.log(`Commit demandé : ${process.env.GITHUB_SHA}. Le contenu sera construit uniquement depuis ce commit.`);
+          if (!publish) console.log('Les fichiers du site ont changé depuis cette demande. Aucun contenu plus récent ne sera publié automatiquement par cette exécution.');
+          JS
       - name: Installer les dépendances verrouillées
         if: steps.current.outputs.publish == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -79,6 +81,19 @@ jobs:
           IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
           IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
         run: node scripts/deploy-content.mjs
+      - name: Afficher le commit et le résultat de la publication
+        if: always() && steps.current.outputs.publish == 'true'
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { appendFile, readFile } from 'node:fs/promises';
+          let report;
+          try { report = JSON.parse(await readFile('.local/publication/report.json', 'utf8')); }
+          catch (error) { if (error.code === 'ENOENT') process.exit(0); throw error; }
+          const label = report.status === 'published' ? 'Commit réellement publié et vérifié' : 'Commit demandé (publication non confirmée)';
+          const commit = /^[0-9a-f]{40}$/i.test(report.commit || '') ? report.commit : process.env.GITHUB_SHA;
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, `${label} : \`${commit}\`\n\nRésultat : ${report.status}.\n`);
+          JS
       - name: Conserver le résultat sans identifiants
         if: always() && steps.current.outputs.publish == 'true'
         uses: actions/upload-artifact@v4

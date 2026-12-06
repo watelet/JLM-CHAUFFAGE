@@ -61,16 +61,61 @@ export function validateContext(env) {
   if (!/^[0-9]+$/.test(env.GITHUB_RUN_ID || '') || !/^[0-9]+$/.test(env.GITHUB_RUN_ATTEMPT || '1')) fail('GITHUB_RUN_REQUIRED');
   if (!env.GITHUB_TOKEN) fail('GITHUB_READ_TOKEN_REQUIRED');
 }
-export async function isLatestMain(env, fetchImpl = fetch) {
-  validateContext(env);
-  const response = await fetchImpl(`https://api.github.com/repos/${repository}/git/ref/heads/main`, {
+async function githubJson(path, env, fetchImpl) {
+  const response = await fetchImpl(`https://api.github.com/repos/${repository}/${path}`, {
     headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${env.GITHUB_TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28' },
     redirect: 'error', signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) fail('GITHUB_HEAD_UNAVAILABLE');
-  const data = await response.json();
+  if (!response.ok) fail('GITHUB_COMPARISON_UNAVAILABLE');
+  return response.json();
+}
+async function referencedUploads(projectRoot) {
+  const references = new Set();
+  const inspect = value => {
+    if (typeof value === 'string' && value.startsWith('/assets/uploads/')) references.add('src' + value);
+    else if (value && typeof value === 'object') for (const child of Object.values(value)) inspect(child);
+  };
+  const walk = async directory => {
+    const stat = await lstat(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) fail('PUBLICATION_CONTENT_NOT_REGULAR');
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) fail('PUBLICATION_CONTENT_NOT_REGULAR');
+      const path = resolve(directory, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.isFile() && entry.name.endsWith('.json')) inspect(JSON.parse(await readFile(path, 'utf8')));
+    }
+  };
+  await walk(resolve(projectRoot, 'src/content'));
+  return references;
+}
+function doesNotAffectPublication(path, uploads) {
+  if (!safeRelative(path)) return false;
+  if (['README.md', 'AGENTS.md', 'LICENSE', 'LICENSE.md'].includes(path)) return true;
+  // The migration matrix is consumed by the production build, unlike other docs.
+  if (path.startsWith('tests/') || (path.startsWith('docs/') && path !== 'docs/matrice-migration.json')) return true;
+  // Upload originals are excluded from dist. Only images referenced by the
+  // triggering commit's content are optimized and published.
+  return /^src\/assets\/uploads\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(?:jpe?g|png|webp)$/i.test(path) && !uploads.has(path);
+}
+export async function canPublishCommit(env, fetchImpl = fetch, projectRoot = root) {
+  validateContext(env);
+  const data = await githubJson('git/ref/heads/main', env, fetchImpl);
   if (!validCommit(data?.object?.sha)) fail('GITHUB_HEAD_INVALID');
-  return data.object.sha.toLowerCase() === env.GITHUB_SHA.toLowerCase();
+  const latest = data.object.sha.toLowerCase(), source = env.GITHUB_SHA.toLowerCase();
+  if (latest === source) return true;
+  // Compare immutable commits, never fetch or build a newer, unapproved checkout.
+  const comparison = await githubJson(`compare/${source}...${latest}?per_page=1`, env, fetchImpl);
+  if (comparison.status !== 'ahead' || comparison.base_commit?.sha !== source || comparison.merge_base_commit?.sha !== source) return false;
+  // GitHub returns at most 300 files on the comparison's first page. Refuse
+  // the boundary too, since an omitted 301st file could be publishable.
+  if (!Array.isArray(comparison.files) || !comparison.files.length || comparison.files.length >= 300) fail('GITHUB_COMPARISON_INCOMPLETE');
+  const uploads = await referencedUploads(projectRoot);
+  return comparison.files.every(file => {
+    if (!['added', 'removed', 'modified', 'renamed', 'copied', 'changed', 'unchanged'].includes(file.status)) return false;
+    if (!doesNotAffectPublication(file.filename, uploads)) return false;
+    if (file.status === 'renamed' && typeof file.previous_filename !== 'string') return false;
+    return file.previous_filename === undefined || doesNotAffectPublication(file.previous_filename, uploads);
+  });
 }
 function safeRelative(path) {
   return typeof path === 'string' && !path.includes('\\') && posix.normalize(path) === path && !path.startsWith('/') && path.split('/').every(part => /^[a-zA-Z0-9_@+.-]+$/.test(part) && !part.startsWith('.'));
@@ -234,7 +279,7 @@ export async function publishContent({ projectRoot = root, env = process.env, co
   const options = connectionOptions(env);
   const files = await collectRelease(projectRoot);
   const report = { commit: env.GITHUB_SHA, status: 'pending', files: files.length, changed: 0, phase: 'preflight', checks: [], rollback: null, formReceipt: 'manual_verification_required' };
-  if (!await isLatestMain(env, fetchImpl)) return { ...report, status: 'skipped', reason: 'NEWER_MAIN_COMMIT' };
+  if (!await canPublishCommit(env, fetchImpl, projectRoot)) return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS' };
   const suffix = `${env.GITHUB_SHA.slice(0, 12)}-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT || '1'}`;
   const stageDirectory = `${publicDirectory}/.publication-stage-${suffix}`;
   const backupDirectory = `${publicDirectory}/.publication-backup-${suffix}`;
@@ -267,7 +312,7 @@ export async function publishContent({ projectRoot = root, env = process.env, co
     await putVerified(client, manifest, stageDirectory + '/manifest.json', 0o600);
     for (const file of changed) if (file.previous !== null) await putVerified(client, file.previous, backupDirectory + '/' + file.path, 0o600);
     await putVerified(client, Buffer.from(JSON.stringify({ commit: env.GITHUB_SHA, files: changed.map(file => ({ path: file.path, existed: file.previous !== null, sha256: file.previous === null ? null : sha256(file.previous) })) }, null, 2)), backupDirectory + '/manifest.json', 0o600);
-    if (!await isLatestMain(env, fetchImpl)) return { ...report, status: 'skipped', reason: 'NEWER_MAIN_COMMIT', stageDirectory, backupDirectory };
+    if (!await canPublishCommit(env, fetchImpl, projectRoot)) return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS', stageDirectory, backupDirectory };
     report.phase = 'publish';
     for (const file of changed) {
       attempted.push(file); // Also covers a lost acknowledgement after a successful rename.
@@ -295,7 +340,7 @@ export async function main() {
   const reportDirectory = resolve(root, '.local/publication');
   await mkdir(reportDirectory, { recursive: true, mode: 0o700 });
   await writeFile(resolve(reportDirectory, 'report.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
-  console.log(JSON.stringify({ status: report.status, phase: report.phase, files: report.files, changed: report.changed, checks: report.checks?.length || 0, error: report.error, rollbackComplete: report.rollback?.complete }));
+  console.log(JSON.stringify({ commit: report.commit, status: report.status, reason: report.reason, phase: report.phase, files: report.files, changed: report.changed, checks: report.checks?.length || 0, error: report.error, rollbackComplete: report.rollback?.complete }));
   if (report.status === 'failed') process.exitCode = 1;
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await main();
