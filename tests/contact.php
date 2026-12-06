@@ -144,6 +144,19 @@ try {
     expect(handle(server(['HTTP_ORIGIN' => 'https://evil.example']), jsonBody(), $config, $never)['status'] === 403, 'Unlisted origins must be refused.');
     expect(handle(server(['HTTP_ORIGIN' => '']), jsonBody(), $config, $never)['status'] === 403, 'Missing origins must be refused.');
     expect(handle(server(), jsonBody(), array_replace($config, ['from_email' => 'visitor@elsewhere.example']), $never)['status'] === 503, 'An unlisted sender domain must disable sending.');
+    $unsafeSenderCalls = 0;
+    $unsafeSenderTransport = static function () use (&$unsafeSenderCalls): bool { $unsafeSenderCalls++; return true; };
+    foreach (["o'connor@example.com", 'sender$tag@example.com', '`sender`@example.com', 'sender@example.com -X/tmp/mail.log'] as $unsafeSender) {
+        $unsafeSenderResult = handle(server(), jsonBody(), array_replace($config, ['from_email' => $unsafeSender]), $unsafeSenderTransport, $clock);
+        expect($unsafeSenderResult['status'] === 503 && !$unsafeSenderResult['body']['ok'], 'A configured sender containing shell syntax must disable sending.');
+    }
+    expect($unsafeSenderCalls === 0, 'Unsafe configured senders must never invoke the transport.');
+    $safeSenderConfig = array_replace(fixture('safe-sender'), ['from_email' => 'formulaire+site@example.com']);
+    $safeSenderResult = handle(server(), jsonBody(['email' => "o'connor@example.net"]), $safeSenderConfig, $transport, $clock);
+    $safeSenderMail = $calls[array_key_last($calls)];
+    expect($safeSenderResult['status'] === 200, 'A safe configured sender and an ordinary apostrophe in the visitor address remain valid.');
+    expect($safeSenderMail['headers']['From'] === 'JLM Chauffage <formulaire+site@example.com>', 'The display name remains JLM Chauffage.');
+    expect($safeSenderMail['headers']['Reply-To'] === "o'connor@example.net", 'The shell restriction must not change visitor Reply-To validation.');
     expect(handle(server(), jsonBody(), array_replace($config, ['storage_dir' => $temporary . '/public/state']), $never)['status'] === 503, 'Storage under the web root must be refused.');
 
     $rejectedConfig = fixture('rejected');
