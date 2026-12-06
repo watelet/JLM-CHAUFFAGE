@@ -66,3 +66,25 @@ test('Les formes alternatives de pages convergent vers les URL historiques',asyn
   }
   const index=await fetch(base+'/index.html',{redirect:'manual'});assert.equal(index.status,301);assert.equal(index.headers.get('location'),'/');
 });
+
+test('La validation Search Console existante reste dans le head des 17 pages, sans lever la garde de publication',async()=>{
+  // Public verification value observed on the existing site, not a new ownership grant.
+  const expected='BnwiiU7e5velWl2yQpRg3RK9RknrsFdLNjqnb1_7e5U';
+  const settings=JSON.parse(await readFile(resolve(root,'src/content/site-settings.json'),'utf8'));
+  assert.equal(settings.googleSiteVerification,expected);
+  const {renderPages}=await import('../scripts/build.mjs');
+  for(const preview of [true,false]){
+    const pages=renderPages(preview);
+    assert.equal(pages.length,17);
+    assert.deepEqual(pages.map(page=>page.path).sort(),[...paths].sort());
+    for(const page of pages){
+      const head=page.html.match(/<head>(.*?)<\/head>/s)?.[1];
+      assert.ok(head,`${page.path}: head absent`);
+      const verification=[...head.matchAll(/<meta name="google-site-verification" content="([^"]*)">/g)];
+      assert.equal(verification.length,1,`${page.path}: une seule validation attendue`);
+      assert.equal(verification[0][1],expected,page.path);
+      assert.ok(head.includes(`content="${preview?'noindex, nofollow':'index, follow'}"`),page.path);
+    }
+  }
+  await assert.rejects(assertProductionReady(),/Production bloquée/);
+});
