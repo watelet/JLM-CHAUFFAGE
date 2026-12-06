@@ -2,7 +2,7 @@
   "enabled": true,
   "turboSiteId": "c3e00aa6-8b51-4ff0-b8ad-5c42d5c1eff8",
   "branch": "main",
-  "matomoUrl": "",
+  "matomoUrl": "https://stats.jlm-chauffage.com/",
   "decapVersion": "3.19.0",
   "siteUrl": "https://www.jlm-chauffage.com",
   "repositoryUrl": "https://github.com/watelet/JLM-CHAUFFAGE"

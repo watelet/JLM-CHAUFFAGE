@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { publishContent, canPublishCommit, collectRelease, allowedPublicFile, hostVerifierFor, connectionOptions, validateConfig, historicalRoutes, publicDirectory, publicOrigin, repository } from '../scripts/deploy-content.mjs';
+import { publishContent, canPublishCommit, collectRelease, allowedPublicFile, hostVerifierFor, connectionOptions, validateConfig, sftpPathFor, scopedSftpClient, historicalRoutes, publicDirectory, publicOrigin, repository } from '../scripts/deploy-content.mjs';
 
 const commit = 'a'.repeat(40), otherCommit = 'b'.repeat(40), hostKey = Buffer.from('local test host key');
 const config = { enabled: true, repository, branch: 'main', publicOrigin, publicDirectory };
@@ -34,8 +34,8 @@ async function fixture() {
 }
 class FakeSftp {
   constructor(options = {}) {
-    this.options = options; this.files = new Map(); this.directories = new Set([publicDirectory, publicDirectory + '/assets', publicDirectory + '/admin', publicDirectory + '/api']); this.links = new Set(); this.events = []; this.connectCount = 0;
-    for (const route of historicalRoutes) this.files.set(publicDirectory + '/' + routeFile(route), Buffer.from('old page ' + route));
+    this.options = options; this.files = new Map(); this.directories = new Set([publicDirectory, publicDirectory + '/assets', publicDirectory + '/admin', publicDirectory + '/api']); this.links = new Set(); this.events = []; this.transportCalls = []; this.connectCount = 0;
+    for (const route of historicalRoutes) this.files.set(publicDirectory + '/' + routeFile(route), Buffer.from(`<!doctype html><html><head><link rel="canonical" href="${publicOrigin + route}"><meta name="robots" content="index, follow"></head><body>old page ${route}</body></html>`));
     this.files.set(publicDirectory + '/404.html', Buffer.from('old 404'));
     this.files.set(publicDirectory + '/assets/styles.css', Buffer.from('old stylesheet'));
     this.files.set(publicDirectory + '/assets/ancienne-photo.jpg', Buffer.from('old photo retained'));
@@ -43,19 +43,27 @@ class FakeSftp {
     this.files.set(publicDirectory + '/.htaccess', Buffer.from('LIVE ROUTING UNCHANGED'));
     this.initial = new Map([...this.files].map(([key, value]) => [key, Buffer.from(value)]));
   }
+  transportPath(path, method) {
+    this.transportCalls.push({method,path});
+    if (!this.options.chroot) return path;
+    assert.ok(path.startsWith('/'), 'virtual SFTP path must be absolute');
+    return publicDirectory + (path === '/' ? '' : path);
+  }
   async connect(options) { this.connectCount++; assert.equal(options.port, 22); assert.equal(options.hostVerifier(hostKey), true); this.events.push({ type: 'connect' }); }
   async end() { this.events.push({ type: 'end' }); }
-  async exists(path) { return this.links.has(path) ? 'l' : this.directories.has(path) ? 'd' : this.files.has(path) ? '-' : false; }
-  async mkdir(path) { this.directories.add(path); this.events.push({ type: 'mkdir', path }); }
-  async chmod(path, mode) { this.events.push({ type: 'chmod', path, mode }); }
+  async exists(path) { path=this.transportPath(path,'exists'); return this.links.has(path) ? 'l' : this.directories.has(path) ? 'd' : this.files.has(path) ? '-' : false; }
+  async mkdir(path) { path=this.transportPath(path,'mkdir'); this.directories.add(path); this.events.push({ type: 'mkdir', path }); }
+  async chmod(path, mode) { path=this.transportPath(path,'chmod'); this.events.push({ type: 'chmod', path, mode }); }
   async put(data, path) {
+    path=this.transportPath(path,'put');
     const protectedDirectory = path.match(/^(.*\/\.publication-(?:stage|backup)-[^/]+)\//)?.[1];
     if (protectedDirectory && !path.endsWith('/.htaccess')) assert.ok(this.files.has(protectedDirectory + '/.htaccess'), 'protection required before writing content');
     this.files.set(path, Buffer.from(this.options.corruptUpload && path.includes('/.publication-stage-') && path.endsWith('/assets/generated/photo.webp') ? 'corrupted transfer' : data));
     this.events.push({ type: 'put', path });
   }
-  async get(path) { if (!this.files.has(path)) throw Error('missing test path'); return Buffer.from(this.files.get(path)); }
+  async get(path) { path=this.transportPath(path,'get'); if (!this.files.has(path)) throw Error('missing test path'); return Buffer.from(this.files.get(path)); }
   async posixRename(from, to) {
+    from=this.transportPath(from,'rename-from');to=this.transportPath(to,'rename-to');
     if (!this.files.has(from)) throw Error('missing source');
     const rollback = from.includes('/rollback/');
     const publication = from.includes('/.publication-stage-') && !to.includes('/.publication-');
@@ -63,7 +71,7 @@ class FakeSftp {
     this.files.set(to, this.files.get(from)); this.files.delete(from);
     this.events.push({ type: rollback ? 'rollback' : publication ? 'publish' : 'rename', from, to });
   }
-  async delete(path) { this.files.delete(path); this.events.push({ type: 'delete', path }); }
+  async delete(path) { path=this.transportPath(path,'delete'); this.files.delete(path); this.events.push({ type: 'delete', path }); }
 }
 function fakeFetch(client, { heads = [commit], publicFailure = false, exposeStage = false, changes = [{ filename: 'src/content/pages/home.json', status: 'modified' }], comparison = {}, comparisonStatus = 200 } = {}) {
   let headCalls = 0;
@@ -85,7 +93,7 @@ function fakeFetch(client, { heads = [commit], publicFailure = false, exposeStag
     return new Response(data || 'Not found', { status: data ? 200 : 404 });
   };
 }
-async function run(f, client, fetchOptions = {}, envChanges = {}) { return publishContent({ projectRoot: f.directory, config, env: { ...env, ...envChanges }, clientFactory: async () => client, fetchImpl: fakeFetch(client, fetchOptions) }); }
+async function run(f, client, fetchOptions = {}, envChanges = {}, configChanges = {}) { return publishContent({ projectRoot: f.directory, config: {...config,...configChanges}, env: { ...env, ...envChanges }, clientFactory: async () => client, fetchImpl: fakeFetch(client, fetchOptions) }); }
 function assertPreviousPages(client) { for (const route of historicalRoutes) assert.deepEqual(client.files.get(publicDirectory + '/' + routeFile(route)), client.initial.get(publicDirectory + '/' + routeFile(route))); }
 function assertSensitiveUntouched(client) {
   for (const path of ['api/contact.php', '.htaccess', 'assets/ancienne-photo.jpg']) assert.deepEqual(client.files.get(publicDirectory + '/' + path), client.initial.get(publicDirectory + '/' + path));
@@ -269,4 +277,77 @@ test('Les sauvegardes accessibles par HTTP et les dossiers distants symboliques 
     const linkedReport = await run(f, linked);
     assert.equal(linkedReport.error, 'REMOTE_DIRECTORY_NOT_SAFE'); assertPreviousPages(linked);
   } finally { await f.cleanup(); }
+});
+
+
+test('La racine SFTP virtuelle est explicite et ne modifie jamais la cible physique autorisée',()=>{
+  assert.equal(sftpPathFor(publicDirectory),publicDirectory);
+  assert.equal(sftpPathFor(publicDirectory+'/assets/photo.webp'),publicDirectory+'/assets/photo.webp');
+  assert.equal(sftpPathFor(publicDirectory,'/'),'/');
+  assert.equal(sftpPathFor(publicDirectory+'/assets/photo.webp','/'),'/assets/photo.webp');
+  assert.equal(sftpPathFor(publicDirectory+'/.publication-stage-test/.htaccess','/'),'/.publication-stage-test/.htaccess');
+  assert.doesNotThrow(()=>validateConfig({...config,sftpRoot:'/'}));
+  for(const sftpRoot of ['',null,'/other-site',publicDirectory+'/assets'])assert.throws(()=>validateConfig({...config,sftpRoot}),/SFTP_ROOT_NOT_ALLOWED/);
+  assert.throws(()=>validateConfig({...config,publicDirectory:'/',sftpRoot:'/'}),/PUBLICATION_TARGET_NOT_ALLOWED/);
+  for(const bad of ['/','/private/contact.php',publicDirectory+'-other/index.html',publicDirectory+'/../private/contact.php',publicDirectory+'/assets/../../private/contact.php',publicDirectory+'/assets//photo.webp',publicDirectory+'/assets/./photo.webp',publicDirectory+'\\private\\contact.php']){
+    assert.throws(()=>sftpPathFor(bad,'/'),/REMOTE_PATH_NOT_ALLOWED/,bad);
+  }
+  const adapter=scopedSftpClient({},'/');
+  assert.equal(adapter.exec,undefined);assert.equal(adapter.shell,undefined);assert.equal(adapter.posixRename,undefined);
+});
+
+test('Un compte chrooté publie et restaure par les seuls chemins virtuels sans accéder au privé',async()=>{
+  const f=await fixture();
+  try{
+    for(const failRename of [undefined,publicDirectory+'/les-chaudieres-gaz.html']){
+      const client=new FakeSftp({chroot:true,failRename});
+      const report=await run(f,client,{},{},{sftpRoot:'/'});
+      assert.equal(report.publicDirectory,publicDirectory);assert.equal(report.sftpRoot,'/');
+      assert.equal(report.status,failRename?'failed':'published');
+      if(failRename){assert.equal(report.rollback.complete,true);assertPreviousPages(client);}
+      assertSensitiveUntouched(client);
+      assert.ok(client.transportCalls.some(call=>call.path==='/index.html' && call.method==='get'));
+      assert.ok(client.transportCalls.some(call=>call.path.startsWith('/.publication-stage-') && call.method==='put'));
+      for(const call of client.transportCalls){
+        assert.ok(call.path.startsWith('/'));assert.equal(call.path.startsWith(publicDirectory),false,call.path);
+        assert.equal(call.path.includes('/private/'),false);assert.equal(call.path.includes('/api/'),false);assert.equal(call.path.includes('contact.php'),false);
+      }
+      const firstWrite=client.transportCalls.findIndex(call=>['put','mkdir','chmod','delete','rename-from','rename-to'].includes(call.method));
+      for(const route of historicalRoutes)assert.ok(client.transportCalls.slice(0,firstWrite).some(call=>call.method==='get' && call.path==='/'+routeFile(route)),route);
+    }
+  }finally{await f.cleanup();}
+});
+
+test('Sans option chroot, une racine SFTP différente échoue sans tentative de secours ni écriture',async()=>{
+  const f=await fixture(),client=new FakeSftp({chroot:true});
+  try{
+    const report=await run(f,client);
+    assert.equal(report.error,'PUBLIC_DIRECTORY_NOT_FOUND');
+    assert.deepEqual(client.transportCalls,[{method:'exists',path:publicDirectory}]);
+    assert.equal(client.events.some(event=>['put','mkdir','chmod','publish','rollback'].includes(event.type)),false);
+  }finally{await f.cleanup();}
+});
+
+test('Les sentinelles du site refusent une mauvaise racine avant toute écriture',async()=>{
+  const f=await fixture();
+  try{
+    for(const kind of ['wrong-canonical','preview','missing-route','symlink-route','invalid-receipt']){
+      const client=new FakeSftp({chroot:true});
+      if(kind==='wrong-canonical')client.files.set(publicDirectory+'/index.html',Buffer.from('<link rel="canonical" href="https://other.invalid/"><meta name="robots" content="index, follow">'));
+      if(kind==='preview')client.files.set(publicDirectory+'/contact.html',Buffer.from(`<link rel="canonical" href="${publicOrigin}/contact"><meta name="robots" content="noindex, nofollow">`));
+      if(kind==='missing-route')client.files.delete(publicDirectory+'/prestations.html');
+      if(kind==='symlink-route')client.links.add(publicDirectory+'/prestations.html');
+      if(kind==='invalid-receipt')client.files.set(publicDirectory+'/build-info.json',Buffer.from(JSON.stringify({mode:'preview',routes:historicalRoutes})));
+      const report=await run(f,client,{},{},{sftpRoot:'/'});
+      assert.equal(report.status,'failed',kind);assert.equal(report.phase,'identify-target',kind);
+      assert.match(report.error,/PUBLIC_SITE_(?:SENTINEL_(?:MISSING|MISMATCH)|RECEIPT_INVALID)/,kind);
+      assert.equal(client.transportCalls.some(call=>!['exists','get'].includes(call.method)),false,kind);
+      assertSensitiveUntouched(client);
+    }
+    const client=new FakeSftp({chroot:true});
+    client.files.set(publicDirectory+'/build-info.json',Buffer.from(JSON.stringify({mode:'production',routes:historicalRoutes})));
+    const report=await run(f,client,{},{},{sftpRoot:'/'});
+    assert.equal(report.status,'published');
+    assert.equal(client.files.get(publicDirectory+'/build-info.json').toString(),JSON.stringify({mode:'production',routes:historicalRoutes}));
+  }finally{await f.cleanup();}
 });

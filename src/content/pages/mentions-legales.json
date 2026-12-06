@@ -79,9 +79,15 @@
       "id": "s5"
     },
     {
-      "heading": "Fonctionnement du site",
+      "heading": "Fonctionnement du site et statistiques",
       "paragraphs": [
-        "Aucun traceur publicitaire ni outil de mesure d’audience tiers n’est intégré à ce site. Le formulaire utilise des mécanismes de protection contre les envois abusifs et répétés. Les informations nécessaires au fonctionnement de l’hébergement relèvent également des services du prestataire."
+        "JLM CHAUFFAGE utilise Matomo, installé sur l’hébergement IONOS utilisé pour ce site, pour comprendre la fréquentation du site et améliorer ses pages. JLM CHAUFFAGE est responsable de ce traitement de mesure d’audience, qui repose sur votre consentement préalable.",
+        "Aucun outil ni cookie de mesure d’audience n’est chargé avant votre accord. Vous pouvez accepter ou refuser les statistiques depuis le bandeau proposé à votre arrivée. Votre choix est mémorisé dans votre navigateur pendant 180 jours ; à son expiration, votre accord est à nouveau demandé.",
+        "Avec votre accord, les statistiques portent sur les pages consultées, les appareils et navigateurs utilisés, la durée de consultation et le domaine du site à l’origine de la visite. Elles comprennent une vue en temps réel et des événements génériques : clic sur un lien téléphonique, clic sur un lien de courriel et confirmation de transmission d’une demande de devis au service d’envoi.",
+        "Les textes saisis dans le formulaire, les coordonnées du demandeur et les références des demandes de devis ne sont pas transmis aux statistiques. Les paramètres des adresses des pages, notamment les paramètres de campagne UTM, et le chemin détaillé du site d’origine ne sont pas conservés dans la mesure d’audience. L’adresse IP est masquée sur deux octets avant son enregistrement dans Matomo.",
+        "Les données détaillées de mesure d’audience sont conservées pendant 180 jours et les rapports statistiques agrégés pendant 25 mois. Leur accès est réservé aux personnes habilitées de JLM CHAUFFAGE ; IONOS intervient en qualité de prestataire d’hébergement.",
+        "Vous pouvez refuser ou retirer votre consentement à tout moment, aussi simplement que vous l’avez donné, en ouvrant « Personnaliser les statistiques » en bas de chaque page puis en choisissant « Refuser ». Le retrait arrête les nouvelles mesures et supprime les cookies de statistiques du navigateur. Le refus ou le retrait ne limite pas l’accès au site ni l’envoi d’une demande de devis.",
+        "Aucun traceur publicitaire n’est intégré au site. Le formulaire utilise des mécanismes de protection contre les envois abusifs et répétés. Les informations nécessaires au fonctionnement et à la sécurité de l’hébergement relèvent également des services du prestataire."
       ],
       "links": [],
       "id": "s6"

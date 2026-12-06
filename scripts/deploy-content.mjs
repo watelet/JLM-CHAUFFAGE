@@ -30,8 +30,35 @@ function entityDecode(value) { return value.replace(/&amp;/g, '&').replace(/&quo
 export function validateConfig(config) {
   if (config?.enabled !== true) fail('PUBLICATION_NOT_ACTIVATED');
   if (config.repository !== repository || config.branch !== 'main' || config.publicOrigin !== publicOrigin || config.publicDirectory !== publicDirectory) fail('PUBLICATION_TARGET_NOT_ALLOWED');
+  if (config.sftpRoot !== undefined && config.sftpRoot !== '/' && config.sftpRoot !== publicDirectory) fail('SFTP_ROOT_NOT_ALLOWED');
   return config;
 }
+/** The physical deployment target stays fixed even when SFTP exposes it as /. */
+export function sftpPathFor(logicalPath, sftpRoot = publicDirectory) {
+  if (sftpRoot !== '/' && sftpRoot !== publicDirectory) fail('SFTP_ROOT_NOT_ALLOWED');
+  if (typeof logicalPath !== 'string' || logicalPath.includes('\\') || posix.normalize(logicalPath) !== logicalPath
+      || (logicalPath !== publicDirectory && (!logicalPath.startsWith(publicDirectory + '/') || logicalPath.endsWith('/')))) fail('REMOTE_PATH_NOT_ALLOWED');
+  const relative = logicalPath.slice(publicDirectory.length);
+  if (relative.split('/').filter(Boolean).some(part => !/^[a-zA-Z0-9_@+.-]+$/.test(part) || part === '.' || part === '..')) fail('REMOTE_PATH_NOT_ALLOWED');
+  return sftpRoot === '/' ? relative || '/' : logicalPath;
+}
+
+/** No shell/exec capability is passed through this narrow SFTP adapter. */
+export function scopedSftpClient(client, sftpRoot = publicDirectory) {
+  const remote = value => sftpPathFor(value, sftpRoot);
+  return {
+    connect: options => client.connect(options),
+    end: () => client.end(),
+    exists: path => client.exists(remote(path)),
+    get: path => client.get(remote(path)),
+    put: (data, path) => client.put(data, remote(path)),
+    mkdir: (path, recursive) => client.mkdir(remote(path), recursive),
+    chmod: (path, mode) => client.chmod(remote(path), mode),
+    delete: path => client.delete(remote(path)),
+    ...(typeof client.posixRename === 'function' ? {posixRename: (from, to) => client.posixRename(remote(from), remote(to))} : {}),
+  };
+}
+
 export function hostVerifierFor(pin) {
   if (typeof pin !== 'string' || !/^SHA256:[A-Za-z0-9+/]{43}=?$/.test(pin)) fail('SSH_HOST_KEY_PIN_REQUIRED');
   const expected = Buffer.from(pin.slice(7), 'base64');
@@ -166,6 +193,31 @@ async function readRemote(client, path) {
   if (!Buffer.isBuffer(data)) fail('REMOTE_READ_NOT_BINARY');
   return data;
 }
+/** Read-only identity checks finish before any staging/backup directory is made. */
+export async function assertExistingPublicSite(client) {
+  if (await client.exists(publicDirectory) !== 'd') fail('PUBLIC_DIRECTORY_NOT_FOUND');
+  for (const route of historicalRoutes) {
+    const path = publicDirectory + '/' + pageFile(route);
+    if (await client.exists(path) !== '-') fail('PUBLIC_SITE_SENTINEL_MISSING');
+    const html = (await readRemote(client, path)).toString('utf8');
+    if (!html.includes(`<link rel="canonical" href="${publicOrigin + route}">`)
+        || !html.includes('<meta name="robots" content="index, follow">')
+        || html.includes('Version de travail')) fail('PUBLIC_SITE_SENTINEL_MISMATCH');
+  }
+  // Earlier full installations may retain this non-sensitive build receipt.
+  // Content-only releases never require or replace it.
+  const receiptPath = publicDirectory + '/build-info.json';
+  const receiptType = await client.exists(receiptPath);
+  if (receiptType !== false) {
+    if (receiptType !== '-') fail('PUBLIC_SITE_RECEIPT_INVALID');
+    let receipt;
+    try { receipt = JSON.parse((await readRemote(client, receiptPath)).toString('utf8')); }
+    catch { fail('PUBLIC_SITE_RECEIPT_INVALID'); }
+    if (receipt?.mode !== 'production' || !Array.isArray(receipt.routes)
+        || JSON.stringify([...receipt.routes].sort()) !== JSON.stringify([...historicalRoutes].sort())) fail('PUBLIC_SITE_RECEIPT_INVALID');
+  }
+}
+
 async function ensureDirectory(client, directory, mode = 0o755) {
   if (!directory.startsWith(publicDirectory + '/') && directory !== publicDirectory) fail('REMOTE_PATH_NOT_ALLOWED');
   const relative = directory.slice(publicDirectory.length).replace(/^\//, '');
@@ -278,18 +330,19 @@ export async function publishContent({ projectRoot = root, env = process.env, co
   validateConfig(config); validateContext(env);
   const options = connectionOptions(env);
   const files = await collectRelease(projectRoot);
-  const report = { commit: env.GITHUB_SHA, status: 'pending', files: files.length, changed: 0, phase: 'preflight', checks: [], rollback: null, formReceipt: 'manual_verification_required' };
+  const report = { commit: env.GITHUB_SHA, publicDirectory, sftpRoot: config.sftpRoot ?? publicDirectory, status: 'pending', files: files.length, changed: 0, phase: 'preflight', checks: [], rollback: null, formReceipt: 'manual_verification_required' };
   if (!await canPublishCommit(env, fetchImpl, projectRoot)) return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS' };
   const suffix = `${env.GITHUB_SHA.slice(0, 12)}-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT || '1'}`;
   const stageDirectory = `${publicDirectory}/.publication-stage-${suffix}`;
   const backupDirectory = `${publicDirectory}/.publication-backup-${suffix}`;
   const createClient = clientFactory || (async () => { const { default: SftpClient } = await import('ssh2-sftp-client'); return new SftpClient('jlm-publication'); });
-  const client = await createClient();
+  const client = scopedSftpClient(await createClient(), config.sftpRoot ?? publicDirectory);
   const attempted = [];
   let connected = false;
   try {
     await client.connect(options); connected = true;
-    if (await client.exists(publicDirectory) !== 'd') fail('PUBLIC_DIRECTORY_NOT_FOUND');
+    report.phase = 'identify-target';
+    await assertExistingPublicSite(client);
     report.phase = 'prepare';
     await protectDirectory(client, stageDirectory, fetchImpl, env.GITHUB_SHA);
     await protectDirectory(client, backupDirectory, fetchImpl, env.GITHUB_SHA);
