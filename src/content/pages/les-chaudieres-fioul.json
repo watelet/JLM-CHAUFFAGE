@@ -1,0 +1,77 @@
+{
+  "path": "/les-chaudieres-fioul",
+  "title": "Chaudière fioul : entretien et remplacement – JLM Chauffage",
+  "description": "Comprendre votre chaudière fioul, préparer son entretien ou étudier son remplacement : JLM Chauffage à Ludres vous accompagne selon votre installation.",
+  "h1": "Votre chaudière fioul : comprendre et préparer la suite",
+  "intro": "Vous disposez d’un chauffage au fioul à Ludres ou dans le secteur de Nancy ? Avant de décider de travaux, il faut examiner la chaudière, la cuve et le circuit de chauffage. JLM Chauffage vous aide à présenter votre besoin et à étudier les possibilités.",
+  "sections": [
+    {
+      "heading": "Comment fonctionne une chaudière fioul ?",
+      "paragraphs": [
+        "Le combustible stocké dans une cuve alimente un brûleur. La chaleur produite est transmise à l’eau du chauffage, puis distribuée aux radiateurs ou au plancher chauffant. Certains appareils assurent aussi la production d’eau chaude sanitaire.",
+        "Les modèles à condensation récupèrent une partie de la chaleur des fumées. Leur fonctionnement réel dépend notamment du réglage, de l’entretien et de la température du circuit : le rendement d’un modèle ne constitue pas une garantie d’économie pour tous les logements."
+      ],
+      "links": [],
+      "id": "s0",
+      "images": [
+        {
+          "src": "/assets/illustration-chaudiere-echangeur.jpg",
+          "width": 640,
+          "height": 351,
+          "alt": "Vue rapprochée d’un échangeur de chaleur métallique",
+          "caption": "Détail d’un échangeur de chaleur.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Entretenir une installation existante",
+      "paragraphs": [
+        "Les chaudières fioul déjà en service peuvent continuer à être utilisées, entretenues et réparées. Pour une puissance comprise entre 4 et 400 kW, l’entretien annuel est obligatoire et donne lieu à une attestation.",
+        "Pour préparer votre demande, indiquez la marque, le modèle, l’âge de l’appareil et la date du dernier entretien. La disponibilité des pièces et l’état de l’installation sont à examiner avant de préciser une réparation."
+      ],
+      "links": [
+        {
+          "label": "Présenter votre chaudière à notre équipe",
+          "href": "/contact"
+        }
+      ],
+      "id": "s1"
+    },
+    {
+      "heading": "Tenir compte de la cuve et des raccordements",
+      "paragraphs": [
+        "L’emplacement de la cuve, l’accès pour son remplissage, les conduites de combustible et l’évacuation des fumées font partie du projet. Si vous changez d’énergie, le devenir de la cuve doit être prévu avec les travaux, et non laissé de côté."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Étudier le remplacement du chauffage",
+      "paragraphs": [
+        "L’installation d’un nouvel équipement est soumise à des règles environnementales : remplacer une chaudière ne signifie pas pouvoir poser librement le même système. Les possibilités réglementaires et techniques sont vérifiées pour votre projet.",
+        "Une pompe à chaleur peut être étudiée selon l’isolation, les radiateurs, la température d’eau nécessaire et les conditions d’implantation. L’examen du bâtiment précède le choix du matériel et le devis."
+      ],
+      "links": [
+        {
+          "label": "Découvrir les pompes à chaleur",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "Comprendre le désembouage du circuit",
+          "href": "/newpage25da59e1"
+        }
+      ],
+      "id": "s3"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-regulation-chauffage.jpg",
+    "width": 640,
+    "height": 351,
+    "alt": "Réglage de la température sur un écran de commande de chauffage",
+    "caption": null,
+    "fit": "cover"
+  }
+}

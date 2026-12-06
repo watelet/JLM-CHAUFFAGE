@@ -1,0 +1,120 @@
+{
+  "business": {
+    "name": "JLM CHAUFFAGE",
+    "telephone": "+33383257200",
+    "phoneDisplay": "03 83 25 72 00",
+    "email": "info@jlm-chauffage.fr",
+    "address": {
+      "streetAddress": "772 route de Fléville",
+      "postalCode": "54710",
+      "addressLocality": "Ludres",
+      "addressCountry": "FR"
+    }
+  },
+  "brand": {
+    "headerLogo": {
+      "src": "/assets/logo-jlm.png",
+      "width": 612,
+      "height": 281,
+      "alt": "JLM — Chauffage, climatisation, plomberie, ventilation"
+    },
+    "footerLogo": {
+      "src": "/assets/logo-jlm.png",
+      "width": 612,
+      "height": 281,
+      "alt": "JLM CHAUFFAGE"
+    },
+    "homeAriaLabel": "JLM CHAUFFAGE — Accueil",
+    "backTopAriaLabel": "JLM CHAUFFAGE — Haut de page"
+  },
+  "topline": "À Ludres, près de Nancy · Depuis 1995",
+  "header": {
+    "menuLabel": "Menu",
+    "navigationLabel": "Navigation principale",
+    "links": [
+      {
+        "label": "Nos prestations",
+        "href": "/prestations"
+      },
+      {
+        "label": "L’entreprise",
+        "href": "/#entreprise"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      }
+    ],
+    "action": {
+      "label": "Demander un devis",
+      "href": "/contact"
+    }
+  },
+  "footer": {
+    "description": "Chauffage, climatisation,\nplomberie et ventilation.",
+    "emphasis": "À Ludres, depuis 1995.",
+    "navigationLabel": "Liens utiles",
+    "links": [
+      {
+        "label": "Toutes les prestations",
+        "href": "/prestations"
+      },
+      {
+        "label": "Conseils techniques",
+        "href": "/notion-bruit-acoustique"
+      },
+      {
+        "label": "Nos partenaires",
+        "href": "/partenaires"
+      },
+      {
+        "label": "Mentions légales",
+        "href": "/mentions-legales"
+      }
+    ],
+    "copyright": "© 2026 JLM CHAUFFAGE"
+  },
+  "labels": {
+    "skipLink": "Aller au contenu",
+    "mobileActions": "Contact rapide",
+    "call": "Appeler",
+    "quote": "Demander un devis",
+    "home": "Accueil",
+    "breadcrumb": "Fil d’Ariane",
+    "services": "Prestations",
+    "information": "Informations et conseils",
+    "pageSummary": "Sur cette page",
+    "further": "Pour aller plus loin"
+  },
+  "service": {
+    "eyebrowService": "Ludres et Nancy",
+    "eyebrowInformation": "Conseils et repères",
+    "eyebrowLegal": "Informations légales",
+    "heroAction": {
+      "label": "Parlons de votre projet",
+      "href": "/contact"
+    },
+    "aside": {
+      "heading": "Un projet à étudier ?",
+      "text": "Votre équipement, votre bâtiment et votre commune nous aident à préparer le premier échange.",
+      "action": {
+        "label": "Demander un devis",
+        "href": "/contact"
+      },
+      "links": [
+        {
+          "label": "Toutes nos prestations",
+          "href": "/prestations"
+        },
+        {
+          "label": "Nos conseils techniques",
+          "href": "/notion-bruit-acoustique"
+        }
+      ]
+    },
+    "legalAside": {
+      "heading": "Nous contacter",
+      "text": "Une question concernant le site ou vos données personnelles ?"
+    }
+  }
+}

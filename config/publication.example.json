@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "repository": "watelet/JLM-CHAUFFAGE",
+  "branch": "main",
+  "publicOrigin": "https://www.jlm-chauffage.com",
+  "publicDirectory": "/jlm-production-20261206/public"
+}

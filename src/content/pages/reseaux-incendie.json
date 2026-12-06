@@ -1,0 +1,81 @@
+{
+  "path": "/reseaux-incendie",
+  "title": "Colonnes sèches et réseaux incendie – JLM Chauffage",
+  "description": "Installation et entretien de colonnes sèches, réseaux d’aspersion sur mesure : présentez votre projet de protection incendie à JLM Chauffage, à Ludres.",
+  "h1": "Colonnes sèches et réseaux de protection incendie",
+  "intro": "JLM Chauffage présente une offre d’installation et d’entretien de colonnes sèches, ainsi que des réseaux d’aspersion adaptés aux équipements industriels. Chaque intervention part des exigences du bâtiment ou du procédé à protéger.",
+  "sections": [
+    {
+      "heading": "Installer ou reprendre une colonne sèche",
+      "paragraphs": [
+        "La préparation porte sur le tracé du réseau, ses raccordements, son intégration dans le bâtiment et l’accès aux équipements. Pour une installation existante, précisez le besoin : entretien, modification, extension ou travaux à prévoir.",
+        "Les caractéristiques et vérifications à retenir sont définies à partir du dossier du bâtiment. La page présente notre activité ; le projet détaillé détermine les travaux et leur périmètre."
+      ],
+      "links": [],
+      "id": "s0",
+      "images": [
+        {
+          "src": "/assets/illustration-colonne-seche-interieure.jpg",
+          "width": 336,
+          "height": 448,
+          "alt": "Canalisation rouge de colonne sèche dans une cage d’escalier",
+          "caption": "Colonne sèche à l’intérieur d’un bâtiment.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Des réseaux d’aspersion pour l’industrie",
+      "paragraphs": [
+        "Les installations présentées sur le site concernent notamment des séchoirs à grains, des unités de filtration et des groupes électrogènes. Le réseau est étudié en fonction de l’équipement et des exigences propres au site.",
+        "Pour étudier votre demande, rassemblez la description du procédé, l’environnement de travail et les documents techniques disponibles. Ces éléments permettent de préciser les interfaces avec les autres intervenants."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-reseau-incendie.jpg",
+          "width": 336,
+          "height": 341,
+          "alt": "Canalisations métalliques et équipements rouges d’un réseau incendie",
+          "caption": "Réseau et équipements de protection incendie.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Organiser les travaux dans un site occupé",
+      "paragraphs": [
+        "Les accès, les horaires et les contraintes d’exploitation doivent être identifiés avant l’intervention. Ils permettent de préparer le déroulement des travaux avec le responsable du site et de définir les éventuelles interruptions nécessaires."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Préparer le premier échange",
+      "paragraphs": [
+        "Indiquez la commune, le type de bâtiment ou d’installation, l’objet de la demande et les contraintes connues. Notre équipe pourra préciser les informations complémentaires nécessaires à l’étude et au devis."
+      ],
+      "links": [
+        {
+          "label": "Contacter JLM pour un réseau incendie",
+          "href": "/contact"
+        },
+        {
+          "label": "Voir les autres prestations professionnelles",
+          "href": "/prestations"
+        }
+      ],
+      "id": "s3"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-colonne-seche-raccord.jpg",
+    "width": 441,
+    "height": 268,
+    "alt": "Raccord de colonne sèche fixé sur un mur extérieur",
+    "caption": null,
+    "fit": "cover"
+  }
+}

@@ -1,0 +1,90 @@
+name: Publication des contenus sur IONOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/content/**']
+
+permissions:
+  contents: read
+
+# A running transfer must finish (or restore its backup) before the next one starts.
+concurrency:
+  group: jlm-publication-production
+  cancel-in-progress: false
+
+jobs:
+  publication:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Ignorer une version dépassée avant de la préparer
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            echo 'Une version plus récente est en attente ; celle-ci ne sera pas publiée.'
+          fi
+      - name: Installer les dépendances verrouillées
+        if: steps.current.outputs.publish == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Vérifier les contenus et les protections
+        if: steps.current.outputs.publish == 'true'
+        run: npm test
+      - name: Charger les réglages publics validés
+        if: steps.current.outputs.publish == 'true'
+        env:
+          JLM_PUBLICATION_CONFIG: ${{ vars.JLM_PUBLICATION_CONFIG }}
+          JLM_ADMIN_CONFIG: ${{ vars.JLM_ADMIN_CONFIG }}
+          JLM_ANALYTICS_CONFIG: ${{ vars.JLM_ANALYTICS_CONFIG }}
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { mkdir, writeFile } from 'node:fs/promises';
+          await mkdir('config', { recursive: true });
+          for (const [name, variable] of [['publication', 'JLM_PUBLICATION_CONFIG'], ['admin', 'JLM_ADMIN_CONFIG'], ['analytics', 'JLM_ANALYTICS_CONFIG']]) {
+            let value;
+            try { value = JSON.parse(process.env[variable] || ''); }
+            catch { throw new Error(`Le réglage ${name} est absent ou invalide.`); }
+            if (!value || Array.isArray(value) || typeof value !== 'object' || typeof value.enabled !== 'boolean') throw new Error(`Le réglage ${name} est invalide.`);
+            if (name !== 'analytics' && value.enabled !== true) throw new Error(`Le réglage ${name} n’est pas activé.`);
+            await writeFile(`config/${name}.json`, JSON.stringify(value) + '\n', { mode: 0o600 });
+          }
+          JS
+      - name: Construire la version publique des contenus
+        if: steps.current.outputs.publish == 'true'
+        run: node scripts/build.mjs --content-release
+      - name: Publier puis vérifier les pages publiques
+        if: steps.current.outputs.publish == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
+        run: node scripts/deploy-content.mjs
+      - name: Conserver le résultat sans identifiants
+        if: always() && steps.current.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/publication/report.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30

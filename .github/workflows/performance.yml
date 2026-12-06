@@ -29,6 +29,8 @@ jobs:
           cache-dependency-path: scripts/performance-deps/package-lock.json
       - name: Installer Lighthouse verrouillé sans scripts d’installation
         run: npm ci --prefix scripts/performance-deps --ignore-scripts --no-audit --no-fund
+      - name: Installer les dépendances du site verrouillées
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Vérifier les gardes et les calculs sans navigateur
         run: node --test tests/performance.test.mjs
       - name: Mesurer seulement les pages locales du runner

@@ -6,6 +6,9 @@ node_modules/
 private/
 config/contact.php
 config/release.json
+config/admin.json
+config/analytics.json
+config/publication.json
 .DS_Store
 *.log
 .local/

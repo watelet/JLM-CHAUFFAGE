@@ -1,0 +1,13 @@
+{
+  "title": "Votre choix pour les statistiques",
+  "description": "Avec votre accord, Matomo aide JLM Chauffage à comprendre les pages consultées, les sites d’origine, les appareils utilisés et les clics de contact. Aucun texte saisi dans le formulaire de devis n’est transmis aux statistiques. Votre choix est conservé pendant six mois et peut être modifié à tout moment.",
+  "accept": "Accepter",
+  "refuse": "Refuser",
+  "close": "Fermer sans modifier mon choix",
+  "privacyLink": "Consulter les informations sur les données personnelles",
+  "settingsLink": "Personnaliser les statistiques",
+  "statusAccepted": "Vous avez accepté la mesure d’audience.",
+  "statusRefused": "La mesure d’audience est désactivée.",
+  "statusUnavailable": "Les statistiques sont temporairement indisponibles. Vous pouvez continuer à utiliser le site.",
+  "storageUnavailable": "Votre navigateur ne permet pas de conserver ce choix. Il pourra vous être demandé à la prochaine page."
+}

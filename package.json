@@ -13,5 +13,10 @@
     "test": "node --test tests/*.test.mjs",
     "package:ionos": "node scripts/build.mjs && node scripts/package-ionos.mjs",
     "test:apache": "node tests/apache-routing.mjs"
+  },
+  "dependencies": {
+    "decap-cms": "3.19.0",
+    "sharp": "0.35.6",
+    "ssh2-sftp-client": "13.0.1"
   }
 }

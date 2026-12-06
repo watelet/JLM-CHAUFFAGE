@@ -1,0 +1,105 @@
+{
+  "path": "/climatisation",
+  "title": "Installation climatisation à Nancy et Ludres – JLM",
+  "description": "Monosplit, multisplit ou gainable : JLM Chauffage étudie votre projet de climatisation à Ludres et Nancy, pour votre logement ou vos locaux professionnels.",
+  "h1": "Installation de climatisation à Nancy et Ludres",
+  "intro": "Rafraîchir une chambre, un séjour ou des bureaux : JLM Chauffage, à Ludres, étudie votre installation. Une climatisation réversible peut aussi chauffer, selon les besoins et le matériel retenu.",
+  "sections": [
+    {
+      "heading": "Étudier le bâtiment et vos usages",
+      "paragraphs": [
+        "Surfaces, isolation, soleil et occupation guident le choix. L’étude intègre le bruit, les emplacements, les condensats, l’électricité et les accès pour l’entretien."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Une pièce : le monosplit",
+      "paragraphs": [
+        "Un groupe extérieur alimente une unité intérieure, murale ou console selon la configuration. Son emplacement doit permettre une diffusion confortable de l’air."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-climatisation-unite-exterieure.jpg",
+          "width": 516,
+          "height": 430,
+          "alt": "Unité extérieure de climatisation fixée sur un support",
+          "caption": "Unité extérieure d’une climatisation.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Plusieurs pièces : le multisplit",
+      "paragraphs": [
+        "Plusieurs unités intérieures partagent un groupe extérieur. Les surfaces, les distances de raccordement et la puissance disponible déterminent les possibilités."
+      ],
+      "links": [],
+      "id": "s2",
+      "images": [
+        {
+          "src": "/assets/illustration-climatisation-multisplit-schema.png",
+          "width": 514,
+          "height": 388,
+          "alt": "Schéma reliant une unité extérieure à plusieurs unités intérieures sur deux niveaux",
+          "caption": "Principe d’une installation multisplit.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Des gaines pour distribuer l’air",
+      "paragraphs": [
+        "Le gainable nécessite de la place dans les combles ou un faux plafond. Le passage des gaines, la reprise d’air et l’accès à la maintenance sont à prévoir."
+      ],
+      "links": [],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-climatisation-grilles-plafond.jpg",
+          "width": 576,
+          "height": 430,
+          "alt": "Grilles de diffusion d’air intégrées au plafond d’une pièce",
+          "caption": "Diffusion de l’air par des grilles au plafond.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "De votre demande à la mise en service",
+      "paragraphs": [
+        "Précisez votre commune, les pièces et leurs surfaces. Après étude et accord sur le devis, viennent la pose, les raccordements, les vérifications et les conseils de réglage et d’entretien."
+      ],
+      "links": [
+        {
+          "label": "Demander un devis",
+          "href": "/contact"
+        },
+        {
+          "label": "Chauffer des radiateurs avec une PAC air/eau",
+          "href": "/les-pompes-a-chaleur-pac"
+        }
+      ],
+      "id": "s4",
+      "images": [
+        {
+          "src": "/assets/illustration-climatisation-intervention.jpg",
+          "width": 456,
+          "height": 471,
+          "alt": "Matériel d’intervention raccordé à une unité extérieure",
+          "caption": "Intervention sur une unité extérieure.",
+          "fit": "cover"
+        }
+      ]
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/climatisation-salon.jpg",
+    "width": 392,
+    "height": 392,
+    "alt": "Unité de climatisation dans une pièce de vie"
+  }
+}

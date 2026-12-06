@@ -124,10 +124,14 @@ export async function packagePreview({sourceDir=resolve(root,'dist'),destination
   }
   for (const file of allowed) if (!files.has(file)) throw Error(`Paquet refusé : ${file} manque.`);
   for (const entry of inputs) {
-    if (!allowed.has(entry.path) && !/^assets\/[a-zA-Z0-9_-]+\.(?:css|js|jpg|jpeg|png|webp|avif|svg|woff2)$/.test(entry.path)) {
+    const publicAsset=/^assets\/[a-zA-Z0-9_-]+\.(?:css|js|jpg|jpeg|png|webp|avif|svg|woff2)$/.test(entry.path)
+      || /^assets\/generated\/[a-zA-Z0-9_.-]+\.webp$/.test(entry.path);
+    const adminFile=/^admin\/(?:index\.html|\.htaccess|(?:admin|previews)\.js|(?:admin|preview)\.css|config\.yml|runtime-config\.json)$/.test(entry.path)
+      || /^admin\/vendor\/[A-Za-z0-9_.-]+\.(?:js|css|wasm|txt)$/.test(entry.path);
+    if (!allowed.has(entry.path) && !publicAsset && !adminFile) {
       throw Error(`Paquet refusé : fichier inattendu ${entry.path}.`);
     }
-    if (entry.path.endsWith('.html') && !/<meta\s+name="robots"\s+content="noindex, nofollow"/i.test(entry.data.toString())) {
+    if (entry.path.endsWith('.html') && !/<meta\s+name="robots"\s+content="noindex, nofollow(?:, noarchive)?"/i.test(entry.data.toString())) {
       throw Error(`Paquet refusé : page indexable ${entry.path}.`);
     }
   }

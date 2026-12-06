@@ -1,0 +1,19 @@
+{
+  "notFound": {
+    "title": "Page introuvable — JLM CHAUFFAGE",
+    "description": "Retrouvez les prestations et les coordonnées de JLM CHAUFFAGE.",
+    "eyebrow": "Erreur 404",
+    "heading": "Cette page est introuvable.",
+    "intro": "Retrouvez nos prestations ou contactez-nous pour votre projet.",
+    "actions": [
+      {
+        "label": "Revenir à l’accueil",
+        "href": "/"
+      },
+      {
+        "label": "Nous contacter",
+        "href": "/contact"
+      }
+    ]
+  }
+}

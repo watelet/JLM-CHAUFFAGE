@@ -1,0 +1,73 @@
+{
+  "path": "/le-traitement-de-leau",
+  "title": "Traitement de l’eau et adoucisseurs à Ludres – JLM",
+  "description": "Adoucissement, filtration et traitement de l’eau à Ludres et Nancy : JLM Chauffage étudie vos usages, la qualité de l’eau et les contraintes d’installation.",
+  "h1": "Choisir un traitement de l’eau adapté à vos usages",
+  "intro": "Dépôts de tartre, protection d’un équipement ou besoin lié à un procédé : le traitement de l’eau commence par l’identification du problème. JLM Chauffage étudie des solutions pour l’habitat et les installations professionnelles à partir de votre situation.",
+  "sections": [
+    {
+      "heading": "Partir de l’eau et du besoin réel",
+      "paragraphs": [
+        "La dureté, les débits, les consommations et la destination de l’eau guident le choix. L’espace disponible, les évacuations et les possibilités d’entretien doivent aussi être examinés.",
+        "Présentez les dépôts ou dysfonctionnements constatés et les équipements concernés. Une solution pertinente pour un appareil ou un usage industriel ne convient pas automatiquement à toute l’installation."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Comprendre l’adoucissement",
+      "paragraphs": [
+        "Un adoucisseur à résine échange une partie des ions calcium et magnésium contre des ions sodium. Il réduit ainsi la dureté de l’eau. La résine est régénérée périodiquement avec une solution saline, puis rincée.",
+        "L’adoucissement modifie la composition de l’eau : il ne s’agit pas d’une purification universelle. Le réglage et l’entretien font partie de l’installation. Une question concernant un régime médical doit être traitée avec le professionnel de santé concerné."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-adoucisseur-regeneration.png",
+          "width": 640,
+          "height": 390,
+          "alt": "Schémas d’un adoucisseur en service et pendant la régénération",
+          "caption": "Service et régénération de la résine.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Filtration et autres procédés",
+      "paragraphs": [
+        "Filtration, osmose, traitement ultraviolet et décarbonatation répondent à des objectifs différents. JLM présente ces familles de solutions pour des usages domestiques ou industriels ; leur pertinence dépend de l’eau à traiter et du résultat recherché.",
+        "Un dispositif antitartre ne doit pas être assimilé d’emblée à un adoucisseur. Avant de le retenir, il faut examiner le procédé, ses conditions d’emploi et les résultats documentés pour l’usage envisagé."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Prévoir le suivi de l’installation",
+      "paragraphs": [
+        "L’accès aux filtres, les consommables et les opérations prévues par le fabricant doivent rester simples à réaliser. Pour un équipement existant, indiquez la marque, le modèle et son historique d’entretien.",
+        "Précisez votre commune, le nombre d’utilisateurs ou l’activité concernée, ainsi que les caractéristiques d’eau disponibles. Ces informations nous aident à préparer le premier échange."
+      ],
+      "links": [
+        {
+          "label": "Étudier votre traitement de l’eau",
+          "href": "/contact"
+        },
+        {
+          "label": "Plomberie et aménagement sanitaire",
+          "href": "/prestations#s2"
+        }
+      ],
+      "id": "s3"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-adoucisseur-composants.png",
+    "width": 640,
+    "height": 439,
+    "alt": "Schéma des principaux composants d’un adoucisseur à résine",
+    "caption": null,
+    "fit": "contain"
+  }
+}

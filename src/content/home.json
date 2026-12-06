@@ -1,0 +1,201 @@
+{
+  "title": "Chauffagiste à Ludres et Nancy – JLM Chauffage",
+  "description": "Depuis 1995, JLM Chauffage installe chaudières, pompes à chaleur et climatisations à Ludres et Nancy. Présentez-nous votre projet pour un devis.",
+  "hero": {
+    "eyebrow": "Le savoir-faire de proximité",
+    "heading": "Votre chauffagiste\nà Ludres,",
+    "emphasis": "près de Nancy.",
+    "lead": "Du chauffage à la climatisation, une installation bien pensée commence par votre projet.",
+    "detail": "Depuis 1995, JLM CHAUFFAGE accompagne les particuliers et les professionnels pour installer, entretenir et moderniser leurs équipements.",
+    "actions": [
+      {
+        "label": "Demander un devis",
+        "href": "/contact"
+      },
+      {
+        "label": "Découvrir nos prestations",
+        "href": "/#prestations"
+      }
+    ],
+    "image": {
+      "src": "/assets/technicien-chaufferie.jpg",
+      "width": 498,
+      "height": 520,
+      "alt": "Intervention technique sur une installation de chauffage"
+    },
+    "captionHeading": "Le métier, au plus près du terrain.",
+    "captionText": "Chauffage · Climatisation · Plomberie · Ventilation"
+  },
+  "reassurance": [
+    {
+      "strong": "Depuis 1995",
+      "text": "Une histoire locale"
+    },
+    {
+      "strong": "Habitat & locaux professionnels",
+      "text": "Des besoins différents, une même attention"
+    },
+    {
+      "strong": "À Ludres",
+      "text": "772 route de Fléville"
+    }
+  ],
+  "services": {
+    "eyebrow": "Nos prestations",
+    "heading": "À chaque projet,\nsa solution de confort.",
+    "intro": "Un équipement à installer ou à remplacer ?\nDécouvrez les solutions à étudier ensemble.",
+    "cards": [
+      {
+        "image": {
+          "src": "/assets/installation-pac.jpg",
+          "width": 609,
+          "height": 865,
+          "alt": "Équipement et raccordements d’une installation de chauffage"
+        },
+        "number": "01 / Chauffer autrement",
+        "heading": "Pompes à chaleur",
+        "text": "Une solution à dimensionner selon votre bâtiment et votre installation existante.",
+        "link": {
+          "label": "Découvrir les pompes à chaleur",
+          "href": "/les-pompes-a-chaleur-pac"
+        }
+      },
+      {
+        "image": {
+          "src": "/assets/climatisation-salon.jpg",
+          "width": 392,
+          "height": 392,
+          "alt": "Unité de climatisation murale dans une pièce de vie"
+        },
+        "number": "02 / Rafraîchir votre intérieur",
+        "heading": "Climatisation",
+        "text": "Un confort adapté à vos pièces de vie comme à vos espaces professionnels.",
+        "link": {
+          "label": "Découvrir la climatisation",
+          "href": "/climatisation"
+        }
+      },
+      {
+        "image": {
+          "src": "/assets/chaudiere-murale.jpg",
+          "width": 500,
+          "height": 506,
+          "alt": "Chaudière murale et son installation"
+        },
+        "number": "03 / Faire évoluer votre chauffage",
+        "heading": "Chaudières & entretien",
+        "text": "Installation, remplacement et entretien : faisons le point sur vos besoins.",
+        "link": {
+          "label": "Découvrir les chaudières gaz",
+          "href": "/les-chaudieres-gaz"
+        }
+      }
+    ],
+    "otherHeading": "Et pour vos autres besoins",
+    "otherLinks": [
+      {
+        "label": "Plomberie & sanitaires",
+        "href": "/prestations"
+      },
+      {
+        "label": "Ventilation & traitement de l’air",
+        "href": "/les-centrales-dair"
+      },
+      {
+        "label": "Traitement de l’eau",
+        "href": "/le-traitement-de-leau"
+      },
+      {
+        "label": "Toutes nos prestations",
+        "href": "/prestations"
+      }
+    ]
+  },
+  "gallery": {
+    "title": "Le chauffage et les installations, en images",
+    "intro": "Du logement aux locaux professionnels, découvrez quelques équipements et configurations présentés par JLM Chauffage.",
+    "images": [
+      {
+        "src": "/assets/illustration-pompe-chaleur-unite-exterieure.jpg",
+        "width": 640,
+        "height": 480,
+        "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
+        "caption": "Unité extérieure d’une pompe à chaleur.",
+        "fit": "cover",
+        "href": "/les-pompes-a-chaleur-pac"
+      },
+      {
+        "src": "/assets/illustration-ventilation-gaines-local.jpg",
+        "width": 343,
+        "height": 336,
+        "alt": "Réseau de gaines métalliques installé en hauteur dans un local",
+        "caption": "Réseau de ventilation dans un bâtiment.",
+        "fit": "cover",
+        "href": "/les-centrales-dair"
+      },
+      {
+        "src": "/assets/illustration-reseau-inox.jpg",
+        "width": 642,
+        "height": 925,
+        "alt": "Canalisations en inox raccordées à des équipements dans un local technique",
+        "caption": "Réseau de canalisations en inox.",
+        "fit": "cover",
+        "position": "top",
+        "href": "/prestations#s5"
+      }
+    ]
+  },
+  "company": {
+    "eyebrow": "JLM CHAUFFAGE · Depuis 1995",
+    "heading": "Une entreprise locale.\nUn projet qui vous ressemble.",
+    "text": "Installés à Ludres, nous partons de votre besoin et des caractéristiques de votre logement ou de vos locaux pour vous orienter vers une solution adaptée.",
+    "link": {
+      "label": "Échangeons sur votre installation",
+      "href": "/#contact"
+    },
+    "steps": [
+      {
+        "number": "01",
+        "heading": "Parlons de votre besoin",
+        "text": "Votre équipement, vos attentes et le lieu d’intervention : les premières informations pour avancer."
+      },
+      {
+        "number": "02",
+        "heading": "Étudions votre projet",
+        "text": "Les contraintes de votre bâtiment et les solutions possibles permettent de préparer le devis."
+      },
+      {
+        "number": "03",
+        "heading": "Place à l’installation",
+        "text": "Des travaux à la mise en service, les étapes de l’intervention sont définies avec vous."
+      }
+    ]
+  },
+  "professionals": {
+    "image": {
+      "src": "/assets/radiateur.jpeg",
+      "width": 1131,
+      "height": 1131,
+      "alt": "Travail de raccordement sur un radiateur"
+    },
+    "eyebrow": "Aussi pour les professionnels",
+    "heading": "Le confort au service\nde votre activité.",
+    "text": "Chauffage industriel et tertiaire, ventilation, traitement de l’air ou réseaux incendie : retrouvez nos prestations pour les bâtiments professionnels.",
+    "link": {
+      "label": "Découvrir l’offre professionnelle",
+      "href": "/newpage"
+    }
+  },
+  "contact": {
+    "eyebrow": "Votre projet commence ici",
+    "heading": "Parlons de\nvotre installation.",
+    "text": "Précisez votre besoin, votre équipement et votre commune pour préparer notre échange.",
+    "link": {
+      "label": "Demander un devis",
+      "href": "/contact"
+    },
+    "phoneLabel": "Appelez-nous",
+    "emailLabel": "Écrivez-nous",
+    "addressLabel": "Retrouvez-nous à Ludres"
+  }
+}

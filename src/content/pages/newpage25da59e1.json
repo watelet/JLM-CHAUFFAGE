@@ -1,0 +1,103 @@
+{
+  "path": "/newpage25da59e1",
+  "kind": "article",
+  "title": "Désembouage du chauffage : comprendre et agir – JLM",
+  "description": "Boues, tartre et corrosion dans le chauffage : comprendre les signes, le diagnostic et le nettoyage du circuit avec les conseils de JLM Chauffage à Ludres.",
+  "h1": "Désembouage : prendre soin du circuit de chauffage",
+  "intro": "Radiateurs, plancher chauffant et générateur partagent la même eau de chauffage. Sa qualité compte pour la circulation et les échanges de chaleur. Voici les points à examiner avant de décider d’un nettoyage.",
+  "sections": [
+    {
+      "heading": "Boues, tartre et corrosion : trois phénomènes différents",
+      "paragraphs": [
+        "Le tartre provient des minéraux de l’eau. La corrosion dégrade les composants métalliques ; l’oxygène, les matériaux et la qualité de l’eau y participent. Les boues regroupent des dépôts qui peuvent s’accumuler et gêner la circulation.",
+        "Un chauffage irrégulier, des pertes de débit ou des dysfonctionnements peuvent justifier un examen du circuit. Ces signes ne suffisent pas à établir seuls un diagnostic d’embouage."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Rechercher la cause avant de traiter",
+      "paragraphs": [
+        "L’examen porte sur le réseau, les appoints d’eau, les entrées d’air, les fuites et le vase d’expansion. Selon le matériel, des mesures de pH, de dureté, de conductivité ou de turbidité aident à caractériser l’eau.",
+        "Les valeurs à respecter dépendent des matériaux et des prescriptions du fabricant. Un réglage ou un produit adapté à une installation ne l’est pas nécessairement à une autre."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-reseau-hydraulique-schema.png",
+          "width": 379,
+          "height": 405,
+          "alt": "Plan technique des tuyauteries et raccordements d’un circuit hydraulique",
+          "caption": "Exemple de plan d’un réseau hydraulique.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Nettoyer, rincer, puis protéger",
+      "paragraphs": [
+        "Le désembouage vise à mobiliser puis évacuer les dépôts. Selon l’état du réseau, le professionnel choisit une méthode de nettoyage, éventuellement avec circulation d’eau et produit adapté, puis un rinçage. Les débits et les réglages sont examinés à l’issue de l’intervention.",
+        "Le choix du traitement tient compte de l’âge du circuit, des joints, des métaux et des produits déjà présents. Une installation très corrodée demande une attention particulière : le nettoyage ne répare pas les composants détériorés."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Prévenir le retour des dépôts",
+      "paragraphs": [
+        "La protection du réseau et le contrôle de l’eau accompagnent l’entretien. Les résultats et les produits employés sont à conserver dans le suivi de l’installation ; les périodicités dépendent des notices et du traitement retenu."
+      ],
+      "links": [
+        {
+          "label": "Traitement de l’eau",
+          "href": "/le-traitement-de-leau"
+        },
+        {
+          "label": "Conseils du fabricant sur le nettoyage d’un circuit (en anglais)",
+          "href": "https://fernox.com/associated_content/how-to-clean-a-heating-system-2/"
+        }
+      ],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-regulation-chauffage.jpg",
+          "width": 640,
+          "height": 351,
+          "alt": "Réglage de la température sur un écran de commande de chauffage",
+          "caption": "Commande et réglage du chauffage.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Préparer votre échange avec JLM",
+      "paragraphs": [
+        "Indiquez votre commune, le type et l’âge du chauffage, les émetteurs concernés et les symptômes observés. Signalez les remplissages fréquents et les interventions récentes. Ces renseignements permettent de préparer l’étude de votre demande à Ludres et dans le secteur de Nancy."
+      ],
+      "links": [
+        {
+          "label": "Présenter mon installation",
+          "href": "/contact"
+        },
+        {
+          "label": "Pompes à chaleur et circuit de chauffage",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "Tous les dossiers techniques",
+          "href": "/notion-bruit-acoustique"
+        }
+      ],
+      "id": "s4"
+    }
+  ],
+  "hero": {
+    "src": "/assets/illustration-desembouage-circuit.jpg",
+    "width": 453,
+    "height": 456,
+    "alt": "Machine de désembouage raccordée à un circuit de chauffage",
+    "caption": null,
+    "fit": "cover"
+  }
+}
