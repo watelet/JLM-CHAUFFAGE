@@ -56,7 +56,8 @@ $mime = str_replace("\r\n", "\n", $mailer->getSentMIMEMessage());
 expectSmtp(str_contains($mimeHeaders, 'From: JLM Chauffage <formulaire@example.com>'), 'Rendered MIME must preserve the business name and fixed address.');
 expectSmtp(str_contains($mimeHeaders, 'Reply-To: visitor@example.net'), 'Rendered MIME preserves the visitor only as Reply-To.');
 expectSmtp(str_contains($mimeHeaders, 'To: devis@example.invalid') && !str_contains($mimeHeaders, 'Bcc:'), 'Only the fixed recipient receives the message.');
-expectSmtp(str_contains($mimeHeaders, 'Content-Type: text/plain; charset=UTF-8') && str_contains($mimeHeaders, 'Content-Transfer-Encoding: base64'), 'SMTP uses readable UTF-8 plain-text MIME.');
+expectSmtp(preg_match('/^Content-Type:\s*text\/plain;\s*charset="?utf-8"?\s*$/mi', $mimeHeaders) === 1
+    && preg_match('/^Content-Transfer-Encoding:\s*base64\s*$/mi', $mimeHeaders) === 1, 'SMTP uses readable UTF-8 plain-text MIME.');
 expectSmtp(str_replace("\r\n", "\n", (string) base64_decode($mimeBody, true)) === $plainBody, 'The body must survive exactly one base64 encoding, including accents and newlines.');
 expectSmtp(!str_contains($mime, $config['smtp']['password']), 'SMTP credentials must never be embedded in the message.');
 $phoneMailer = \Jlm\Contact\createSmtpMessage($config, $config['recipient'], 'Test téléphone', base64_encode($plainBody), ['From' => $headers['From']]);
