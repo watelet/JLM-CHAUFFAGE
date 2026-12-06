@@ -56,7 +56,18 @@ Les contrôles HTTP réels du 6 décembre ont donné les résultats suivants. Il
 
 Le test du formulaire par client HTTPS a produit **422** pour une demande invalide, puis **200** pour une demande valide. La répétition du même identifiant de demande a répondu 200 avec la même référence ; la recherche dans la messagerie n’a trouvé aucun second message. Le courriel réel a été reçu dans le webmail à **21 h 36 le 6 décembre 2026** : destinataire `info@jlm-chauffage.fr`, acheminement par la redirection existante, adresse de réponse attendue, corps complet, accents et référence vérifiés. Le contrôle SPF est réussi. IONOS réécrit toutefois l’expéditeur vers une adresse technique du domaine `eu.hosting-webspace.io` : **l’identité de l’expéditeur reste à améliorer, sans blocage de réception constaté**. Les références et preuves détaillées restent dans le dossier privé.
 
-Ces essais valident le circuit serveur de préproduction et la réception du message testé. **Ils ont été exécutés par un client HTTPS, pas par soumission de l’interface du formulaire dans le navigateur.** L’affichage et le parcours complet dans cette interface restent donc à contrôler ; la refonte n’est pas publiée sur le domaine public.
+Ces premiers essais par client HTTPS ont été complétés le même soir par des contrôles dans **Chrome, connecté à la préproduction HTTPS protégée** :
+
+- Les 17 routes ont été ouvertes à **1 440 × 1 000 px**, puis à **360 × 800 px** : les 34 contrôles n’ont détecté aucun débordement horizontal ni aucune image chargée cassée. Chaque page contient un seul H1 et conserve `noindex`.
+- Les captures ont été examinées pour l’accueil et le formulaire sur ordinateur et mobile, la page PAC et les conseils acoustiques sur ordinateur, ainsi que la climatisation, la médiation CM2C et le pied de page sur mobile.
+- Le menu mobile s’ouvre et se ferme ; Échap le ferme et rend le focus au bouton. Il se ferme aussi après le lien « L’entreprise » et au passage à une largeur de 1 024 px. L’ancre CM2C et le retour `#haut` du logo de pied de page ont été vérifiés.
+- Dans le formulaire, une saisie sans email ni téléphone affiche une erreur explicite et conserve les valeurs. Après ajout d’une adresse de réponse contrôlée, une **demande réelle a été envoyée depuis l’interface à 360 px de largeur**. Le résultat affiche une référence et reçoit le focus ; les champs sont en lecture seule, la liste et le bouton d’envoi sont désactivés, et « Faire une nouvelle demande » apparaît.
+
+Le message issu de cette soumission dans Chrome a été **reçu dans le webmail à 21 h 46 le 6 décembre 2026**, à destination de `info@jlm-chauffage.fr`. L’adresse `Reply-To`, le corps et les accents correspondent à la saisie. L’expéditeur technique IONOS subsiste. Les références, coordonnées de test et preuves détaillées restent privées.
+
+Le journal de l’onglet neuf utilisé pour la navigation ne signale aucune erreur. Après le succès du formulaire, son onglet contient toutefois **trois erreurs de canal de message fermé** (`listener… message channel closed`), dont l’origine n’est pas établie. La réception du test est confirmée, mais aucun bilan « zéro erreur » global n’est donc revendiqué.
+
+Ces résultats valident les parcours testés sur la préproduction. Les dimensions mobiles sont **simulées dans Chrome** : elles ne remplacent pas un téléphone physique, son clavier virtuel, Firefox/Safari ou un lecteur d’écran. Aucun code, domaine ou réglage de messagerie n’a été modifié pendant cette série de contrôles. **La refonte n’est pas publiée sur le domaine public ; la recette immédiate après publication reste à effectuer.**
 
 Le commanditaire a expressément autorisé les conditions du transfert interne du domaine `.com` vers Web Plus. La commande a été confirmée par IONOS, puis le rattachement à Web Plus a été constaté dans les informations actualisées du domaine. L’association à l’ancien site MyWebsite est conservée et l’accueil `https://www.jlm-chauffage.com/` a été rechargé avec succès après ce transfert. **Le transfert administratif est réalisé ; la refonte n’a pas remplacé le site public.** Aucune résiliation de MyWebsite n’a été effectuée.
 
@@ -70,8 +81,8 @@ Le transfert administratif désormais effectué reste distinct du remplacement d
 
 ## Conditions restant à satisfaire avant publication
 
-1. Compléter les contrôles de navigation et de rendu des 17 pages de préproduction dans le navigateur ; leurs réponses HTTP et leur conformité au build sont vérifiées.
-2. Vérifier le formulaire de bout en bout depuis son interface dans le navigateur, avec réception réelle ; conserver l’accès à la messagerie pour le contrôle immédiat après bascule.
+1. Compléter les contrôles sur téléphone physique, clavier virtuel, Firefox/Safari et lecteur d’écran ; les 17 pages ont été contrôlées dans Chrome aux dimensions ordinateur et mobile décrites ci-dessus.
+2. Améliorer l’identité de l’expéditeur IONOS et conserver l’accès à la messagerie pour le contrôle immédiat après bascule. Le parcours du formulaire dans Chrome et sa réception réelle sont vérifiés en préproduction.
 3. Compléter les modalités de conservation, les autres validations des mentions légales et des contenus, ainsi que les droits des médias.
 4. Préserver la vérification Search Console et les paramètres de messagerie ; préparer la sauvegarde et le retour arrière.
 5. Terminer les contrôles d’accessibilité, d’affichage et de performance sur la cible finale.
