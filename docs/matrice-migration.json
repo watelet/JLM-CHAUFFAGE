@@ -2,8 +2,8 @@
   "schema_version": 1,
   "site": "https://www.jlm-chauffage.com/",
   "observed_on": "2026-12-05",
-  "scope": "Premier lot de développement en branche ; aucune publication ni migration de production réalisée.",
-  "implementation_semantics": "implemented désigne les six routes du premier lot de code ; ne vaut ni validation éditoriale, ni disponibilité en production, ni recette. planned désigne une route historique restant à implémenter.",
+  "scope": "Refonte des 17 pages historiques développée en branche et contrôlée en préproduction protégée ; aucune publication ni bascule de production réalisée.",
+  "implementation_semantics": "implemented désigne une route historique développée ; les 17 routes sont implémentées et ont été contrôlées en préproduction. Ce statut ne vaut ni validation éditoriale, ni disponibilité en production, ni recette de production. planned désigne une route historique restant à implémenter.",
   "production_ready": false,
   "expected_preserved_routes": 17,
   "routes": [
