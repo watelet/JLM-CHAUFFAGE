@@ -1,0 +1,265 @@
+{
+  "pages": [
+    {
+      "path": "/prestations",
+      "title": "Chauffage et climatisation à Nancy et Ludres – JLM",
+      "description": "Les prestations JLM Chauffage à Ludres et Nancy : chauffage, PAC, climatisation, plomberie, ventilation et installations pour les professionnels.",
+      "h1": "Chauffage, climatisation et plomberie à Ludres et Nancy",
+      "intro": "JLM Chauffage accompagne les projets de l’habitat et des locaux professionnels. Retrouvez nos principales prestations et les solutions à étudier pour votre bâtiment.",
+      "sections": [
+        {
+          "heading": "Chauffage et eau chaude",
+          "paragraphs": [
+            "Chaudières gaz murales ou au sol, condensation, poêles au gaz naturel et préparation d’eau chaude : le choix dépend de votre installation et de vos usages."
+          ],
+          "links": [
+            {
+              "label": "Chaudières gaz",
+              "href": "/les-chaudieres-gaz"
+            },
+            {
+              "label": "Poêles à gaz",
+              "href": "/les-poeles-a-gaz"
+            },
+            {
+              "label": "Chaudières fioul : entretien et évolution",
+              "href": "/les-chaudieres-fioul"
+            }
+          ]
+        },
+        {
+          "heading": "Pompes à chaleur et climatisation",
+          "paragraphs": [
+            "PAC air/eau, climatisation air/air et chauffe-eau thermodynamique répondent à des besoins différents de chauffage, de rafraîchissement et d’eau chaude."
+          ],
+          "links": [
+            {
+              "label": "Pompes à chaleur",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "Climatisation",
+              "href": "/climatisation"
+            }
+          ]
+        },
+        {
+          "heading": "Plomberie et aménagement sanitaire",
+          "paragraphs": [
+            "Réseaux d’eau, évacuations, salles de bains et aménagements pour personnes à mobilité réduite, en neuf ou en rénovation. Le traitement de l’eau complète cette offre."
+          ],
+          "links": [
+            {
+              "label": "Traitement de l’eau",
+              "href": "/le-traitement-de-leau"
+            }
+          ]
+        },
+        {
+          "heading": "Chauffage des locaux professionnels",
+          "paragraphs": [
+            "Pour les halls, ateliers, dépôts et magasins : générateurs et rideaux d’air chaud, aérothermes, déstratificateurs et chaudières de puissance adaptée."
+          ],
+          "links": [
+            {
+              "label": "Chauffage industriel et tertiaire",
+              "href": "/newpage"
+            }
+          ]
+        },
+        {
+          "heading": "Ventilation et traitement de l’air",
+          "paragraphs": [
+            "Ventilation, extraction, centrales de traitement d’air, désenfumage et aspiration industrielle : nous étudions les besoins du bâtiment et de l’activité."
+          ],
+          "links": [
+            {
+              "label": "Traitement de l’air",
+              "href": "/les-centrales-dair"
+            }
+          ]
+        },
+        {
+          "heading": "Réseaux et installations spécifiques",
+          "paragraphs": [
+            "Colonnes sèches, rampes d’aspersion, refroidissement de matières et réseaux d’air comprimé complètent les prestations professionnelles."
+          ],
+          "links": [
+            {
+              "label": "Réseaux incendie",
+              "href": "/reseaux-incendie"
+            },
+            {
+              "label": "Présenter votre projet",
+              "href": "/contact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/climatisation",
+      "title": "Installation climatisation à Nancy et Ludres – JLM",
+      "description": "Monosplit, multisplit ou gainable : JLM Chauffage étudie votre projet de climatisation à Ludres et Nancy, pour votre logement ou vos locaux professionnels.",
+      "h1": "Installation de climatisation à Nancy et Ludres",
+      "intro": "Rafraîchir une chambre, un séjour ou des bureaux : JLM Chauffage, à Ludres, étudie votre installation. Une climatisation réversible peut aussi chauffer, selon les besoins et le matériel retenu.",
+      "sections": [
+        {
+          "heading": "Étudier le bâtiment et vos usages",
+          "paragraphs": [
+            "Surfaces, isolation, soleil et occupation guident le choix. L’étude intègre le bruit, les emplacements, les condensats, l’électricité et les accès pour l’entretien."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Une pièce : le monosplit",
+          "paragraphs": [
+            "Un groupe extérieur alimente une unité intérieure, murale ou console selon la configuration. Son emplacement doit permettre une diffusion confortable de l’air."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Plusieurs pièces : le multisplit",
+          "paragraphs": [
+            "Plusieurs unités intérieures partagent un groupe extérieur. Les surfaces, les distances de raccordement et la puissance disponible déterminent les possibilités."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Des gaines pour distribuer l’air",
+          "paragraphs": [
+            "Le gainable nécessite de la place dans les combles ou un faux plafond. Le passage des gaines, la reprise d’air et l’accès à la maintenance sont à prévoir."
+          ],
+          "links": []
+        },
+        {
+          "heading": "De votre demande à la mise en service",
+          "paragraphs": [
+            "Précisez votre commune, les pièces et leurs surfaces. Après étude et accord sur le devis, viennent la pose, les raccordements, les vérifications et les conseils de réglage et d’entretien."
+          ],
+          "links": [
+            {
+              "label": "Demander un devis",
+              "href": "/contact"
+            },
+            {
+              "label": "Chauffer des radiateurs avec une PAC air/eau",
+              "href": "/les-pompes-a-chaleur-pac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/les-pompes-a-chaleur-pac",
+      "title": "Installation pompe à chaleur à Nancy et Ludres – JLM",
+      "description": "JLM Chauffage étudie votre projet de pompe à chaleur à Nancy et Ludres : chauffage existant, besoins du logement, eau chaude et conditions d’installation.",
+      "h1": "Installation de pompe à chaleur à Nancy et Ludres",
+      "intro": "Remplacer une chaudière ou équiper un logement demande d’examiner l’existant. Basée à Ludres, l’équipe JLM Chauffage vous accompagne dans le choix et l’installation de votre pompe à chaleur.",
+      "sections": [
+        {
+          "heading": "Vérifier les besoins avant de dimensionner",
+          "paragraphs": [
+            "Isolation, surfaces, émetteurs et température d’eau influencent la performance. L’étude porte aussi sur l’alimentation électrique, le bruit, les tuyauteries et l’entretien."
+          ],
+          "links": []
+        },
+        {
+          "heading": "L’air/eau pour le circuit de chauffage",
+          "paragraphs": [
+            "Cette PAC alimente des radiateurs ou un plancher chauffant. Leur compatibilité, l’eau chaude sanitaire et un éventuel appoint sont examinés avant le choix des équipements."
+          ],
+          "links": []
+        },
+        {
+          "heading": "La géothermie selon votre terrain",
+          "paragraphs": [
+            "Un captage dans le sol demande une étude du terrain et des contraintes du site. La faisabilité précède le dimensionnement et le chiffrage."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Préparer l’eau chaude sanitaire",
+          "paragraphs": [
+            "Un ballon thermodynamique se choisit selon les occupants, le volume disponible et les besoins. Les prises et rejets d’air et le confort acoustique comptent également."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Préparer votre projet avec JLM",
+          "paragraphs": [
+            "Présentez votre commune, votre bâtiment et le chauffage actuel. L’étude et le devis précèdent les travaux ; la mise en service comprend les réglages et les explications d’utilisation."
+          ],
+          "links": [
+            {
+              "label": "Demander un devis",
+              "href": "/contact"
+            },
+            {
+              "label": "Découvrir la climatisation air/air",
+              "href": "/climatisation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/les-chaudieres-gaz",
+      "title": "Remplacement chaudière gaz à Nancy et Ludres – JLM",
+      "description": "Remplacement, installation et entretien de chaudière gaz à Nancy et Ludres. Présentez votre équipement et vos besoins à JLM Chauffage pour étudier votre projet.",
+      "h1": "Votre chaudière gaz à Nancy et Ludres",
+      "intro": "JLM Chauffage vous accompagne pour l’installation, le remplacement et l’entretien de votre chaudière gaz. Le choix du matériel part de votre installation et de vos besoins de chauffage et d’eau chaude.",
+      "sections": [
+        {
+          "heading": "Choisir à partir de l’existant",
+          "paragraphs": [
+            "Chaudière gaz à condensation, murale ou au sol, chauffage seul ou production d’eau chaude : présentez-nous votre équipement pour étudier la solution et les travaux nécessaires."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Gaz naturel et propane",
+          "paragraphs": [
+            "Le gaz naturel arrive par le réseau de distribution ; le propane est stocké dans une citerne. Ce mode d’alimentation fait partie des éléments à préciser pour votre projet."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Un chauffage relié à vos émetteurs",
+          "paragraphs": [
+            "La chaudière chauffe l’eau qui circule vers les radiateurs ou le plancher chauffant. Le remplacement concerne donc un ensemble : appareil, raccordements et circuit de chauffage."
+          ],
+          "links": []
+        },
+        {
+          "heading": "Installation et entretien",
+          "paragraphs": [
+            "Indiquez la marque, le modèle et l’âge de la chaudière, ainsi que votre besoin. Ces renseignements permettent de préciser la prise en charge et de préparer l’échange avec notre équipe."
+          ],
+          "links": [
+            {
+              "label": "Contacter JLM Chauffage",
+              "href": "/contact"
+            }
+          ]
+        },
+        {
+          "heading": "Étudier une autre solution de chauffage",
+          "paragraphs": [
+            "Vous envisagez une pompe à chaleur ? Sa pertinence dépend du bâtiment et de la compatibilité des émetteurs. Une étude permet de définir les travaux adaptés."
+          ],
+          "links": [
+            {
+              "label": "Pompes à chaleur air/eau",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "Toutes nos prestations",
+              "href": "/prestations"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
