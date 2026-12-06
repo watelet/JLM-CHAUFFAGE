@@ -124,8 +124,11 @@ function storageDirectory(array $config): ?string
 
 function configurationValid(array $config): bool
 {
+    // The configured sender also becomes a sendmail -f argument. Restrict only
+    // this address to shell-safe ASCII; visitor addresses remain header values.
     if (($config['enabled'] ?? null) !== true || !is_string($config['from_email'] ?? null)
         || !is_string($config['recipient'] ?? null) || !validEmail($config['from_email'])
+        || preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/D', $config['from_email']) !== 1
         || !validEmail($config['recipient']) || !is_string($config['hash_secret'] ?? null)
         || strlen($config['hash_secret']) < 32 || !is_array($config['allowed_origins'] ?? null)
         || $config['allowed_origins'] === [] || !is_array($config['sender_domains'] ?? null)) {
