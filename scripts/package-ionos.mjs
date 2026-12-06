@@ -89,7 +89,9 @@ export async function packagePreview({sourceDir=resolve(root,'dist'),destination
       || new Set(info.routes).size !== info.routes.length) {
     throw Error('Paquet refusé : une construction de préproduction valide est nécessaire.');
   }
-  const allowed = new Set(['.htaccess','robots.txt','build-info.json','404.html','api/contact.php','api/contact-lib.php']);
+  const allowed = new Set(['.htaccess','robots.txt','build-info.json','404.html',
+    'api/contact.php','api/contact-lib.php','api/contact-mail.php','api/vendor/.htaccess',
+    ...['src/PHPMailer.php','src/SMTP.php','src/Exception.php','LICENSE','VERSION'].map(name=>'api/vendor/phpmailer/'+name)]);
   for (const route of info.routes) {
     const candidates = route === '/' ? ['index.html'] : [route.slice(1)+'.html',route.slice(1)+'/index.html'];
     const present = candidates.filter(path => files.has(path));
@@ -108,6 +110,9 @@ export async function packagePreview({sourceDir=resolve(root,'dist'),destination
   if (!/^Disallow:\s*\/$/m.test(files.get('robots.txt').toString())
       || !files.get('.htaccess').toString().includes('X-Robots-Tag "noindex, nofollow"')) {
     throw Error('Paquet refusé : protections d’indexation absentes.');
+  }
+  if (files.get('api/vendor/.htaccess').toString().trim() !== 'Require all denied') {
+    throw Error('Paquet refusé : accès HTTP aux dépendances PHP non verrouillé.');
   }
   files.set('.htaccess',Buffer.from(access.rules + '\n' + files.get('.htaccess').toString()));
   const entries = [...files].map(([path,data]) => ({path:'public/'+path,data}));

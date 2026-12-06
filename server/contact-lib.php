@@ -124,8 +124,7 @@ function storageDirectory(array $config): ?string
 
 function configurationValid(array $config): bool
 {
-    // The configured sender also becomes a sendmail -f argument. Restrict only
-    // this address to shell-safe ASCII; visitor addresses remain header values.
+    // Keep the fixed business sender simple and separate from visitor Reply-To.
     if (($config['enabled'] ?? null) !== true || !is_string($config['from_email'] ?? null)
         || !is_string($config['recipient'] ?? null) || !validEmail($config['from_email'])
         || preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/D', $config['from_email']) !== 1
@@ -143,7 +142,23 @@ function configurationValid(array $config): bool
             return false;
         }
     }
-    return true;
+    $transport = array_key_exists('transport', $config) ? $config['transport'] : 'mail';
+    if ($transport === 'mail') {
+        return true;
+    }
+    if ($transport !== 'smtp' || !is_array($config['smtp'] ?? null)) {
+        return false;
+    }
+    $smtp = $config['smtp'];
+    // One explicit provider, implicit TLS and the same authenticated From address.
+    // There is no plaintext mode, alternate host list or automatic mail() fallback.
+    return ($smtp['host'] ?? null) === 'smtp.ionos.fr'
+        && ($smtp['port'] ?? null) === 465
+        && ($smtp['encryption'] ?? null) === 'ssl'
+        && ($smtp['username'] ?? null) === $config['from_email']
+        && is_string($smtp['password'] ?? null)
+        && strlen($smtp['password']) >= 1 && strlen($smtp['password']) <= 4096
+        && !str_contains($smtp['password'], "\0");
 }
 
 /** Atomic persistence; the separate stable lock file remains locked across rename(). */

@@ -17,7 +17,7 @@ export function createPreviewServer() {
     }
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD'});res.end();return;}
     if(path==='/home'||path==='/home/'){res.writeHead(301,{'Location':'/'});res.end();return;}
-    if(path.includes('\\')||path.split('/').some(s=>s.startsWith('.'))||path.endsWith('.php')) {res.writeHead(404);res.end('Introuvable');return;}
+    if(path==='/api'||path.startsWith('/api/')||path.includes('\\')||path.split('/').some(s=>s.startsWith('.'))||path.endsWith('.php')) {res.writeHead(404);res.end('Introuvable');return;}
     const canonical=path==='/index.html'?'/':path.endsWith('.html')?path.slice(0,-5):path.endsWith('/')&&path!=='/'?path.slice(0,-1):null;
     if(canonical&&paths.includes(canonical)){res.writeHead(301,{'Location':canonical});res.end();return;}
     if(path==='/build-info.json'){res.writeHead(404);res.end();return;}

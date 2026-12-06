@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm,symlink} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {resolve,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {packagePreview} from '../scripts/package-ionos.mjs';
@@ -20,9 +20,19 @@ async function fixture(t) {
     'build-info.json':JSON.stringify({mode:'preview',routes:['/','/contact']}),
     'api/contact.php':'<?php /* fixture endpoint */',
     'api/contact-lib.php':'<?php /* fixture library */',
+    'api/contact-mail.php':'<?php /* fixture transport */',
+    'api/vendor/.htaccess':'Require all denied\n',
+    'api/vendor/phpmailer/src/PHPMailer.php':'<?php /* fixture PHPMailer */',
+    'api/vendor/phpmailer/src/SMTP.php':'<?php /* fixture SMTP */',
+    'api/vendor/phpmailer/src/Exception.php':'<?php /* fixture Exception */',
+    'api/vendor/phpmailer/LICENSE':'PHPMailer license fixture',
+    'api/vendor/phpmailer/VERSION':'7.4.1\n',
     'assets/site.css':'body { color: #173b50; }',
   };
-  for(const [path,data] of Object.entries(files)) await writeFile(resolve(sourceDir,path),data);
+  for(const [path,data] of Object.entries(files)) {
+    await mkdir(dirname(resolve(sourceDir,path)),{recursive:true});
+    await writeFile(resolve(sourceDir,path),data);
+  }
   return {sourceDir,destinationDir};
 }
 function tarFiles(buffer) {
@@ -57,6 +67,11 @@ test('Paquet reproductible, verrouillé par défaut, manifeste vérifiable et do
     assert.equal(createHash('sha256').update(data).digest('hex'),entry.sha256);
   }
   assert.ok(manifest.files.some(e=>e.path==='private/contact.example.php'));
+  for(const path of ['api/contact-mail.php','api/vendor/.htaccess','api/vendor/phpmailer/src/PHPMailer.php',
+    'api/vendor/phpmailer/src/SMTP.php','api/vendor/phpmailer/src/Exception.php','api/vendor/phpmailer/LICENSE','api/vendor/phpmailer/VERSION']) {
+    assert.ok(manifest.files.some(e=>e.path==='public/'+path),path);
+  }
+  assert.equal(await readFile(resolve(one.directory,'public/api/vendor/.htaccess'),'utf8'),'Require all denied\n');
   assert.ok(!manifest.files.some(e=>/\/(?:contact\.php|\.htpasswd)$/.test(e.path)&&!e.path.startsWith('public/api/')));
   const data=await readFile(one.archive);
   assert.equal(createHash('sha256').update(data).digest('hex'),one.sha256);
@@ -116,4 +131,15 @@ test('Refus d’une page manquante et prise en charge du format dossier historiq
   await writeFile(resolve(options.sourceDir,'contact/index.html'),html);
   const result=await packagePreview(options);
   assert.equal(result.routes,2);
+});
+
+test('Refus d’un transport SMTP incomplet ou de dépendances accessibles sur le Web',async t=>{
+  const options=await fixture(t);
+  const dependency=resolve(options.sourceDir,'api/vendor/phpmailer/src/SMTP.php');
+  const original=await readFile(dependency);
+  await rm(dependency);
+  await assert.rejects(packagePreview(options),/SMTP\.php manque/);
+  await writeFile(dependency,original);
+  await writeFile(resolve(options.sourceDir,'api/vendor/.htaccess'),'Require all granted\n');
+  await assert.rejects(packagePreview(options),/accès HTTP aux dépendances PHP non verrouillé/);
 });

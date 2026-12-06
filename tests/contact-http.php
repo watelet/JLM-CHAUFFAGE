@@ -180,7 +180,7 @@ try {
     mkdir($temporary . '/public', 0700);
     mkdir($temporary . '/public/api', 0700);
     mkdir($temporary . '/private', 0700);
-    foreach (['contact.php', 'contact-lib.php'] as $name) {
+    foreach (['contact.php', 'contact-lib.php', 'contact-mail.php'] as $name) {
         copy(__DIR__ . '/../server/' . $name, $temporary . '/public/api/' . $name);
     }
     $capture = $temporary . '/private/messages.jsonl';
@@ -227,7 +227,7 @@ try {
     $messages = capturedMessages($capture);
     expectHttp(count($messages) === 1, 'One accepted request must invoke the collector exactly once.');
     $arguments = capturedCalls($capture)[0]['arguments'];
-    expectHttp($arguments === ['-fformulaire@example.invalid'], 'Native mail() must pass exactly one envelope sender argument using the configured address, never the visitor address. Captured fixture arguments: ' . json_encode($arguments, JSON_THROW_ON_ERROR));
+    expectHttp($arguments === [], 'Native mail() must use the four-argument path without additional sendmail options. Captured fixture arguments: ' . json_encode($arguments, JSON_THROW_ON_ERROR));
     $normalized = str_replace(["\r\n", "\r"], "\n", $messages[0]);
     [$rawHeaders, $encodedBody] = explode("\n\n", $normalized, 2);
     expectHttp(preg_match('/^To: devis@example\.invalid$/mi', $rawHeaders) === 1, 'Native mail() must use only the configured fixture recipient.');
@@ -256,6 +256,22 @@ try {
     $unsafeSender = httpRequest($server['base'], 'POST', $request);
     expectHttp($unsafeSender['status'] === 503 && $unsafeSender['body']['ok'] === false, 'A sender valid as an email but unsafe for a shell argument must disable the real endpoint.');
     expectHttp(count(capturedMessages($capture)) === 1, 'An unsafe configured sender must never invoke native mail().');
+    stopHttpServer($server['process']);
+
+    // This isolated fixture deliberately has no vendor directory. SMTP must fail
+    // honestly without opening a connection or falling back to the native collector.
+    $smtpConfig = array_replace($config, ['transport' => 'smtp', 'smtp' => [
+        'host' => 'smtp.ionos.fr', 'port' => 465, 'encryption' => 'ssl',
+        'username' => $config['from_email'], 'password' => 'fixture-only-not-a-real-password',
+    ], 'storage_dir' => $temporary . '/private/smtp-missing-state']);
+    $smtpConfigPath = $temporary . '/private/smtp-config.php';
+    file_put_contents($smtpConfigPath, "<?php\nreturn " . var_export($smtpConfig, true) . ";\n");
+    chmod($smtpConfigPath, 0600);
+    $server = startHttpServer($smtpConfigPath, $temporary . '/public', $collector, $temporary . '/private/server.log');
+    $smtpUnavailable = httpRequest($server['base'], 'POST', $request);
+    expectHttp($smtpUnavailable['status'] === 503 && $smtpUnavailable['body']['ok'] === false, 'Missing SMTP dependencies must produce an honest unavailable response.');
+    expectHttp(count(capturedMessages($capture)) === 1, 'A selected SMTP transport must never fall back to native mail().');
+    expectHttp(!str_contains(json_encode($smtpUnavailable), $smtpConfig['smtp']['password']), 'SMTP failure must not expose credentials.');
     stopHttpServer($server['process']);
 
     $publicConfig = $temporary . '/public/unsafe-config.php';

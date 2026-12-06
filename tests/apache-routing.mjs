@@ -47,6 +47,10 @@ export async function checkApache() {
     // An Apache without PHP must never serve the actual endpoint source, even locally.
     await writeFile(resolve(directory,'api/contact.php'),'LOCAL FIXTURE — PHP execution not tested.');
     await writeFile(resolve(directory,'api/contact-lib.php'),'PRIVATE_LIBRARY_FIXTURE');
+    await writeFile(resolve(directory,'api/contact-mail.php'),'PRIVATE_LIBRARY_FIXTURE');
+    for(const name of ['PHPMailer.php','SMTP.php','Exception.php']) {
+      await writeFile(resolve(directory,'api/vendor/phpmailer/src',name),'PRIVATE_LIBRARY_FIXTURE');
+    }
   }
   await writeFile(resolve(production,'.htaccess'),apacheRules(true));
   const original=await readFile(resolve(locked,'.htaccess'),'utf8');
@@ -109,7 +113,11 @@ export async function checkApache() {
     await check('/index.html',301,{location:'/'});
     await check('/home',301,{location:'/'});await check('/home/',301,{location:'/'});
     await check('/page-inexistante-test-jlm',404);
-    for(const path of ['/.htaccess','/api/contact-lib.php'])await check(path,403,{denyText:'PRIVATE_LIBRARY_FIXTURE'});
+    for(const host of ['preview.local','www.jlm-chauffage.com']) {
+      for(const path of ['/.htaccess','/api/contact-lib.php','/api/contact-mail.php',
+        '/api/vendor/phpmailer/src/PHPMailer.php','/api/vendor/phpmailer/src/SMTP.php','/api/vendor/phpmailer/src/Exception.php',
+        '/api/vendor/phpmailer/LICENSE','/api/vendor/phpmailer/VERSION'])await check(path,403,{host,denyText:'PRIVATE_LIBRARY_FIXTURE'});
+    }
     await check('/private/contact.php',404);
     await check('/home',301,{host:'www.jlm-chauffage.com',location:'https://www.jlm-chauffage.com/'});
     await check('/climatisation',301,{host:'www.jlm-chauffage.com',location:'https://www.jlm-chauffage.com/climatisation'});

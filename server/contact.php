@@ -1,9 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// Copy this file and contact-lib.php to dist/api/ when assembling the release.
+// Package with contact-lib.php, contact-mail.php and the pinned PHP dependencies.
 ini_set('display_errors', '0');
 require_once __DIR__ . '/contact-lib.php';
+require_once __DIR__ . '/contact-mail.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -34,10 +35,8 @@ try {
                     $_SERVER,
                     $body,
                     $config,
-                    // handle() validates this fixed sender before invoking the transport.
-                    // Keep the envelope aligned with From, never with the visitor's Reply-To.
-                    static fn (string $to, string $subject, string $message, array $headers): bool => @mail(
-                        $to, $subject, $message, $headers, '-f' . $config['from_email']
+                    static fn (string $to, string $subject, string $message, array $headers): bool => \Jlm\Contact\sendMessage(
+                        $config, $to, $subject, $message, $headers
                     )
                 );
             }

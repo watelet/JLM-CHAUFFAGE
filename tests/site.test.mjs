@@ -18,7 +18,7 @@ test('Liens et médias locaux résolus, aucune page métier perdue silencieuseme
 });
 test('Redirections et vraie 404, aucune exposition des fichiers PHP dans aperçu',async()=>{
   for(const [path,target] of [['/home','/'],['/home/','/'],['/climatisation/','/climatisation']]){const res=await fetch(base+path,{redirect:'manual'});assert.equal(res.status,301);assert.equal(res.headers.get('location'),target);}
-  for(const path of ['/inconnue','/api/contact-lib.php','/.htaccess','/private/contact.php','/sitemap.xml'])assert.equal((await fetch(base+path)).status,404,path);
+  for(const path of ['/inconnue','/api/contact-lib.php','/api/contact-mail.php','/api/vendor/phpmailer/src/PHPMailer.php','/api/vendor/phpmailer/VERSION','/.htaccess','/private/contact.php','/sitemap.xml'])assert.equal((await fetch(base+path)).status,404,path);
 });
 test('Aucun succès simulé pour un envoi sur aperçu non configuré',async()=>{
   const response=await fetch(base+'/api/contact.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom:'Test',email:'test@example.com'})});assert.equal(response.status,503);assert.equal((await response.json()).ok,false);
