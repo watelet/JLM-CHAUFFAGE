@@ -1,6 +1,6 @@
 # État de la refonte JLM CHAUFFAGE
 
-5 décembre 2026. **Les 17 pages historiques sont développées ; le nouveau site n’est pas publié.** Ce bilan public décrit le code et ses vérifications. Les renseignements de compte, preuves de messagerie et détails de l’hébergement sont conservés séparément dans le dossier privé du projet.
+Mise à jour du 6 décembre 2026. **Les 17 pages historiques sont développées ; le nouveau site n’est pas publié.** Ce bilan public décrit le code et ses vérifications. Les renseignements de compte, preuves de messagerie et détails de l’hébergement sont conservés séparément dans le dossier privé du projet.
 
 ## Identité, contenus et acquis SEO
 
@@ -41,7 +41,7 @@ Une préproduction isolée a été préparée et protégée. Sa configuration pr
 
 Les essais réels précédents ont vérifié le circuit du formulaire du site actuel et, séparément, l’acheminement de l’adresse de réception prévue. Ils **ne valident pas le nouveau formulaire PHP**. Les références et preuves détaillées restent dans le dossier privé.
 
-Une demande écrite concernant le HTTPS gratuit après la fin de l’ancienne formule a été envoyée au support. La réponse assistée par IA renvoie à la documentation sans confirmer le droit applicable au contrat concerné. Une relance demandant une vérification par un conseiller, une réponse explicite et une référence de dossier a été envoyée. La gratuité reste non établie. Aucun transfert de domaine, achat ou résiliation n’est engagé sur cette base.
+Le 6 décembre 2026, le commanditaire a transmis la réponse d’un conseiller IONOS : le certificat actuel dépend de MyWebsite Plus, et son maintien après résiliation ne peut pas être obtenu par un simple transfert du domaine vers Pack Email. Cette piste est donc écartée. Un hébergement Web avec SSL inclus est proposé ; il paraît compatible avec l’architecture du nouveau site, sous réserve de qualification et de tests sur la cible. Le nom exact de l’offre, son coût complet et les modalités de migration restent à clarifier avant engagement, notamment au regard des [conditions publiques IONOS](https://www.ionos.fr/hebergement/hebergement-web). Le courrier commercial et les détails de compte restent hors du dépôt public. Aucun transfert, achat ou résiliation n’a été réalisé.
 
 ## Conditions restant à satisfaire avant publication
 
