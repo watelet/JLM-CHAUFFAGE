@@ -1,5 +1,11 @@
 # Formulaire de contact sur IONOS
 
+## Activation et réception en production
+
+Le SMTP est désormais actif sur le **site public**. Le **6 décembre 2026 à 22 h 46**, une demande envoyée depuis le formulaire public dans Chrome au format mobile a été reçue en boîte de réception : **JLM Chauffage <formulaire@jlm-chauffage.com>**, destination **info@jlm-chauffage.fr**, adresse de réponse attendue et corps complet avec accents. Le refus d’une saisie sans moyen de réponse a aussi été vérifié avant l’envoi. La configuration et le mot de passe restent hors racine Web et hors dépôt, avec des permissions 600. Les preuves et références détaillées sont privées.
+
+La validation de préproduction relatée ci-dessous est une étape antérieure, complétée par cette recette réelle après publication.
+
 ## État et destination
 
 Le serveur PHP conserve `mail()` natif par défaut et propose un transport SMTP authentifié explicite, avec PHPMailer 7.4.1. **La préproduction IONOS utilise désormais SMTP**, avec la destination confirmée **info@jlm-chauffage.fr**. Les tests automatisés n’effectuent aucun envoi réel ; la réception a été vérifiée séparément depuis le navigateur.

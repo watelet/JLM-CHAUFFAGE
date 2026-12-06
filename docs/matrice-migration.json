@@ -2,9 +2,9 @@
   "schema_version": 1,
   "site": "https://www.jlm-chauffage.com/",
   "observed_on": "2026-12-05",
-  "scope": "Refonte des 17 pages historiques développée en branche et contrôlée en préproduction protégée ; aucune publication ni bascule de production réalisée.",
-  "implementation_semantics": "implemented désigne une route historique développée ; les 17 routes sont implémentées et ont été contrôlées en préproduction. Ce statut ne vaut ni validation éditoriale, ni disponibilité en production, ni recette de production. planned désigne une route historique restant à implémenter.",
-  "production_ready": false,
+  "scope": "Refonte des 17 pages historiques publiée sur https://www.jlm-chauffage.com/ le 6 décembre 2026 à 22 h 45, heure de Paris ; contrôles HTTP, affichage dans Chrome sur ordinateur et mobile simulé, et réception réelle du formulaire public réussis immédiatement après bascule.",
+  "implementation_semantics": "implemented désigne une route historique développée. La disponibilité et les contrôles réellement observés après publication sont consignés séparément dans production_validation et production_observation. Les observations current_* et source du 5 décembre 2026 restent historiques.",
+  "production_ready": true,
   "expected_preserved_routes": 17,
   "routes": [
     {
@@ -23,8 +23,19 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
-      "development_validation": "passed_local_http_and_apache"
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/les-chaudieres-fioul",
@@ -42,10 +53,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Chaudière fioul : entretien et remplacement – JLM Chauffage",
       "new_meta_description": "Comprendre votre chaudière fioul, préparer son entretien ou étudier son remplacement : JLM Chauffage à Ludres vous accompagne selon votre installation.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/les-chaudieres-fioul",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/prestations",
@@ -63,10 +85,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Chauffage et climatisation à Nancy et Ludres – JLM",
       "new_meta_description": "Les prestations JLM Chauffage à Ludres et Nancy : chauffage, PAC, climatisation, plomberie, ventilation et installations pour les professionnels.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/prestations",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/contact",
@@ -84,8 +117,19 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
-      "development_validation": "passed_local_http_and_apache"
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/contact",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/climatisation",
@@ -103,10 +147,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Installation climatisation à Nancy et Ludres – JLM",
       "new_meta_description": "Monosplit, multisplit ou gainable : JLM Chauffage étudie votre projet de climatisation à Ludres et Nancy, pour votre logement ou vos locaux professionnels.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/climatisation",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/les-centrales-dair",
@@ -124,10 +179,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Ventilation et centrales de traitement d’air à Nancy – JLM",
       "new_meta_description": "Centrales de traitement d’air, ventilation et aspiration industrielle : JLM Chauffage à Ludres étudie les besoins de vos locaux et de votre activité.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/les-centrales-dair",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/newpage25da59e1",
@@ -145,10 +211,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Désembouage du chauffage : comprendre et agir – JLM",
       "new_meta_description": "Boues, tartre et corrosion dans le chauffage : comprendre les signes, le diagnostic et le nettoyage du circuit avec les conseils de JLM Chauffage à Ludres.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/newpage25da59e1",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/reseaux-incendie",
@@ -166,10 +243,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Colonnes sèches et réseaux incendie – JLM Chauffage",
       "new_meta_description": "Installation et entretien de colonnes sèches, réseaux d’aspersion sur mesure : présentez votre projet de protection incendie à JLM Chauffage, à Ludres.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/reseaux-incendie",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/mentions-legales",
@@ -187,10 +275,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Mentions légales et données personnelles – JLM Chauffage",
       "new_meta_description": "Identification de JLM Chauffage, coordonnées, hébergement et informations sur l’utilisation des données communiquées par le formulaire de contact.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/mentions-legales",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/le-traitement-de-leau",
@@ -208,10 +307,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Traitement de l’eau et adoucisseurs à Ludres – JLM",
       "new_meta_description": "Adoucissement, filtration et traitement de l’eau à Ludres et Nancy : JLM Chauffage étudie vos usages, la qualité de l’eau et les contraintes d’installation.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/le-traitement-de-leau",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/les-poeles-a-gaz",
@@ -229,10 +339,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Poêle et insert à gaz à Nancy et Ludres – JLM",
       "new_meta_description": "Poêle, insert ou foyer à gaz : JLM Chauffage à Ludres étudie votre projet, l’alimentation disponible et les conditions d’installation dans votre logement.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/les-poeles-a-gaz",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/les-chaudieres-gaz",
@@ -250,10 +371,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Remplacement chaudière gaz à Nancy et Ludres – JLM",
       "new_meta_description": "Remplacement, installation et entretien de chaudière gaz à Nancy et Ludres. Présentez votre équipement et vos besoins à JLM Chauffage pour étudier votre projet.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/les-chaudieres-gaz",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/notion-bruit-acoustique",
@@ -271,10 +403,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Dossiers techniques chauffage et climatisation – JLM",
       "new_meta_description": "Les dossiers JLM Chauffage pour comprendre votre installation : désembouage, qualité de l’eau, bruit et décibels. Retrouvez des repères avant votre projet.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/notion-bruit-acoustique",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/newpage",
@@ -292,10 +435,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Chauffage industriel et tertiaire à Nancy – JLM",
       "new_meta_description": "Générateurs d’air chaud, aérothermes et rideaux d’air : JLM Chauffage étudie le chauffage de vos ateliers, magasins et locaux professionnels près de Nancy.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/newpage",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/newpageff6c84e2",
@@ -313,10 +467,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Bruit et décibels : chauffage et climatisation – JLM",
       "new_meta_description": "Comprendre le bruit d’une pompe à chaleur ou d’une climatisation : décibels, fréquence, pression et puissance acoustiques, implantation et points de vigilance.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/newpageff6c84e2",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/partenaires",
@@ -334,10 +499,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Marques et équipements – Partenaires JLM Chauffage",
       "new_meta_description": "Retrouvez les marques présentées par JLM Chauffage pour le chauffage, la climatisation, la ventilation, le sanitaire et les installations professionnelles.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/partenaires",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     },
     {
       "path": "/les-pompes-a-chaleur-pac",
@@ -355,10 +531,21 @@
         "observed_on": "2026-12-05",
         "method": "Lecture HTTP GET et extraction du titre principal HTML, de la description et de la canonique ; présence confirmée dans le sitemap public."
       },
-      "production_validation": "not_run",
+      "production_validation": "passed_http_content_and_chrome_desktop_mobile",
       "new_title": "Installation pompe à chaleur à Nancy et Ludres – JLM",
       "new_meta_description": "JLM Chauffage étudie votre projet de pompe à chaleur à Nancy et Ludres : chauffage existant, besoins du logement, eau chaude et conditions d’installation.",
-      "development_validation": "passed_local_http_and_apache"
+      "development_validation": "passed_local_http_and_apache",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 200,
+        "matches_build": true,
+        "canonical": "https://www.jlm-chauffage.com/les-pompes-a-chaleur-pac",
+        "indexable": true,
+        "google_verification_preserved": true,
+        "horizontal_overflow": false,
+        "broken_images": false,
+        "h1_count": 1
+      }
     }
   ],
   "redirects": [
@@ -373,13 +560,19 @@
       "current_final_canonical": "https://www.jlm-chauffage.com/",
       "proposed_location": "https://www.jlm-chauffage.com/",
       "expected_production_status": 301,
-      "notes": "Lecture HTTP du 5 décembre 2026 : une seule redirection vers HTTP, puis réponse 200. La règle du premier lot vise directement la canonique HTTPS, à vérifier sur l’hébergement cible. Ne pas présenter la cible HTTPS comme la valeur Location actuelle.",
+      "notes": "Lecture HTTP historique du 5 décembre 2026 : redirection vers HTTP, puis réponse 200. Ces champs current_* sont conservés sans modification. Après publication le 6 décembre 2026, la nouvelle redirection 301 vers la racine HTTPS est confirmée dans production_observation.",
       "source": {
         "url": "https://www.jlm-chauffage.com/home",
         "observed_on": "2026-12-05",
         "method": "GET sans suivi, puis GET avec suivi des redirections ; inspection du head HTML à destination."
       },
-      "production_validation": "not_run"
+      "production_validation": "passed_http_redirect",
+      "production_observation": {
+        "observed_on": "2026-12-06",
+        "http_status": 301,
+        "location": "https://www.jlm-chauffage.com/",
+        "final_http_status": 200
+      }
     }
   ],
   "public_discovery": {
@@ -409,5 +602,30 @@
     "docs/cahier-des-charges-refonte.md",
     "https://www.jlm-chauffage.com/sitemap.xml",
     "https://www.jlm-chauffage.com/robots.txt"
-  ]
+  ],
+  "publication": {
+    "published_at": "2026-12-06T22:45:00+01:00",
+    "url": "https://www.jlm-chauffage.com/",
+    "production_checks": "passed",
+    "http_checks_passed": 46,
+    "http_checks_total": 46,
+    "browser": "Chrome",
+    "viewports_css_px": [
+      [
+        1440,
+        1000
+      ],
+      [
+        360,
+        800
+      ]
+    ],
+    "page_viewport_checks_passed": 34,
+    "page_viewport_checks_total": 34,
+    "form_received_at": "2026-12-06T22:46:00+01:00",
+    "form_sender_name": "JLM Chauffage",
+    "form_recipient": "info@jlm-chauffage.fr",
+    "mail_fr_dns_unchanged": true,
+    "limits": "La largeur mobile est simulée dans Chrome ; ces observations ne constituent pas une vérification sur téléphone physique, Firefox/Safari ou lecteur d’écran. Les preuves détaillées de réception restent privées."
+  }
 }

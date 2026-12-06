@@ -1,5 +1,11 @@
 # Migration SEO — JLM CHAUFFAGE
 
+## Publication et acquis SEO vérifiés
+
+La refonte est publiée depuis le **6 décembre 2026 à 22 h 45**. Les 17 URL historiques répondent **200 en HTTPS**, avec un contenu identique au build ; les canoniques et la balise Search Console existante sont conservées. `robots.txt` autorise l’exploration, le sitemap contient les 17 canoniques, aucune directive `noindex` de préproduction n’est présente. Les redirections 301 testées et la vraie404 sont conformes. Les enregistrements DNS de la messagerie `.fr` sont inchangés. Voir la [recette actuelle](etat-refonte.md) et les champs de validation de production de la [matrice](matrice-migration.json).
+
+Les relevés et prérequis ci-dessous constituent l’historique de préparation et le protocole à conserver pour les futures évolutions.
+
 Relevé du 5 décembre 2026. Références : [cahier des charges](cahier-des-charges-refonte.md) et [matrice exploitable par les contrôles](matrice-migration.json).
 
 ## État après reprise des 17 pages

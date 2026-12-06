@@ -1,5 +1,11 @@
 # Déploiement IONOS — préparation, préproduction et bascule
 
+## Publication et validation actuelles
+
+Le site a été publié sur https://www.jlm-chauffage.com/ le **6 décembre 2026 à 22 h 45**, après autorisation explicite. La recette immédiate est réussie : 17 pages HTTPS200 identiques au build, 34 contrôles d’affichage dans Chrome (ordinateur/mobile), 46 contrôles HTTP conformes et un devis public reçu à **22 h 46** au nom de JLM Chauffage. Les DNS et services de messagerie `.fr` sont inchangés. L’ancien MyWebsite et sa sauvegarde sont conservés, sans résiliation. Voir le [bilan actuel](etat-refonte.md).
+
+Les sections suivantes conservent le protocole de déploiement et les observations des étapes préparatoires. Leurs mentions de travaux avant publication décrivent l’état historique ; la validation actuelle est celle ci-dessus.
+
 Version du 6 décembre 2026. Ce document prépare le déploiement ; **aucune publication du premier lot n’est autorisée par son seul succès de construction**. Voir le [cahier des charges](cahier-des-charges-refonte.md), la [matrice](matrice-migration.json) et les [règles de migration SEO](migration-seo.md).
 
 ## 1. Qualifier l’offre disponible
