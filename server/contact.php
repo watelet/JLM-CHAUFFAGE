@@ -34,7 +34,11 @@ try {
                     $_SERVER,
                     $body,
                     $config,
-                    static fn (string $to, string $subject, string $message, array $headers): bool => @mail($to, $subject, $message, $headers)
+                    // handle() validates this fixed sender before invoking the transport.
+                    // Keep the envelope aligned with From, never with the visitor's Reply-To.
+                    static fn (string $to, string $subject, string $message, array $headers): bool => @mail(
+                        $to, $subject, $message, $headers, '-f' . $config['from_email']
+                    )
                 );
             }
         }
