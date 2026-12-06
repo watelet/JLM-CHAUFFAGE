@@ -110,13 +110,15 @@ function startHttpServer(string $configPath, string $documentRoot, string $colle
             throw new RuntimeException('The local collector requires shell-safe absolute fixture paths.');
         }
     }
-    $sendmailCommand = PHP_BINARY . ' ' . $collector;
+    $sendmailCommand = PHP_BINARY . ' -n ' . $collector;
     $guard = dirname($collector) . '/require-local-transport.php';
     file_put_contents($guard, '<?php if (ini_get("sendmail_path") !== ' . var_export($sendmailCommand, true)
         . ') { http_response_code(503); echo \'{"error":"local_transport_guard_mismatch"}\'; exit; }');
     chmod($guard, 0600);
-    $command = [PHP_BINARY, '-d', 'display_errors=0', '-d', 'log_errors=1', '-d', 'opcache.enable_cli=0',
-        '-d', 'auto_prepend_file=' . $guard, '-d', 'mail.force_extra_parameters=', '-d', 'sendmail_path=' . $sendmailCommand,
+    // Ignore host INI files for both processes. Even an explicitly empty
+    // mail.force_extra_parameters would override mail()'s fifth argument.
+    $command = [PHP_BINARY, '-n', '-d', 'display_errors=0', '-d', 'log_errors=1', '-d', 'opcache.enable_cli=0',
+        '-d', 'auto_prepend_file=' . $guard, '-d', 'sendmail_path=' . $sendmailCommand,
         '-S', $address, '-t', $documentRoot];
     $environment = getenv();
     unset($environment['PHP_CLI_SERVER_WORKERS']);
@@ -224,7 +226,8 @@ try {
     expectHttp(($accepted['headers']['x-content-type-options'] ?? '') === 'nosniff', 'The endpoint must disable content sniffing.');
     $messages = capturedMessages($capture);
     expectHttp(count($messages) === 1, 'One accepted request must invoke the collector exactly once.');
-    expectHttp(capturedCalls($capture)[0]['arguments'] === ['-fformulaire@example.invalid'], 'Native mail() must pass exactly one envelope sender argument using the configured address, never the visitor address.');
+    $arguments = capturedCalls($capture)[0]['arguments'];
+    expectHttp($arguments === ['-fformulaire@example.invalid'], 'Native mail() must pass exactly one envelope sender argument using the configured address, never the visitor address. Captured fixture arguments: ' . json_encode($arguments, JSON_THROW_ON_ERROR));
     $normalized = str_replace(["\r\n", "\r"], "\n", $messages[0]);
     [$rawHeaders, $encodedBody] = explode("\n\n", $normalized, 2);
     expectHttp(preg_match('/^To: devis@example\.invalid$/mi', $rawHeaders) === 1, 'Native mail() must use only the configured fixture recipient.');
