@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-06",
+  "site": "https://www.jlm-chauffage.com/",
+  "code_commit": "0d95a46658848fa7e4a2eb63f7271fcc5f5ecc0a",
+  "illustrations": {
+    "additional_files": 31,
+    "enriched_pages": 14,
+    "source_manifest": "design/illustrations/sources-medias.json"
+  },
+  "validation": {
+    "node_tests_passed": 28,
+    "http_checks_passed": 78,
+    "http_failures": 0,
+    "public_pages_equal_build": 17,
+    "public_assets_equal_build": 42,
+    "browser_checks": {
+      "pages": 17,
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 360,
+          "height": 800
+        }
+      ],
+      "actual_width_verified": true,
+      "checks": 34,
+      "overflow": 0,
+      "broken_loaded_images": 0,
+      "new_stylesheet_present": true,
+      "visual_review": [
+        "galerie accueil ordinateur",
+        "galerie accueil mobile",
+        "schéma PAC mobile",
+        "chaudière fioul ordinateur",
+        "traitement eau mobile"
+      ]
+    },
+    "fr_dns_unchanged": true,
+    "form_test": {
+      "reference": "JLM-20261206-9AE1B63139AC",
+      "received_at": "2026-12-06T23:07:00+01:00",
+      "from_name": "JLM Chauffage",
+      "recipient": "info@jlm-chauffage.fr",
+      "body_verified": true
+    },
+    "ci": "https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47707654956",
+    "mobile_performance": "https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47707654876"
+  },
+  "result": "passed"
+}
