@@ -153,19 +153,24 @@ function startHttpServer(string $configPath, string $documentRoot, string $colle
     throw httpStartupFailure('The local PHP endpoint did not become ready.', $lastProbe, $logPath);
 }
 
-function capturedMessages(string $path): array
+function capturedCalls(string $path): array
 {
     if (!is_file($path)) {
         return [];
     }
-    return array_map(static function (string $line): string {
+    return array_map(static function (string $line): array {
         $entry = json_decode($line, true, 4, JSON_THROW_ON_ERROR);
         $message = base64_decode($entry['message'], true);
-        if ($message === false) {
+        if ($message === false || !is_array($entry['arguments'] ?? null)) {
             throw new RuntimeException('Invalid local collector output.');
         }
-        return $message;
+        return ['message' => $message, 'arguments' => $entry['arguments']];
     }, file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+}
+
+function capturedMessages(string $path): array
+{
+    return array_column(capturedCalls($path), 'message');
 }
 
 try {
@@ -179,11 +184,11 @@ try {
     $capture = $temporary . '/private/messages.jsonl';
     $failFlag = $temporary . '/private/reject-transport';
     $collector = $temporary . '/private/collect-mail.php';
-    // The entire replacement transport only reads stdin and appends to this private file.
+    // Capture stdin and argv locally; no system mailer or external service is used.
     $collectorCode = '<?php' . "\n"
         . '$message = file_get_contents("php://stdin");' . "\n"
         . 'if ($message === false) { exit(74); }' . "\n"
-        . '$record = json_encode(["message" => base64_encode($message)], JSON_THROW_ON_ERROR) . "\n";' . "\n"
+        . '$record = json_encode(["message" => base64_encode($message), "arguments" => array_slice($argv, 1)], JSON_THROW_ON_ERROR) . "\n";' . "\n"
         . 'if (file_put_contents(' . var_export($capture, true) . ', $record, FILE_APPEND | LOCK_EX) === false) { exit(74); }' . "\n"
         . 'exit(is_file(' . var_export($failFlag, true) . ') ? 75 : 0);' . "\n";
     file_put_contents($collector, $collectorCode);
@@ -219,6 +224,7 @@ try {
     expectHttp(($accepted['headers']['x-content-type-options'] ?? '') === 'nosniff', 'The endpoint must disable content sniffing.');
     $messages = capturedMessages($capture);
     expectHttp(count($messages) === 1, 'One accepted request must invoke the collector exactly once.');
+    expectHttp(capturedCalls($capture)[0]['arguments'] === ['-fformulaire@example.invalid'], 'Native mail() must pass exactly one envelope sender argument using the configured address, never the visitor address.');
     $normalized = str_replace(["\r\n", "\r"], "\n", $messages[0]);
     [$rawHeaders, $encodedBody] = explode("\n\n", $normalized, 2);
     expectHttp(preg_match('/^To: devis@example\.invalid$/mi', $rawHeaders) === 1, 'Native mail() must use only the configured fixture recipient.');
@@ -237,6 +243,16 @@ try {
     $forbidden = httpRequest($server['base'], 'POST', $request, 'https://other.example.invalid');
     expectHttp($forbidden['status'] === 403 && $forbidden['body']['ok'] === false, 'An unlisted HTTP Origin must be rejected.');
     expectHttp(count(capturedMessages($capture)) === 1, 'Validation and origin errors must not reach the collector.');
+    stopHttpServer($server['process']);
+
+    $unsafeSenderConfig = array_replace($config, ['from_email' => "sender'alias@example.invalid", 'storage_dir' => $temporary . '/private/unsafe-sender-state']);
+    $unsafeSenderConfigPath = $temporary . '/private/unsafe-sender.php';
+    file_put_contents($unsafeSenderConfigPath, "<?php\nreturn " . var_export($unsafeSenderConfig, true) . ";\n");
+    chmod($unsafeSenderConfigPath, 0600);
+    $server = startHttpServer($unsafeSenderConfigPath, $temporary . '/public', $collector, $temporary . '/private/server.log');
+    $unsafeSender = httpRequest($server['base'], 'POST', $request);
+    expectHttp($unsafeSender['status'] === 503 && $unsafeSender['body']['ok'] === false, 'A sender valid as an email but unsafe for a shell argument must disable the real endpoint.');
+    expectHttp(count(capturedMessages($capture)) === 1, 'An unsafe configured sender must never invoke native mail().');
     stopHttpServer($server['process']);
 
     $publicConfig = $temporary . '/public/unsafe-config.php';
