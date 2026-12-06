@@ -1,7 +1,7 @@
 {
   "backend": {
     "name": "turbo-github",
-    "turbo_site_id": "CONFIGURATION_REQUISE",
+    "turbo_site_id": "c3e00aa6-8b51-4ff0-b8ad-5c42d5c1eff8",
     "branch": "main"
   },
   "publish_mode": "editorial_workflow",
