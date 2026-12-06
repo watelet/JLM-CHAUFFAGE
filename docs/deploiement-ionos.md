@@ -1,6 +1,6 @@
 # Déploiement IONOS — préparation, préproduction et bascule
 
-Version du 5 décembre 2026. Ce document prépare le déploiement ; **aucune publication du premier lot n’est autorisée par son seul succès de construction**. Voir le [cahier des charges](cahier-des-charges-refonte.md), la [matrice](matrice-migration.json) et les [règles de migration SEO](migration-seo.md).
+Version du 6 décembre 2026. Ce document prépare le déploiement ; **aucune publication du premier lot n’est autorisée par son seul succès de construction**. Voir le [cahier des charges](cahier-des-charges-refonte.md), la [matrice](matrice-migration.json) et les [règles de migration SEO](migration-seo.md).
 
 ## 1. Qualifier l’offre disponible
 
@@ -8,7 +8,11 @@ La cible technique du nouveau code est un **espace Web Linux exécutant PHP 8.2 
 
 Le site actuel utilise MyWebsite Plus. IONOS précise que les sites MyWebsite n’offrent pas d’accès FTP : le déploiement de ce code PHP ne consiste donc pas à envoyer `dist/` dans l’éditeur MyWebsite. Un **espace Web distinct avec PHP et SFTP a été repéré dans le compte** ; il reste à qualifier avant de le choisir. Cela ne démontre ni sa compatibilité complète ni la nécessité d’acheter un nouvel hébergement. [Transferts et limites MyWebsite](https://www.ionos.fr/assistance/hebergement/configurer-et-gerer-lacces-ftp/transferer-des-fichiers-en-toute-securite-avec-ftpsftp/)
 
-Vérifier sur cet espace, sans modifier les services existants :
+**Actualisation du 6 décembre 2026 :** la réponse du support transmise par le commanditaire écarte le maintien du certificat MyWebsite par un simple transfert vers Pack Email après résiliation de MyWebsite. La présence d’un ancien espace Web dans le compte ne constitue pas un droit à ce certificat. La piste d’un hébergement Web avec SSL inclus doit être qualifiée ; aucune offre n’est souscrite. L’architecture statique avec traitement PHP est indépendante de l’éditeur MyWebsite : il faudra déployer le nouveau site, sans supposer que le site créé dans MyWebsite sera transféré automatiquement.
+
+Avant engagement, faire préciser le produit exact, les prix HT/TTC et leur durée, les renouvellements du domaine et du SSL, les options, l’engagement et la date effective de fin de MyWebsite. Les conditions publiques ne prouvent pas l’éligibilité du compte à une promotion. Confirmer une destination de préproduction et un ordre d’activation qui permettent de tester sans supprimer prématurément le site actuel. Vérifier la couverture HTTPS du domaine nu, de `www` et de la préproduction retenue ; un certificat pour le `.com` ne couvre pas le `.fr`.
+
+Vérifier sur l’espace retenu, sans modifier les services existants :
 
 - le volume disponible par rapport au poids réel de `dist/`, les quotas de fichiers et les limites d’exécution ;
 - la version PHP sur la future cible, les extensions utilisées par le formulaire et les possibilités d’envoi ;
@@ -16,6 +20,10 @@ Vérifier sur cet espace, sans modifier les services existants :
 - la possibilité de placer la configuration et les données de fonctionnement hors de la racine publique ;
 - la disponibilité d’un HTTPS valide et d’une destination de préproduction distincte ;
 - la possibilité de servir le domaine final, les modalités de sauvegarde et le retour arrière.
+
+Le site public utilise le `.com`, tandis que la réception des devis doit rester à `info@jlm-chauffage.fr`. Préserver le `.fr`, ses boîtes, ses redirections et ses DNS. Pour `mail()`, configurer un expéditeur appartenant au contrat Web qui exécute PHP ; ne pas recopier automatiquement l’ancien expéditeur si son domaine reste dans un autre contrat. Voir la [règle d’expédition IONOS](https://www.ionos.fr/assistance/hebergement/aucun-envoi-de-mails-avec-une-adresse-dexpediteur-differente/) et le [guide du formulaire](formulaire-ionos.md).
+
+Le [transfert interne](https://www.ionos.fr/assistance/domaines/transferer-un-domaine-au-sein-de-11-ionos/transferer-un-domaine-vers-un-autre-contrat-11-ionos-meme-numero-client/) réinitialise l’utilisation du domaine et affecte les adresses email qui lui sont liées : inventorier les services du domaine transféré et préparer leur rétablissement. Ne pas transférer le `.fr` par simple conséquence du changement du site. Le transfert ne résilie pas l’ancien contrat. Préparer la sauvegarde et le retour arrière, effectuer la bascule avec les contrôles immédiats ci-dessous, puis traiter séparément la résiliation autorisée et sa date d’effet.
 
 Ne pas publier dans GitHub les identifiants de contrat, serveurs ou comptes SFTP, captures privées du compte, mots de passe, clés ou données de formulaires. Un nouveau sous-domaine de préproduction a été raccordé au dossier isolé ; les enregistrements des services existants ont été préservés. Aucun transfert de domaine ni changement de contrat n’a été effectué. Voir le [bilan d’activation](etat-refonte.md) pour les résultats et les points encore ouverts.
 
