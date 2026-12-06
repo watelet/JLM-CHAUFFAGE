@@ -1,0 +1,83 @@
+{
+  "path": "/notion-bruit-acoustique",
+  "kind": "directory",
+  "title": "Dossiers techniques chauffage et climatisation – JLM",
+  "description": "Les dossiers JLM Chauffage pour comprendre votre installation : désembouage, qualité de l’eau, bruit et décibels. Retrouvez des repères avant votre projet.",
+  "h1": "Des repères pour comprendre votre installation",
+  "intro": "Une fiche technique ne répond pas toujours à toutes vos questions. Nos dossiers expliquent les notions utiles pour échanger sur votre chauffage, votre pompe à chaleur ou votre climatisation.",
+  "sections": [
+    {
+      "heading": "L’eau du circuit de chauffage",
+      "paragraphs": [
+        "Tartre, corrosion et boues : découvrez les différences entre ces phénomènes, les points à contrôler et la place du nettoyage dans le suivi d’une installation."
+      ],
+      "links": [
+        {
+          "label": "Lire le dossier sur le désembouage",
+          "href": "/newpage25da59e1"
+        },
+        {
+          "label": "Découvrir le traitement de l’eau",
+          "href": "/le-traitement-de-leau"
+        }
+      ],
+      "id": "s0",
+      "images": [
+        {
+          "src": "/assets/illustration-desembouage-circuit.jpg",
+          "width": 453,
+          "height": 456,
+          "alt": "Machine de désembouage raccordée à un circuit de chauffage",
+          "caption": "Désembouage d’un circuit de chauffage.",
+          "fit": "cover",
+          "href": "/newpage25da59e1"
+        }
+      ]
+    },
+    {
+      "heading": "Le bruit et les décibels",
+      "paragraphs": [
+        "Niveau sonore, fréquence, puissance et pression acoustiques : quelques distinctions permettent de mieux lire les caractéristiques d’un équipement et de préparer son implantation."
+      ],
+      "links": [
+        {
+          "label": "Lire le dossier sur le bruit",
+          "href": "/newpageff6c84e2"
+        },
+        {
+          "label": "Préparer une installation de climatisation",
+          "href": "/climatisation"
+        }
+      ],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-climatisation-unite-exterieure.jpg",
+          "width": 516,
+          "height": 430,
+          "alt": "Unité extérieure de climatisation fixée sur un support",
+          "caption": "Unité extérieure d’une climatisation.",
+          "fit": "cover",
+          "href": "/newpageff6c84e2"
+        }
+      ]
+    },
+    {
+      "heading": "Appliquer ces repères à votre projet",
+      "paragraphs": [
+        "Les documents du fabricant, les caractéristiques du bâtiment et l’examen de l’existant restent nécessaires pour choisir une solution. Pour préparer notre échange, notez la référence de votre équipement et décrivez votre besoin."
+      ],
+      "links": [
+        {
+          "label": "Contacter JLM Chauffage",
+          "href": "/contact"
+        },
+        {
+          "label": "Retrouver toutes les prestations",
+          "href": "/prestations"
+        }
+      ],
+      "id": "s2"
+    }
+  ]
+}

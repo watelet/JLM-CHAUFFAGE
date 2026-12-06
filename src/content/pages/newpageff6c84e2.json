@@ -1,0 +1,74 @@
+{
+  "path": "/newpageff6c84e2",
+  "kind": "article",
+  "title": "Bruit et décibels : chauffage et climatisation – JLM",
+  "description": "Comprendre le bruit d’une pompe à chaleur ou d’une climatisation : décibels, fréquence, pression et puissance acoustiques, implantation et points de vigilance.",
+  "h1": "Le bruit, le son et les décibels",
+  "intro": "Le confort d’une installation dépend aussi de son environnement sonore. Comprendre les indications d’une fiche technique aide à comparer les appareils et à réfléchir à leur emplacement.",
+  "sections": [
+    {
+      "heading": "Distinguer le niveau et la fréquence",
+      "paragraphs": [
+        "Le son se propage par vibrations. Sa fréquence, exprimée en hertz, distingue notamment les sons graves des sons aigus. Le niveau sonore se mesure en décibels. La gêne dépend également de la situation, de la durée et du moment où le bruit est entendu.",
+        "La notation dB(A) applique une pondération tenant compte de la sensibilité de l’oreille. Il faut donc vérifier la grandeur et les conditions de mesure, au-delà du nombre indiqué."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Les décibels ne s’additionnent pas comme des mètres",
+      "paragraphs": [
+        "L’échelle est logarithmique : deux sources indépendantes de même niveau produisent ensemble environ 3 dB de plus qu’une seule, dans les mêmes conditions au point de mesure. Cela ne signifie pas que le bruit est perçu comme deux fois plus fort.",
+        "Une valeur isolée ne décrit donc pas tout le confort acoustique. La comparaison doit porter sur des conditions de fonctionnement et de mesure comparables."
+      ],
+      "links": [
+        {
+          "label": "Comprendre les décibels avec l’INRS",
+          "href": "https://www.inrs.fr/risques/bruit/definitions.html"
+        }
+      ],
+      "id": "s1"
+    },
+    {
+      "heading": "Puissance et pression acoustiques : deux indications distinctes",
+      "paragraphs": [
+        "La puissance acoustique caractérise l’émission d’une source. La pression acoustique correspond au niveau en un point donné : elle varie avec la distance, les obstacles et les réflexions sur les parois.",
+        "Un chiffre de puissance ne se compare pas directement à un chiffre de pression. Pour lire une fiche de PAC ou de climatisation, repérez la notation, le régime de fonctionnement et, pour la pression, la distance annoncée."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Penser l’implantation dès le départ",
+      "paragraphs": [
+        "Le choix de l’équipement et de son emplacement se prépare en tenant compte des pièces de repos, des ouvertures et du voisinage. Les parois proches, les supports et les transmissions de vibrations font partie de l’étude.",
+        "Une protection acoustique éventuelle doit rester compatible avec la circulation d’air et l’entretien prévus par le fabricant. L’examen du site permet de choisir les dispositions adaptées, sans déduire une conformité d’un simple chiffre de catalogue."
+      ],
+      "links": [
+        {
+          "label": "Votre projet de climatisation",
+          "href": "/climatisation"
+        },
+        {
+          "label": "Votre projet de pompe à chaleur",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "En parler avec JLM Chauffage",
+          "href": "/contact"
+        }
+      ],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-pompe-chaleur-unite-exterieure.jpg",
+          "width": 640,
+          "height": 480,
+          "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
+          "caption": "Unité extérieure d’une pompe à chaleur.",
+          "fit": "cover"
+        }
+      ]
+    }
+  ]
+}

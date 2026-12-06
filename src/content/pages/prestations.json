@@ -1,0 +1,158 @@
+{
+  "path": "/prestations",
+  "title": "Chauffage et climatisation à Nancy et Ludres – JLM",
+  "description": "Les prestations JLM Chauffage à Ludres et Nancy : chauffage, PAC, climatisation, plomberie, ventilation et installations pour les professionnels.",
+  "h1": "Chauffage, climatisation et plomberie à Ludres et Nancy",
+  "intro": "JLM Chauffage accompagne les projets de l’habitat et des locaux professionnels. Retrouvez nos principales prestations et les solutions à étudier pour votre bâtiment.",
+  "sections": [
+    {
+      "heading": "Chauffage et eau chaude",
+      "paragraphs": [
+        "Chaudières gaz murales ou au sol, condensation, poêles au gaz naturel et préparation d’eau chaude : le choix dépend de votre installation et de vos usages."
+      ],
+      "links": [
+        {
+          "label": "Chaudières gaz",
+          "href": "/les-chaudieres-gaz"
+        },
+        {
+          "label": "Poêles à gaz",
+          "href": "/les-poeles-a-gaz"
+        },
+        {
+          "label": "Chaudières fioul : entretien et évolution",
+          "href": "/les-chaudieres-fioul"
+        }
+      ],
+      "id": "s0"
+    },
+    {
+      "heading": "Pompes à chaleur et climatisation",
+      "paragraphs": [
+        "PAC air/eau, climatisation air/air et chauffe-eau thermodynamique répondent à des besoins différents de chauffage, de rafraîchissement et d’eau chaude."
+      ],
+      "links": [
+        {
+          "label": "Pompes à chaleur",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "Climatisation",
+          "href": "/climatisation"
+        }
+      ],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-pompe-chaleur-unite-exterieure.jpg",
+          "width": 640,
+          "height": 480,
+          "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
+          "caption": "Unité extérieure d’une pompe à chaleur.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Plomberie et aménagement sanitaire",
+      "paragraphs": [
+        "Réseaux d’eau, évacuations, salles de bains et aménagements pour personnes à mobilité réduite, en neuf ou en rénovation. Le traitement de l’eau complète cette offre."
+      ],
+      "links": [
+        {
+          "label": "Traitement de l’eau",
+          "href": "/le-traitement-de-leau"
+        }
+      ],
+      "id": "s2"
+    },
+    {
+      "heading": "Chauffage des locaux professionnels",
+      "paragraphs": [
+        "Pour les halls, ateliers, dépôts et magasins : générateurs et rideaux d’air chaud, aérothermes, déstratificateurs et chaudières de puissance adaptée."
+      ],
+      "links": [
+        {
+          "label": "Chauffage industriel et tertiaire",
+          "href": "/newpage"
+        }
+      ],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-aerotherme-local.jpg",
+          "width": 640,
+          "height": 1040,
+          "alt": "Aérotherme suspendu en hauteur dans un bâtiment professionnel",
+          "caption": "Aérotherme pour un local de grand volume.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Ventilation et traitement de l’air",
+      "paragraphs": [
+        "Ventilation, extraction, centrales de traitement d’air, désenfumage et aspiration industrielle : nous étudions les besoins du bâtiment et de l’activité."
+      ],
+      "links": [
+        {
+          "label": "Traitement de l’air",
+          "href": "/les-centrales-dair"
+        }
+      ],
+      "id": "s4",
+      "images": [
+        {
+          "src": "/assets/illustration-centrale-traitement-air.jpg",
+          "width": 718,
+          "height": 364,
+          "alt": "Centrale de traitement d’air et gaines métalliques sur une toiture",
+          "caption": "Centrale de traitement d’air en toiture.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Réseaux et installations spécifiques",
+      "paragraphs": [
+        "Colonnes sèches, rampes d’aspersion, refroidissement de matières et réseaux d’air comprimé complètent les prestations professionnelles."
+      ],
+      "links": [
+        {
+          "label": "Réseaux incendie",
+          "href": "/reseaux-incendie"
+        },
+        {
+          "label": "Présenter votre projet",
+          "href": "/contact"
+        }
+      ],
+      "id": "s5",
+      "images": [
+        {
+          "src": "/assets/illustration-reseau-inox.jpg",
+          "width": 642,
+          "height": 925,
+          "alt": "Canalisations en inox raccordées à des équipements dans un local technique",
+          "caption": "Réseau de canalisations en inox.",
+          "fit": "contain"
+        },
+        {
+          "src": "/assets/illustration-reseau-incendie.jpg",
+          "width": 336,
+          "height": 341,
+          "alt": "Canalisations métalliques et équipements rouges d’un réseau incendie",
+          "caption": "Réseau et équipements de protection incendie.",
+          "fit": "contain"
+        }
+      ]
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/technicien-chaufferie.jpg",
+    "width": 498,
+    "height": 520,
+    "alt": "Intervention technique sur une installation de chauffage"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "path": "/mentions-legales",
+  "kind": "legal",
+  "title": "Mentions légales et données personnelles – JLM Chauffage",
+  "description": "Identification de JLM Chauffage, coordonnées, hébergement et informations sur l’utilisation des données communiquées par le formulaire de contact.",
+  "h1": "Mentions légales et données personnelles",
+  "intro": "Retrouvez les informations d’identification de JLM CHAUFFAGE et les modalités de contact pour toute question concernant ce site ou vos données personnelles.",
+  "sections": [
+    {
+      "heading": "Éditeur du site",
+      "paragraphs": [
+        "JLM CHAUFFAGE, société à responsabilité limitée au capital de 47 600 €. Siège social : 772 route de Fléville, 54710 Ludres, France.",
+        "Immatriculation : RCS Nancy 400 640 934. SIREN : 400 640 934. Numéro de TVA intracommunautaire : FR82 400 640 934.",
+        "Directeur de la publication : Philippe Watelet. Téléphone : 03 83 25 72 00. Courriel : info@jlm-chauffage.fr."
+      ],
+      "links": [
+        {
+          "label": "Contacter JLM Chauffage",
+          "href": "/contact"
+        }
+      ],
+      "id": "s0"
+    },
+    {
+      "heading": "Information sur les prix",
+      "paragraphs": [
+        "Taux horaire plomberie : 55 € HT, soit 66 € TTC si la TVA de 20 % est appliquée, ou 60,50 € TTC si la TVA de 10 % est appliquée.",
+        "Taux horaire chauffage / ENR : 80 € HT, soit 96 € TTC si la TVA de 20 % est appliquée.",
+        "Toute heure commencée est due. Devis gratuit."
+      ],
+      "links": [],
+      "id": "s1"
+    },
+    {
+      "heading": "Hébergement",
+      "paragraphs": [
+        "IONOS SARL, 7 place de la Gare, BP 70109, 57200 Sarreguemines Cedex, France. Téléphone : 0970 808 911."
+      ],
+      "links": [
+        {
+          "label": "Coordonnées et informations légales IONOS",
+          "href": "https://www.ionos.fr/terms-gtc/terms-imprint/"
+        }
+      ],
+      "id": "s2"
+    },
+    {
+      "heading": "Contenus et marques",
+      "paragraphs": [
+        "Les textes, images et éléments graphiques de ce site sont soumis aux droits de leurs titulaires. Leur présence sur le site n’accorde aucun droit de réutilisation au-delà des usages permis par la loi. Pour une demande de reproduction, contactez JLM CHAUFFAGE.",
+        "Les noms de marques cités restent la propriété de leurs titulaires. Les informations techniques du site servent à préparer un échange ; le matériel et les conditions d’une intervention sont précisés pour chaque projet."
+      ],
+      "links": [],
+      "id": "s3"
+    },
+    {
+      "heading": "Données du formulaire de contact",
+      "paragraphs": [
+        "JLM CHAUFFAGE est responsable du traitement des informations adressées au moyen du formulaire. Le nom, un moyen de réponse, la commune, le besoin et le message permettent de comprendre votre demande et d’y répondre. Les champs obligatoires sont signalés ; sans ces informations, le formulaire ne peut pas transmettre la demande.",
+        "Les demandes de devis sont traitées pour préparer, à votre demande, une éventuelle prestation. Les autres questions sont traitées dans l’intérêt légitime de JLM CHAUFFAGE de répondre aux personnes qui la contactent. Le formulaire ne prévoit ni inscription à une liste publicitaire ni envoi de pièce jointe.",
+        "La demande est transmise par courriel à info@jlm-chauffage.fr et destinée aux personnes de JLM CHAUFFAGE chargées de son suivi. Les prestataires d’hébergement et de messagerie interviennent pour assurer la transmission et le fonctionnement du service. Évitez d’inclure des informations sensibles dans votre message.",
+        "Les devis sont conservés pendant un an."
+      ],
+      "links": [],
+      "id": "donnees-personnelles"
+    },
+    {
+      "heading": "Vos droits et votre contact",
+      "paragraphs": [
+        "Dans les conditions prévues par la réglementation, vous pouvez demander l’accès à vos données, leur rectification, leur effacement ou la limitation de leur traitement, ainsi que leur portabilité lorsque celle-ci s’applique. Vous pouvez également vous opposer à un traitement fondé sur l’intérêt légitime, selon votre situation.",
+        "Pour exercer ces droits, écrivez à info@jlm-chauffage.fr ou au siège social, en précisant l’objet de votre demande. Vous pouvez adresser une réclamation à la Commission nationale de l’informatique et des libertés (CNIL)."
+      ],
+      "links": [
+        {
+          "label": "Informations et démarches auprès de la CNIL",
+          "href": "https://www.cnil.fr/fr/mes-demarches/les-droits-pour-maitriser-vos-donnees-personnelles"
+        }
+      ],
+      "id": "s5"
+    },
+    {
+      "heading": "Fonctionnement du site",
+      "paragraphs": [
+        "Aucun traceur publicitaire ni outil de mesure d’audience tiers n’est intégré à ce site. Le formulaire utilise des mécanismes de protection contre les envois abusifs et répétés. Les informations nécessaires au fonctionnement de l’hébergement relèvent également des services du prestataire."
+      ],
+      "links": [],
+      "id": "s6"
+    },
+    {
+      "id": "mediation-consommation",
+      "heading": "Médiation de la consommation",
+      "paragraphs": [
+        "En cas de litige de consommation, adressez d’abord votre réclamation écrite à JLM CHAUFFAGE, par courriel à info@jlm-chauffage.fr ou par courrier au 772 route de Fléville, 54710 Ludres.",
+        "Si la réponse ne vous satisfait pas ou en l’absence de réponse dans les deux mois suivant votre réclamation, vous pouvez recourir gratuitement au médiateur désigné par JLM CHAUFFAGE : CM2C, Centre de la médiation de la consommation des conciliateurs de justice.",
+        "CM2C : 49 rue de Ponthieu, 75008 Paris. Courriel : declarer-un-litige@cm2c.net.",
+        "La saisine doit intervenir dans l’année suivant votre réclamation écrite auprès de JLM CHAUFFAGE, sous réserve des conditions de recevabilité précisées par CM2C."
+      ],
+      "links": [
+        {
+          "label": "Saisir CM2C en ligne",
+          "href": "https://www.cm2c.net/declarer-un-litige.php"
+        },
+        {
+          "label": "Coordonnées et modalités de saisine de CM2C",
+          "href": "https://www.cm2c.net/comment-nous-saisir.php"
+        },
+        {
+          "label": "Écrire à CM2C",
+          "href": "mailto:declarer-un-litige@cm2c.net"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "path": "/les-poeles-a-gaz",
+  "title": "Poêle et insert à gaz à Nancy et Ludres – JLM",
+  "description": "Poêle, insert ou foyer à gaz : JLM Chauffage à Ludres étudie votre projet, l’alimentation disponible et les conditions d’installation dans votre logement.",
+  "h1": "Un poêle ou un insert à gaz pour votre intérieur",
+  "intro": "Retrouver l’ambiance d’une flamme avec un appareil au gaz : JLM Chauffage présente des poêles, inserts et foyers pour l’habitat. À Ludres et dans le secteur de Nancy, le projet se construit selon la pièce, l’installation et vos usages.",
+  "sections": [
+    {
+      "heading": "Poêle, insert ou foyer : définir le projet",
+      "paragraphs": [
+        "Un poêle est un appareil posé dans la pièce ; un insert ou un foyer s’intègre dans un aménagement. L’effet recherché, les dimensions et la place disponible orientent le choix.",
+        "Le dessin de la flamme, l’habillage et les commandes varient selon les modèles. Les possibilités de pilotage et les caractéristiques du matériel sont à vérifier au moment de l’étude."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Gaz naturel ou propane",
+      "paragraphs": [
+        "Le mode d’alimentation fait partie des premières informations à préciser. Le matériel doit correspondre au gaz disponible et aux prescriptions du fabricant.",
+        "Signalez l’existence d’un réseau de gaz, d’une citerne ou d’un autre appareil dans le logement. L’étude permet de déterminer les raccordements et les travaux associés."
+      ],
+      "links": [],
+      "id": "s1"
+    },
+    {
+      "heading": "Vérifier les conditions d’installation",
+      "paragraphs": [
+        "L’emplacement, l’évacuation des produits de combustion, l’amenée d’air et les accès pour l’entretien sont examinés ensemble. Une cheminée existante ne suffit pas à établir la compatibilité avec un nouvel appareil.",
+        "La puissance à retenir dépend notamment de la pièce et du rôle attendu du chauffage. Précisez s’il s’agit de compléter un chauffage existant ou de répondre à un autre besoin."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Présenter votre intérieur à JLM",
+      "paragraphs": [
+        "Indiquez votre commune, les dimensions de la pièce et le type d’appareil souhaité. Nous pourrons préciser les éléments à relever avant le devis et les possibilités adaptées à votre logement."
+      ],
+      "links": [
+        {
+          "label": "Parler de votre projet de poêle à gaz",
+          "href": "/contact"
+        },
+        {
+          "label": "Voir les solutions de chaudière gaz",
+          "href": "/les-chaudieres-gaz"
+        }
+      ],
+      "id": "s3"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-foyer-gaz-interieur.jpg",
+    "width": 640,
+    "height": 427,
+    "alt": "Foyer à gaz intégré dans un séjour lumineux",
+    "caption": null,
+    "fit": "cover"
+  },
+  "gallery": {
+    "title": "Des appareils qui s’intègrent à votre intérieur",
+    "images": [
+      {
+        "src": "/assets/illustration-insert-gaz.jpg",
+        "width": 640,
+        "height": 427,
+        "alt": "Insert à gaz intégré à un habillage vertical dans un salon",
+        "caption": "Exemple d’insert intégré à un aménagement.",
+        "fit": "cover"
+      },
+      {
+        "src": "/assets/illustration-poele-gaz.jpg",
+        "width": 322,
+        "height": 217,
+        "alt": "Poêle à gaz cylindrique installé dans une pièce de vie",
+        "caption": "Exemple de poêle à gaz.",
+        "fit": "cover"
+      }
+    ],
+    "intro": "Deux exemples de configurations pour préparer votre projet."
+  }
+}

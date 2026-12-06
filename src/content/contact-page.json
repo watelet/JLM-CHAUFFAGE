@@ -1,0 +1,72 @@
+{
+  "title": "Devis chauffage et climatisation à Ludres – Contact JLM",
+  "description": "Contactez JLM Chauffage à Ludres au 03 83 25 72 00 pour un projet de chaudière, pompe à chaleur ou climatisation à Nancy et ses environs.",
+  "breadcrumb": "Contact",
+  "eyebrow": "JLM CHAUFFAGE · Votre projet",
+  "heading": "Parlons de votre installation.",
+  "intro": "Chauffage, pompe à chaleur, climatisation ou plomberie : décrivez votre besoin et le lieu d’intervention.",
+  "form": {
+    "heading": "Demander un devis",
+    "intro": "Les champs marqués d’un astérisque sont obligatoires. Indiquez au moins un moyen de vous répondre : email ou téléphone.",
+    "labels": {
+      "nom": "Nom *",
+      "email": "Adresse email",
+      "telephone": "Téléphone",
+      "commune": "Commune ou code postal *",
+      "besoin": "Votre besoin *",
+      "message": "Votre projet *"
+    },
+    "replyLegend": "Comment vous répondre ?",
+    "needPlaceholder": "Choisir une prestation",
+    "needs": {
+      "chauffage": "Chauffage et entretien",
+      "pac": "Pompe à chaleur",
+      "climatisation": "Climatisation",
+      "plomberie": "Plomberie",
+      "ventilation": "Ventilation",
+      "autre": "Autre demande"
+    },
+    "messageHelp": "Précisez le type d’équipement et les travaux souhaités.",
+    "privacyText": "Ces informations sont destinées à JLM CHAUFFAGE pour répondre à votre demande.",
+    "privacyLink": {
+      "label": "Consulter les informations sur les données personnelles",
+      "href": "/mentions-legales#donnees-personnelles"
+    },
+    "submitLabel": "Envoyer ma demande",
+    "newLabel": "Faire une nouvelle demande",
+    "noScriptBefore": "Pour utiliser ce formulaire, activez JavaScript, ou appelez-nous au",
+    "noScriptAfter": "."
+  },
+  "aside": {
+    "heading": "Un échange direct",
+    "text": "Pour préparer votre échange, indiquez votre commune et votre besoin. Les possibilités d’intervention seront précisées avec vous."
+  },
+  "messages": {
+    "sending": "Envoi en cours…",
+    "retry": "Réessayer la même demande",
+    "newRequest": "Vous pouvez saisir une nouvelle demande.",
+    "replyRequired": "Indiquez votre adresse email ou votre numéro de téléphone pour que nous puissions vous répondre.",
+    "retrying": "Nouvelle tentative avec la même demande…",
+    "unavailable": "La demande n’a pas pu être envoyée. Appelez-nous au {telephone}.",
+    "uncertain": "L’envoi n’a pas pu être confirmé.",
+    "retained": "Votre demande est conservée sans modification. Vous pouvez réessayer la même demande ou appeler le {telephone}.",
+    "communicateReference": "Communiquez cette référence à JLM : {reference}.",
+    "reference": "Référence : {reference}.",
+    "successNext": "Pour écrire un autre message, choisissez « {newLabel} ».",
+    "sent": "Votre demande a été transmise au service d’envoi.",
+    "validation": "Merci de vérifier les champs du formulaire.",
+    "invalidText": "Ce champ doit contenir du texte valide.",
+    "invalidCharacters": "Ce champ contient des caractères non autorisés.",
+    "length": "Saisissez entre {min} et {max} caractères.",
+    "email": "Saisissez une adresse e-mail valide.",
+    "telephone": "Saisissez un numéro de téléphone valide.",
+    "replyRequiredServer": "Indiquez un e-mail ou un téléphone pour recevoir une réponse.",
+    "need": "Choisissez le type de besoin.",
+    "invalidReference": "La référence de la demande est invalide. Rechargez la page.",
+    "invalidRequest": "La demande n’a pas pu être validée.",
+    "processing": "Une demande est en cours de traitement. Réessayez avec la même référence.",
+    "referenceConflict": "Cette référence correspond à une autre demande. Créez une nouvelle référence.",
+    "checkResult": "Le résultat de cet envoi doit être vérifié. Contactez-nous avec cette référence.",
+    "rateLimited": "Trop de demandes rapprochées. Merci de patienter avant de réessayer."
+  }
+}

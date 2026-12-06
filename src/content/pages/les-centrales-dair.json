@@ -1,0 +1,101 @@
+{
+  "path": "/les-centrales-dair",
+  "title": "Ventilation et centrales de traitement d’air à Nancy – JLM",
+  "description": "Centrales de traitement d’air, ventilation et aspiration industrielle : JLM Chauffage à Ludres étudie les besoins de vos locaux et de votre activité.",
+  "h1": "Ventilation et traitement de l’air pour vos locaux",
+  "intro": "Renouveler l’air, maîtriser la température ou traiter des émissions liées à une activité demande une installation adaptée. JLM Chauffage, à Ludres près de Nancy, étudie les projets de ventilation des bâtiments tertiaires et industriels.",
+  "sections": [
+    {
+      "heading": "Le rôle d’une centrale de traitement d’air",
+      "paragraphs": [
+        "Une centrale de traitement d’air, ou CTA, réunit plusieurs fonctions selon son équipement : ventilation, filtration, chauffage, rafraîchissement et traitement de l’humidité. Elle peut être monobloc ou composée de modules.",
+        "Le débit d’air et les fonctions retenues répondent à l’usage du bâtiment. Une CTA destinée à des bureaux ne se définit pas comme une extraction liée à un procédé industriel."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Simple flux, double flux et récupération d’énergie",
+      "paragraphs": [
+        "Le simple flux traite un flux d’air ; le double flux organise l’insufflation et l’extraction. Selon la configuration, une récupération de chaleur sur l’air extrait peut être intégrée.",
+        "Le choix tient compte de l’air neuf nécessaire, des rejets, des réseaux existants et des contraintes de l’activité. Les performances attendues se définissent avec le dimensionnement et la régulation."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-ventilation-gaines-local.jpg",
+          "width": 343,
+          "height": 336,
+          "alt": "Réseau de gaines métalliques installé en hauteur dans un local",
+          "caption": "Réseau de ventilation dans un bâtiment.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Aspiration et ventilation industrielle",
+      "paragraphs": [
+        "Captage de poussières, extraction de fumées de procédé, filtration et aspiration centralisée font partie des sujets présentés par JLM. La nature des émissions, les points de captage et les conditions de rejet doivent être étudiés ensemble.",
+        "Une activité présentant un risque particulier, notamment une atmosphère potentiellement explosive, nécessite de préciser ce risque dès le début de l’étude. Le choix des équipements dépend du dossier technique du site."
+      ],
+      "links": [
+        {
+          "label": "Chauffage des locaux industriels et tertiaires",
+          "href": "/newpage"
+        }
+      ],
+      "id": "s2",
+      "images": [
+        {
+          "src": "/assets/illustration-ventilation-extracteur.jpg",
+          "width": 268,
+          "height": 352,
+          "alt": "Moteur et extracteur raccordés à une gaine métallique",
+          "caption": "Équipement d’extraction d’air.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Prévoir l’exploitation et l’entretien",
+      "paragraphs": [
+        "Le passage des gaines, le bruit, l’implantation des prises d’air et l’accès aux filtres comptent autant que la place disponible pour la centrale. La maintenance doit pouvoir être réalisée dans de bonnes conditions.",
+        "Pour un premier échange, indiquez votre commune, l’activité, les volumes, les horaires d’occupation et les difficultés rencontrées. Les plans et les caractéristiques de l’installation existante pourront ensuite compléter l’étude."
+      ],
+      "links": [
+        {
+          "label": "Présenter un projet de ventilation",
+          "href": "/contact"
+        },
+        {
+          "label": "Repères sur le bruit des installations",
+          "href": "/newpageff6c84e2"
+        }
+      ],
+      "id": "s3"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-centrale-traitement-air.jpg",
+    "width": 718,
+    "height": 364,
+    "alt": "Centrale de traitement d’air et gaines métalliques sur une toiture",
+    "caption": null,
+    "fit": "contain"
+  },
+  "gallery": {
+    "title": "Préparer la mise en place",
+    "images": [
+      {
+        "src": "/assets/illustration-ventilation-mise-en-place.jpg",
+        "width": 302,
+        "height": 416,
+        "alt": "Levage d’un équipement de ventilation à proximité d’un bâtiment",
+        "caption": "Mise en place d’un équipement de ventilation.",
+        "fit": "cover"
+      }
+    ]
+  }
+}

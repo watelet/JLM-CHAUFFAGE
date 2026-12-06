@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="same-origin">
+  <meta name="description" content="Espace d’administration privé du site JLM Chauffage.">
+  <title>Administration — JLM Chauffage</title>
+  <link rel="icon" href="/assets/logo-jlm.png">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <div id="admin-portal">
+    <header class="admin-header">
+      <a href="/" aria-label="JLM Chauffage — Voir le site publié"><img src="/assets/logo-jlm.png" width="612" height="281" alt="JLM Chauffage"></a>
+      <a class="site-link" href="/" target="_blank" rel="noopener">Voir le site publié <span aria-hidden="true">↗</span></a>
+    </header>
+    <main class="admin-main">
+      <div class="admin-intro"><span class="eyebrow">Votre espace de gestion</span><h1>Faites vivre votre site.</h1><p>Modifiez les textes et les photos, préparez vos changements et publiez-les quand vous le décidez.</p></div>
+      <div class="admin-cards">
+        <section class="admin-card editor-card" aria-labelledby="editor-title">
+          <span class="card-number" aria-hidden="true">01</span><h2 id="editor-title">Textes et images</h2>
+          <p>Retrouvez les 17 pages, les coordonnées de l’entreprise, les menus et les logos. Les photos importées sont optimisées pour le site.</p>
+          <button type="button" class="button" id="open-editor" disabled>Ouvrir l’administration</button>
+          <p class="status" id="editor-status" role="status">Vérification de la connexion à l’administration…</p>
+        </section>
+        <section class="admin-card" aria-labelledby="statistics-title">
+          <span class="card-number" aria-hidden="true">02</span><h2 id="statistics-title">Statistiques</h2>
+          <p>Consultez la fréquentation, les pages visitées, les sources de trafic et l’activité en temps réel.</p>
+          <a class="button button-secondary" id="statistics-link" hidden target="_blank" rel="noopener noreferrer">Ouvrir les statistiques</a>
+          <p class="status" id="statistics-status" role="status">Vérification de l’accès aux statistiques…</p>
+        </section>
+      </div>
+      <section class="publishing-help" aria-labelledby="publishing-title">
+        <div><span class="eyebrow">À votre rythme</span><h2 id="publishing-title">Du brouillon à la publication.</h2><p>Chaque enregistrement de contenu est conservé dans l’historique GitHub. Un brouillon ne change pas le site publié.</p></div>
+        <ol>
+          <li><strong>Modifiez une page</strong><span>Choisissez son titre dans « Pages du site », puis ajustez ses textes ou ses images.</span></li>
+          <li><strong>Enregistrez votre brouillon</strong><span>Vous pouvez le reprendre et le corriger avant publication.</span></li>
+          <li><strong>Marquez « Prêt », puis « Publier »</strong><span>Après vérification de l’aperçu, passez le statut à « Prêt », choisissez « Publier maintenant » et confirmez. Les vérifications et la mise en ligne démarrent alors.</span></li>
+        </ol>
+      </section>
+      <details class="media-help"><summary>Réutiliser une image déjà présente</summary><p>Dans un champ image, utilisez « Choisir une URL » et collez son chemin commençant par <code>/assets/</code>. Le chemin actuel figure dans le champ. Pour une nouvelle photo, choisissez un fichier JPG, PNG ou WebP et complétez sa description.</p><p>Pour remplacer une photo, travaillez depuis la page concernée afin de conserver le changement avec son brouillon.</p></details>
+      <noscript><p class="error">Activez JavaScript pour ouvrir l’administration. Le site public reste accessible avec le lien en haut de page.</p></noscript>
+    </main>
+    <footer class="admin-footer"><span>JLM Chauffage · Administration du site</span><a href="https://github.com/watelet/JLM-CHAUFFAGE/commits/main" target="_blank" rel="noopener noreferrer">Historique des publications sur GitHub <span aria-hidden="true">↗</span></a></footer>
+  </div>
+  <div id="nc-root"></div>
+</body>
+</html>

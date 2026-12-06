@@ -1,0 +1,90 @@
+{
+  "path": "/les-chaudieres-gaz",
+  "title": "Remplacement chaudière gaz à Nancy et Ludres – JLM",
+  "description": "Remplacement, installation et entretien de chaudière gaz à Nancy et Ludres. Présentez votre équipement et vos besoins à JLM Chauffage pour étudier votre projet.",
+  "h1": "Votre chaudière gaz à Nancy et Ludres",
+  "intro": "JLM Chauffage vous accompagne pour l’installation, le remplacement et l’entretien de votre chaudière gaz. Le choix du matériel part de votre installation et de vos besoins de chauffage et d’eau chaude.",
+  "sections": [
+    {
+      "heading": "Choisir à partir de l’existant",
+      "paragraphs": [
+        "Chaudière gaz à condensation, murale ou au sol, chauffage seul ou production d’eau chaude : présentez-nous votre équipement pour étudier la solution et les travaux nécessaires."
+      ],
+      "links": [],
+      "id": "s0",
+      "images": [
+        {
+          "src": "/assets/illustration-chaudiere-gaz-bruleur.jpg",
+          "width": 960,
+          "height": 651,
+          "alt": "Vue rapprochée d’un brûleur de chaudière en fonctionnement",
+          "caption": "Brûleur de chaudière gaz.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Gaz naturel et propane",
+      "paragraphs": [
+        "Le gaz naturel arrive par le réseau de distribution ; le propane est stocké dans une citerne. Ce mode d’alimentation fait partie des éléments à préciser pour votre projet."
+      ],
+      "links": [],
+      "id": "s1"
+    },
+    {
+      "heading": "Un chauffage relié à vos émetteurs",
+      "paragraphs": [
+        "La chaudière chauffe l’eau qui circule vers les radiateurs ou le plancher chauffant. Le remplacement concerne donc un ensemble : appareil, raccordements et circuit de chauffage."
+      ],
+      "links": [],
+      "id": "s2"
+    },
+    {
+      "heading": "Installation et entretien",
+      "paragraphs": [
+        "Indiquez la marque, le modèle et l’âge de la chaudière, ainsi que votre besoin. Ces renseignements permettent de préciser la prise en charge et de préparer l’échange avec notre équipe."
+      ],
+      "links": [
+        {
+          "label": "Contacter JLM Chauffage",
+          "href": "/contact"
+        }
+      ],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-chaufferie-gaz.jpg",
+          "width": 640,
+          "height": 537,
+          "alt": "Plusieurs chaudières raccordées dans une chaufferie",
+          "caption": "Équipements de chauffage en chaufferie.",
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "heading": "Étudier une autre solution de chauffage",
+      "paragraphs": [
+        "Vous envisagez une pompe à chaleur ? Sa pertinence dépend du bâtiment et de la compatibilité des émetteurs. Une étude permet de définir les travaux adaptés."
+      ],
+      "links": [
+        {
+          "label": "Pompes à chaleur air/eau",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "Toutes nos prestations",
+          "href": "/prestations"
+        }
+      ],
+      "id": "s4"
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/chaudiere-murale.jpg",
+    "width": 500,
+    "height": 506,
+    "alt": "Chaudière murale"
+  }
+}

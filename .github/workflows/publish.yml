@@ -1,0 +1,105 @@
+name: Publication des contenus sur IONOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/content/**']
+
+permissions:
+  contents: read
+
+# A running transfer must finish (or restore its backup) before the next one starts.
+concurrency:
+  group: jlm-publication-production
+  cancel-in-progress: false
+
+jobs:
+  publication:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Vérifier que les fichiers à publier sont toujours actuels
+        id: current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { appendFile } from 'node:fs/promises';
+          import { canPublishCommit } from './scripts/deploy-content.mjs';
+          const publish = await canPublishCommit(process.env);
+          await appendFile(process.env.GITHUB_OUTPUT, `publish=${publish}\n`);
+          console.log(`Commit demandé : ${process.env.GITHUB_SHA}. Le contenu sera construit uniquement depuis ce commit.`);
+          if (!publish) console.log('Les fichiers du site ont changé depuis cette demande. Aucun contenu plus récent ne sera publié automatiquement par cette exécution.');
+          JS
+      - name: Installer les dépendances verrouillées
+        if: steps.current.outputs.publish == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Vérifier les contenus et les protections
+        if: steps.current.outputs.publish == 'true'
+        run: npm test
+      - name: Charger les réglages publics validés
+        if: steps.current.outputs.publish == 'true'
+        env:
+          JLM_PUBLICATION_CONFIG: ${{ vars.JLM_PUBLICATION_CONFIG }}
+          JLM_ADMIN_CONFIG: ${{ vars.JLM_ADMIN_CONFIG }}
+          JLM_ANALYTICS_CONFIG: ${{ vars.JLM_ANALYTICS_CONFIG }}
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { mkdir, writeFile } from 'node:fs/promises';
+          await mkdir('config', { recursive: true });
+          for (const [name, variable] of [['publication', 'JLM_PUBLICATION_CONFIG'], ['admin', 'JLM_ADMIN_CONFIG'], ['analytics', 'JLM_ANALYTICS_CONFIG']]) {
+            let value;
+            try { value = JSON.parse(process.env[variable] || ''); }
+            catch { throw new Error(`Le réglage ${name} est absent ou invalide.`); }
+            if (!value || Array.isArray(value) || typeof value !== 'object' || typeof value.enabled !== 'boolean') throw new Error(`Le réglage ${name} est invalide.`);
+            if (name !== 'analytics' && value.enabled !== true) throw new Error(`Le réglage ${name} n’est pas activé.`);
+            await writeFile(`config/${name}.json`, JSON.stringify(value) + '\n', { mode: 0o600 });
+          }
+          JS
+      - name: Construire la version publique des contenus
+        if: steps.current.outputs.publish == 'true'
+        run: node scripts/build.mjs --content-release
+      - name: Publier puis vérifier les pages publiques
+        if: steps.current.outputs.publish == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
+        run: node scripts/deploy-content.mjs
+      - name: Afficher le commit et le résultat de la publication
+        if: always() && steps.current.outputs.publish == 'true'
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { appendFile, readFile } from 'node:fs/promises';
+          let report;
+          try { report = JSON.parse(await readFile('.local/publication/report.json', 'utf8')); }
+          catch (error) { if (error.code === 'ENOENT') process.exit(0); throw error; }
+          const label = report.status === 'published' ? 'Commit réellement publié et vérifié' : 'Commit demandé (publication non confirmée)';
+          const commit = /^[0-9a-f]{40}$/i.test(report.commit || '') ? report.commit : process.env.GITHUB_SHA;
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, `${label} : \`${commit}\`\n\nRésultat : ${report.status}.\n`);
+          JS
+      - name: Conserver le résultat sans identifiants
+        if: always() && steps.current.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/publication/report.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30

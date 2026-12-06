@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {root} from './build.mjs';
 import {paths} from '../src/site.mjs';
 
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.wasm':'application/wasm','.yml':'application/yaml','.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
 export function createPreviewServer() {
   const base=resolve(root,'dist');
   return createServer(async(req,res)=>{
@@ -26,7 +26,7 @@ export function createPreviewServer() {
     try {
       const info=await stat(file);
       if(info.isDirectory()) {
-        if(path!=='/'&&path.endsWith('/')){res.writeHead(301,{'Location':path.slice(0,-1)});res.end();return;}
+        if(path!=='/'&&!path.endsWith('/')){res.writeHead(301,{'Location':path+'/'});res.end();return;}
         file=resolve(file,'index.html');
       }
       const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(req.method==='HEAD'?undefined:data);

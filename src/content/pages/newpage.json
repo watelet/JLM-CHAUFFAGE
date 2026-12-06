@@ -1,0 +1,96 @@
+{
+  "path": "/newpage",
+  "title": "Chauffage industriel et tertiaire à Nancy – JLM",
+  "description": "Générateurs d’air chaud, aérothermes et rideaux d’air : JLM Chauffage étudie le chauffage de vos ateliers, magasins et locaux professionnels près de Nancy.",
+  "h1": "Chauffer les locaux industriels et tertiaires",
+  "intro": "Atelier, dépôt, magasin ou bâtiment de grand volume : les besoins de chauffage dépendent de l’activité autant que de la surface. JLM Chauffage, à Ludres, étudie des installations adaptées aux usages de vos locaux.",
+  "sections": [
+    {
+      "heading": "Définir les zones et les périodes à chauffer",
+      "paragraphs": [
+        "Hauteur du bâtiment, isolation, horaires, occupation et ouvertures fréquentes influencent le projet. Un atelier utilisé toute la journée et un volume occupé ponctuellement ne se traitent pas de la même façon.",
+        "L’étude part des zones où le confort est nécessaire et de l’installation existante. Les contraintes de l’activité et les possibilités d’alimentation doivent être connues avant le choix des équipements."
+      ],
+      "links": [],
+      "id": "s0"
+    },
+    {
+      "heading": "Générateurs d’air chaud et aérothermes",
+      "paragraphs": [
+        "Ces équipements distribuent la chaleur par l’air. Le choix porte sur la puissance, l’énergie, l’implantation et la diffusion dans le local.",
+        "Pour obtenir une répartition adaptée, le dimensionnement prend en compte les volumes et les obstacles. Les réglages, le bruit et l’entretien doivent être prévus avec l’installation."
+      ],
+      "links": [],
+      "id": "s1",
+      "images": [
+        {
+          "src": "/assets/illustration-aerotherme-local.jpg",
+          "width": 640,
+          "height": 1040,
+          "alt": "Aérotherme suspendu en hauteur dans un bâtiment professionnel",
+          "caption": "Aérotherme pour un local de grand volume.",
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "heading": "Rideaux d’air et organisation des flux",
+      "paragraphs": [
+        "Les accès ouverts régulièrement constituent un point à étudier. Un rideau d’air se choisit en fonction de l’ouverture, de la fréquence de passage et des conditions du bâtiment.",
+        "Le chauffage doit aussi tenir compte du renouvellement d’air et des extractions liées à l’activité. Traiter ces fonctions ensemble évite de les dimensionner indépendamment."
+      ],
+      "links": [
+        {
+          "label": "Ventilation et traitement de l’air",
+          "href": "/les-centrales-dair"
+        }
+      ],
+      "id": "s2"
+    },
+    {
+      "heading": "Une étude à partir de votre bâtiment",
+      "paragraphs": [
+        "Présentez votre commune, l’activité, les dimensions et les horaires d’utilisation. Précisez les difficultés observées : zone froide, temps de montée en température ou changement d’usage des locaux.",
+        "À partir de ces éléments, l’équipe peut préparer l’étude et préciser les travaux à chiffrer. Les accès et le maintien de l’activité sont pris en compte dans l’organisation de l’intervention."
+      ],
+      "links": [
+        {
+          "label": "Présenter votre projet professionnel",
+          "href": "/contact"
+        },
+        {
+          "label": "Toutes les prestations JLM",
+          "href": "/prestations"
+        }
+      ],
+      "id": "s3",
+      "images": [
+        {
+          "src": "/assets/illustration-chauffage-levage.jpg",
+          "width": 640,
+          "height": 480,
+          "alt": "Chargement d’un équipement de chauffage à l’aide d’un engin de levage",
+          "caption": "Manutention d’un équipement de chauffage.",
+          "fit": "cover"
+        },
+        {
+          "src": "/assets/illustration-chauffage-commandes.jpg",
+          "width": 640,
+          "height": 480,
+          "alt": "Tableau avec voyants et commandes d’une installation de chauffage",
+          "caption": "Tableau de commande d’une installation.",
+          "fit": "cover"
+        }
+      ]
+    }
+  ],
+  "kind": "service",
+  "hero": {
+    "src": "/assets/illustration-chauffage-industriel.jpg",
+    "width": 768,
+    "height": 779,
+    "alt": "Générateur de chauffage installé dans un local professionnel",
+    "caption": null,
+    "fit": "contain"
+  }
+}

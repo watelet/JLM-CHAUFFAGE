@@ -1,0 +1,78 @@
+{
+  "path": "/partenaires",
+  "kind": "directory",
+  "title": "Marques et équipements – Partenaires JLM Chauffage",
+  "description": "Retrouvez les marques présentées par JLM Chauffage pour le chauffage, la climatisation, la ventilation, le sanitaire et les installations professionnelles.",
+  "h1": "Les marques présentées par JLM Chauffage",
+  "intro": "Chauffage, climatisation, ventilation ou sanitaire : voici les marques figurant dans notre présentation des équipements. Le matériel proposé pour votre projet est précisé dans le devis.",
+  "sections": [
+    {
+      "heading": "Chauffage, pompes à chaleur et climatisation",
+      "paragraphs": [
+        "Daikin, Viessmann, Frisquet, Vaillant, Saunier Duval, Stiebel Eltron, De Dietrich, Atlantic et Hitachi."
+      ],
+      "links": [
+        {
+          "label": "Chaudières gaz",
+          "href": "/les-chaudieres-gaz"
+        },
+        {
+          "label": "Pompes à chaleur",
+          "href": "/les-pompes-a-chaleur-pac"
+        },
+        {
+          "label": "Climatisation",
+          "href": "/climatisation"
+        }
+      ],
+      "id": "s0"
+    },
+    {
+      "heading": "Ventilation et traitement de l’air",
+      "paragraphs": [
+        "Helios, France Air et Aldes."
+      ],
+      "links": [
+        {
+          "label": "Centrales d’air et ventilation",
+          "href": "/les-centrales-dair"
+        }
+      ],
+      "id": "s1"
+    },
+    {
+      "heading": "Sanitaire et installations spécifiques",
+      "paragraphs": [
+        "Jacob Delafon, Villeroy & Boch et Grohe pour les équipements sanitaires ; POK et Milton Roy figurent également parmi les marques présentées."
+      ],
+      "links": [
+        {
+          "label": "Plomberie et autres prestations",
+          "href": "/prestations"
+        },
+        {
+          "label": "Réseaux incendie",
+          "href": "/reseaux-incendie"
+        },
+        {
+          "label": "Traitement de l’eau",
+          "href": "/le-traitement-de-leau"
+        }
+      ],
+      "id": "s2"
+    },
+    {
+      "heading": "Un choix adapté à votre installation",
+      "paragraphs": [
+        "Vous avez déjà un équipement ? Indiquez sa marque et sa référence pour préparer l’échange. Les possibilités d’intervention, la disponibilité du matériel et les conditions de garantie sont à vérifier pour chaque demande. La présence d’une marque sur cette page ne constitue pas l’annonce d’un agrément particulier."
+      ],
+      "links": [
+        {
+          "label": "Présenter mon projet",
+          "href": "/contact"
+        }
+      ],
+      "id": "s3"
+    }
+  ]
+}

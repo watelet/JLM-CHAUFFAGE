@@ -1,0 +1,198 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "file": "home.json",
+      "kind": "home",
+      "anchors": [
+        "accueil",
+        "prestations",
+        "entreprise",
+        "contact"
+      ]
+    },
+    {
+      "path": "/contact",
+      "file": "contact-page.json",
+      "kind": "contact",
+      "anchors": []
+    },
+    {
+      "path": "/prestations",
+      "file": "pages/prestations.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "heroStyle": "legacy"
+    },
+    {
+      "path": "/climatisation",
+      "file": "pages/climatisation.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "heroStyle": "legacy"
+    },
+    {
+      "path": "/les-pompes-a-chaleur-pac",
+      "file": "pages/les-pompes-a-chaleur-pac.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    },
+    {
+      "path": "/les-chaudieres-gaz",
+      "file": "pages/les-chaudieres-gaz.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "heroStyle": "legacy"
+    },
+    {
+      "path": "/les-chaudieres-fioul",
+      "file": "pages/les-chaudieres-fioul.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/les-centrales-dair",
+      "file": "pages/les-centrales-dair.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/reseaux-incendie",
+      "file": "pages/reseaux-incendie.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/le-traitement-de-leau",
+      "file": "pages/le-traitement-de-leau.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/les-poeles-a-gaz",
+      "file": "pages/les-poeles-a-gaz.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/newpage",
+      "file": "pages/newpage.json",
+      "kind": "service",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/newpage25da59e1",
+      "file": "pages/newpage25da59e1.json",
+      "kind": "article",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    },
+    {
+      "path": "/notion-bruit-acoustique",
+      "file": "pages/notion-bruit-acoustique.json",
+      "kind": "directory",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "path": "/newpageff6c84e2",
+      "file": "pages/newpageff6c84e2.json",
+      "kind": "article",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/partenaires",
+      "file": "pages/partenaires.json",
+      "kind": "directory",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "path": "/mentions-legales",
+      "file": "pages/mentions-legales.json",
+      "kind": "legal",
+      "anchors": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "donnees-personnelles",
+        "s5",
+        "s6",
+        "mediation-consommation"
+      ]
+    }
+  ]
+}
