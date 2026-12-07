@@ -2,11 +2,19 @@
   "title": "Chauffagiste à Ludres et Nancy – JLM Chauffage",
   "description": "Depuis 1995, JLM Chauffage installe chaudières, pompes à chaleur et climatisations à Ludres et Nancy. Présentez-nous votre projet pour un devis.",
   "hero": {
-    "eyebrow": "Le savoir-faire de proximité",
     "heading": "Votre chauffagiste\nà Ludres,",
+    "eyebrow": "Le savoir-faire de proximité",
+    "detail": "Depuis 1995, JLM CHAUFFAGE accompagne les particuliers et les professionnels pour installer, entretenir et moderniser leurs équipements.",
+    "captionText": "Chauffage · Climatisation · Plomberie · Ventilation",
+    "image": {
+      "src": "/assets/uploads/technicien-chaufferie-jlm.webp",
+      "width": 498,
+      "height": 520,
+      "alt": "Intervention technique sur une installation de chauffage."
+    },
+    "captionHeading": "Le métier, au plus près du terrain.",
     "emphasis": "près de Nancy.",
     "lead": "Du chauffage à la climatisation, une installation bien pensée commence par votre projet.",
-    "detail": "Depuis 1995, JLM CHAUFFAGE accompagne les particuliers et les professionnels pour installer, entretenir et moderniser leurs équipements.",
     "actions": [
       {
         "label": "Demander un devis",
@@ -16,15 +24,7 @@
         "label": "Découvrir nos prestations",
         "href": "/#prestations"
       }
-    ],
-    "image": {
-      "src": "/assets/technicien-chaufferie.jpg",
-      "width": 498,
-      "height": 520,
-      "alt": "Intervention technique sur une installation de chauffage"
-    },
-    "captionHeading": "Le métier, au plus près du terrain.",
-    "captionText": "Chauffage · Climatisation · Plomberie · Ventilation"
+    ]
   },
   "reassurance": [
     {
