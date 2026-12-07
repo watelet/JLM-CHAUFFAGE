@@ -8,6 +8,12 @@ Le nouveau site est en ligne sur [www.jlm-chauffage.com](https://www.jlm-chauffa
 
 La vérification immédiatement après publication a réussi : **46 contrôles HTTP**, **34 contrôles d’affichage dans Chrome** sur les 17 pages à 1 440 × 1 000 et 360 × 800 px, puis une demande réelle du formulaire public reçue à **22 h 46** au nom de **JLM Chauffage**, à destination de `info@jlm-chauffage.fr`. La largeur mobile est simulée : elle ne remplace pas un téléphone physique ni les autres navigateurs. Voir les [résultats et limites de la mise en ligne](docs/etat-refonte.md).
 
+La version intégrant le portail d’administration et Matomo a été publiée le **7 décembre 2026 à 00 h 37 min 14 s, heure de Paris**, depuis le commit [`dbb8f9b`](https://github.com/watelet/JLM-CHAUFFAGE/commit/dbb8f9b46a6fac02c85ff92a26adb95a9badaf57). Le [workflow de publication](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47715385035) a réussi avec **93 tests et 105 contrôles HTTP**. La publication à la demande depuis le CMS a ensuite réussi à **06 h 42 min 32 s**, commit [`e9f1210`](https://github.com/watelet/JLM-CHAUFFAGE/commit/e9f1210e9ffe90f42e3b6b7a325329ccba5fb3cd), avec **93 tests et 107 contrôles HTTP**. Les contrôles immédiats après cette publication ont confirmé l’image optimisée, l’affichage ordinateur et mobile simulé et la réception d’un nouveau devis test à **06 h 49**. La recette complète figure ci-dessous.
+
+- [Administration des textes et images](https://www.jlm-chauffage.com/admin/) : connexion avec le compte GitHub autorisé.
+- [Statistiques et temps réel](https://stats.jlm-chauffage.com/) : connexion avec le compte Matomo distinct, dont les identifiants sont dans le fichier privé local.
+- Pour publier : **Enregistrer → statut Prêt → Publier → Publier maintenant**, puis vérifier la réussite de la mise en ligne. Un brouillon ne modifie pas le site public.
+
 ## Cahier des charges
 
 Le [cahier des charges de la refonte](docs/cahier-des-charges-refonte.md) rassemble l’audit SEO du 5 décembre 2026, les exigences de préservation de l’identité et des URL, les priorités de développement et les critères de recette, dont l’envoi réel du formulaire et la vérification de sa réception immédiatement après publication.
@@ -40,7 +46,7 @@ Les fichiers HTML doivent être téléchargés pour être ouverts ; GitHub affic
 
 Les 17 pages historiques sont développées et publiées : accueil validé, prestations, contact, pages métiers, dossiers techniques, partenaires et mentions légales. Leurs adresses sont conservées. Les résultats de recette et leurs limites sont consignés dans le dossier du projet.
 
-L’architecture produit du HTML statique avec Node.js 22 ou supérieur ; Node.js 24 est utilisé en intégration continue. Les dépendances sont verrouillées dans `package-lock.json` : Decap CMS 3.19.0, Sharp pour les images et un client SFTP pour la publication des contenus. Le site est hébergé sur IONOS Web Plus et le formulaire PHP envoie les devis par SMTP authentifié. IONOS MyWebsite Plus, qui hébergeait l’ancien site, est conservé pour le retour arrière ; ce dépôt ne le résilie pas.
+L’architecture produit du HTML statique avec Node.js 22 ou supérieur ; Node.js 24 est utilisé en intégration continue. Les dépendances sont verrouillées dans `package-lock.json` : Decap CMS 3.19.0, Sharp pour les images et un client SFTP pour la publication des contenus. Le site est hébergé sur IONOS Web Plus et le formulaire PHP envoie les devis par SMTP authentifié. L’ancien contrat IONOS MyWebsite Plus n’a pas été résilié dans le cadre de cette activation. Le site et les statistiques utilisent Web Plus ; le maintien ou la résiliation de l’ancien contrat et sa facturation doivent être vérifiés séparément après la recette. Le certificat inclus de Web Plus est utilisé : le transfert vers un Pack Email seul ne garantit pas le maintien du HTTPS de MyWebsite.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -68,12 +74,14 @@ node scripts/package-ionos.mjs # après la construction de dist/
 - [Paquet de préproduction et vérification Apache](docs/preparation-ionos.md)
 - [Mesures Lighthouse mobiles et limites des contrôles locaux](docs/verification-locale.md)
 
-La commande `npm run build:production` refuse une livraison initiale tant que les 17 URL et les prérequis de `config/release.json` ne sont pas validés et que la configuration privée du formulaire est absente. Le paquet IONOS reste verrouillé par défaut et ne contient aucun secret. Le workflow de publication des contenus décrit ci-dessous est préparé, mais sa configuration et son activation restent à réaliser. Les secrets et les messages des clients restent hors GitHub.
+La commande `npm run build:production` refuse une livraison initiale tant que les 17 URL et les prérequis de `config/release.json` ne sont pas validés et que la configuration privée du formulaire est absente. Le paquet IONOS reste verrouillé par défaut et ne contient aucun secret. Le workflow de publication des contenus décrit ci-dessous est configuré dans GitHub ; sa publication initiale a réussi. Le parcours complet depuis l’éditeur est vérifié : connexion, brouillon enregistré sans modification publique, publication à la demande, transfert IONOS, puis contrôles réels du site et du formulaire. Les messages clients et fichiers privés restent hors du dépôt. Les seuls identifiants de publication SFTP sont enregistrés dans les secrets chiffrés de l’environnement GitHub `production`.
 
 
 ## Administration : architecture et état d’activation
 
-L’administration est préparée dans ce dépôt. **Cette documentation ne constitue pas une confirmation de son activation sur IONOS, de l’installation de l’application GitHub, ni du fonctionnement de Matomo.** Les contrôles historiques de mise en ligne cités plus haut concernent le site précédent cette évolution ; ils ne valent pas recette de ces nouveaux modules.
+Les services nécessaires à l’administration sont configurés : Decap Turbo Free, application GitHub limitée à ce dépôt, environnement de publication GitHub et compte SFTP de publication restreint au dossier public. Matomo 6.0.0 est installé et actif sur IONOS, avec connexion administrateur et archivage horaire vérifiés. **La recette finale de la modification CMS est réussie** : connexion GitHub, brouillon enregistré, import JPEG converti en WebP, publication depuis le CMS, variantes d’image servies au public et contrôles immédiats après publication. Les contrôles du consentement, des statistiques, de l’affichage ordinateur et mobile simulé et de la réception réelle des devis sont consignés ci-dessous.
+
+Les contrôles historiques de mise en ligne cités plus haut concernent le site précédent cette évolution ; ils ne valent pas recette de ces nouveaux modules. Les preuves techniques de cette activation sont conservées dans le dossier privé local, hors GitHub.
 
 Le site public reste statique et le formulaire PHP/SMTP existant conserve son fonctionnement. `/admin/` héberge Decap CMS et son portail JLM, sans CDN nécessaire. La connexion à GitHub passe par Decap Turbo. L’éditeur utilise les mêmes fichiers de contenu que le générateur du site :
 
@@ -94,7 +102,7 @@ Les aperçus Decap montrent les textes et images en cours de modification. Ils n
 
 1. Ouvrir une page, modifier ses textes ou remplacer une photo depuis cette page.
 2. Enregistrer un brouillon : Decap utilise une branche de travail et une demande de fusion GitHub. Les enregistrements sont conservés dans Git, sans modifier immédiatement le site public.
-3. Vérifier l’aperçu, passer le statut du brouillon à **Prêt**, puis choisir **Publier → Publier maintenant** et confirmer. Le mode `editorial_workflow` fusionne le contenu dans `main` ; le workflow de publication pourra alors le construire, le vérifier et le transférer une fois activé.
+3. Vérifier l’aperçu, passer le statut du brouillon à **Prêt**, puis choisir **Publier → Publier maintenant** et confirmer. Le mode `editorial_workflow` fusionne le contenu dans `main` ; le workflow de publication configuré construit alors le contenu, le vérifie et le transfère. Ce circuit a été vérifié jusqu’au transfert IONOS et à l’affichage réel de la nouvelle image, avec conservation du même visuel et des métadonnées SEO.
 4. Vérifier la réussite de la publication et effectuer la recette réelle décrite à la fin de ce document. Un enregistrement GitHub ou une fusion ne prouve pas à lui seul que le site est en ligne.
 
 Le workflow se déclenche sur les changements de `src/content/**` dans `main`, ou par lancement manuel `workflow_dispatch` sur `main`. Les branches de brouillon ne déclenchent pas la publication. Un ajout isolé dans la médiathèque ne suffit pas non plus : le média sera publié lorsqu’un contenu publié l’utilisera. Une modification technique hors des contenus demande un lancement explicite du workflow ou la procédure de déploiement appropriée.
@@ -112,17 +120,13 @@ Decap convertit les imports en WebP, qualité 82, avec retrait des métadonnées
 
 Les variantes publiées sont générées à partir des médias versionnés dans GitHub. Le transfert des contenus n’expose pas le dossier d’import brut. Le choix « Remplir le cadre » dans une page agit sur la présentation ; « Image entière » conserve tout le visuel dans le cadre.
 
-## Activation de Decap Turbo
+## Configuration de Decap Turbo
 
-Utiliser l’offre **Free**, limitée à **un site et un siège**, sans activer d’essai Pro, d’option payante ou de stockage externe. L’offre impose actuellement un plafond de 2 500 requêtes CMS par jour et par organisation ; ce compteur concerne les opérations de l’administration, pas les visiteurs du site. Vérifier les conditions affichées lors de l’inscription dans la [documentation Decap Turbo](https://decapcms.org/docs/turbo-billing/).
+Decap Turbo est configuré sur l’offre **Free**, pour un site et un siège. L’application GitHub a été autorisée uniquement sur **`watelet/JLM-CHAUFFAGE`**. Aucun abonnement Pro ou stockage externe n’a été activé dans cette opération. La connexion à l’éditeur utilise le compte GitHub du propriétaire ; la connexion à l’administration publiée a été vérifiée et donne accès aux 17 pages du site.
 
-L’activation reste à faire :
+La configuration utilise `main` comme branche de publication, `src/admin/config.yml` comme configuration du dépôt et `https://www.jlm-chauffage.com` comme origine de l’administration. L’identifiant public du site Turbo est renseigné dans la configuration. `config/admin.json`, ignoré par Git, active le portail et pointe vers le tableau de bord Matomo HTTPS.
 
-1. Connecter le compte GitHub du propriétaire à Decap Turbo et créer le site dans l’offre Free.
-2. Installer l’application GitHub uniquement sur **`watelet/JLM-CHAUFFAGE`**, en vérifiant les autorisations réellement affichées. Ne pas lui donner accès à tous les dépôts par défaut.
-3. Définir `main` comme branche de publication et `src/admin/config.yml` comme configuration du dépôt. Autoriser l’origine exacte de l’administration de production, `https://www.jlm-chauffage.com` ; ajouter une autre origine seulement si un aperçu authentifié l’exige.
-4. Copier `config/admin.example.json` vers `config/admin.json`, puis renseigner l’identifiant public réel du site Turbo et passer `enabled` à `true`. Ce fichier est ignoré par Git. `matomoUrl` reste vide tant que le tableau de bord n’est pas opérationnel.
-5. Mettre à jour la configuration source `src/admin/config.yml` avec le même identifiant public, contrôler le résultat généré et l’enregistrer dans GitHub. La construction écrit ensuite sa configuration dans `dist/admin/`, sans modifier le fichier source suivi.
+Pour maintenir cette configuration, utiliser les modèles de `config/` et la [documentation Decap Turbo](https://decapcms.org/docs/turbo-billing/). Les limites et conditions de l’offre doivent être vérifiées dans le compte avant une extension d’usage ou l’ajout d’un autre administrateur.
 
 `generateAdminConfig()` est exporté par `scripts/generate-admin-config.mjs`. La commande `node scripts/generate-admin-config.mjs` génère par défaut les fichiers source de l’administration ; ne l’utiliser volontairement que lors d’un changement de configuration de l’éditeur. `npm run build` génère la configuration destinée à `dist/`.
 
@@ -130,19 +134,49 @@ Aucun mot de passe GitHub, jeton, secret OAuth ou identifiant SMTP ne doit figur
 
 ## Statistiques Matomo sur IONOS
 
-L’intégration prévoit **Matomo On-Premise**, installé séparément sur l’hébergement IONOS, avec une base de données dédiée. Le cœur libre fournit notamment visites, pages, sources de trafic, appareils, événements et temps réel. Aucun module premium, abonnement Matomo Cloud, enregistrement de session ou carte de chaleur payante n’est nécessaire à cette configuration. Le logiciel est libre ; la capacité et les ressources disponibles dans le contrat IONOS doivent être confirmées avant installation.
+**Matomo On-Premise 6.0.0 est installé et actif** sur [stats.jlm-chauffage.com](https://stats.jlm-chauffage.com/), séparément du site public, avec une base MariaDB dédiée. L’hébergement Web Plus dispose de PHP 8.5.13 et MariaDB 11.8, compatibles avec les [prérequis officiels](https://matomo.org/faq/on-premise/matomo-requirements/). L’archive officielle a été contrôlée par sa signature avant installation. Aucun abonnement Matomo Cloud, module premium, enregistrement de session ou carte de chaleur n’a été activé.
 
-Avant activation, préparer une adresse dédiée avec HTTPS, par exemple `https://stats.jlm-chauffage.com/`, vérifier les [prérequis officiels](https://matomo.org/faq/on-premise/matomo-requirements/) de la version installée, créer la base et un utilisateur limité à cette base, puis terminer l’installation. Pour Matomo 6, les prérequis annoncés incluent PHP 8.1 ou supérieur et MySQL 8 ou MariaDB 10.6 ou supérieur. Les identifiants de base de données et de compte administrateur restent dans la configuration privée du service ; aucun jeton de lecture publique ne doit être ajouté au site.
+Le tableau de bord requiert **un compte Matomo distinct de la connexion GitHub de l’éditeur**. La connexion administrateur et le refus HTTP des chemins privés ont été vérifiés. Les rapports n’accordent aucun accès anonyme ; aucun jeton de lecture publique n’est ajouté au site. Les mots de passe, les identifiants de base de données et les preuves contenant des informations d’exploitation restent dans les fichiers privés hors GitHub.
 
-Créer le site Matomo pour l’adresse publique réelle et relever son identifiant. Régler avant activation l’anonymisation IP, la durée de conservation, l’exclusion des visites internes et des environnements de travail, ainsi que l’accès authentifié aux rapports. Configurer l’[archivage automatique des rapports](https://matomo.org/faq/on-premise/how-to-set-up-auto-archiving-of-your-reports/), de préférence par une tâche CLI périodique adaptée aux possibilités du contrat IONOS. Le temps réel et les rapports agrégés ont des traitements différents : un événement reçu ne prouve pas que l’archivage des rapports fonctionne.
+### Données mesurées et confidentialité
 
-Copier `config/analytics.example.json` vers `config/analytics.json`, puis renseigner `baseUrl`, le véritable `siteId` et `enabled: true` seulement après ces vérifications. Le client accepte les hôtes dédiés prévus `stats.jlm-chauffage.com` ou `statistiques.jlm-chauffage.com`, en HTTPS. Ces paramètres sont publics. Dans `config/admin.json`, `matomoUrl` est uniquement l’adresse HTTPS de connexion au tableau de bord, sans identifiant, paramètre de session ni jeton.
+Matomo fournit les visites, pages, sources de trafic disponibles, types d’appareils, événements de contact et activité en temps réel. La collecte est soumise au choix du visiteur : le client ne charge Matomo qu’après acceptation. Accepter et refuser sont proposés, avec possibilité de modifier ensuite le choix dans le pied de page ; le choix est conservé pendant **180 jours**. Les aperçus et l’administration sont exclus. Les visiteurs qui refusent ne sont pas inclus dans ces statistiques.
 
-Le code préparé demande l’accord du visiteur avant de charger Matomo. Accepter et refuser sont proposés, avec possibilité de modifier ensuite le choix dans le pied de page ; le choix est conservé pendant 180 jours. Les aperçus et l’administration sont exclus. Les textes saisis dans le formulaire, les coordonnées des demandeurs, les références de devis et les paramètres des URL ne sont pas transmis aux statistiques. Seuls des événements de contact génériques sont prévus, dont `jlm:quote-sent` après confirmation de transmission par le formulaire. Cet événement ne prouve pas la réception du courriel dans la boîte de destination.
+Les paramètres actifs sont :
+
+- masquage de **deux octets de l’adresse IP**, y compris avant la recherche de pays ;
+- conservation des données détaillées pendant **180 jours**, puis suppression automatique ;
+- conservation des rapports agrégés pendant **25 mois**, sans conservation supplémentaire de catégories de rapports ;
+- absence de données saisies dans le formulaire, de coordonnées des demandeurs ou de références de devis dans les statistiques ;
+- suppression des paramètres des URL, dont les campagnes UTM, et limitation du référent à son origine.
+
+Ces choix permettent l’analyse des pages et des sources connues par domaine référent. Ils ne permettent pas d’attribuer précisément les campagnes UTM ; certains accès apparaîtront comme directs ou sans source connue. Le consentement, les bloqueurs et la suppression du référent peuvent également limiter les comptes. La conservation des demandes de devis pendant **un an** est une règle distincte de celle des statistiques.
+
+### Pays approximatif et licence DB-IP
+
+La localisation est limitée au **pays approximatif**, à partir de la base locale gratuite **DB-IP Country Lite**. Aucune base de ville, de code postal, de coordonnées précises ou de fournisseur d’accès n’est installée. Les adresses des visiteurs ne sont pas transmises à un service externe de géolocalisation ; le résultat peut être incomplet ou moins précis avec l’adresse IP masquée.
+
+La base est mise à jour mensuellement par la tâche native Matomo. Le crédit **[IP Geolocation by DB-IP](https://db-ip.com/)** et le lien vers la licence **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** sont présents dans le pied de page du tableau de bord et ont été vérifiés dans le navigateur. Conserver cette attribution lors de la réutilisation ou de la diffusion de rapports utilisant ces résultats. Voir la [base DB-IP Country Lite et ses conditions](https://db-ip.com/db/download/ip-to-country-lite).
+
+### Archivage automatique vérifié
+
+La tâche horaire IONOS s’exécute à la **minute 17 de chaque heure**. Elle utilise PHP CLI avec 768 Mo de mémoire, une seule requête simultanée par site et un verrou empêchant deux archivages concurrents. Une première exécution planifiée réelle a terminé avec succès le **7 décembre 2026 à 00 h 17 min 48 s, heure de Paris**, après un archivage manuel également réussi. Le contrôle effectué à **06 h 30** a confirmé une nouvelle exécution réussie de **06 h 17 min 57 s à 06 h 18 min 02 s**, ainsi que les rapports journaliers contenant la visite et la conversion du test réel. L’archivage déclenché par les visites du navigateur est désactivé ; le diagnostic Matomo ne signalait plus de problème après ce réglage.
+
+Le temps réel et les rapports agrégés ont des traitements différents : les visites reçues peuvent être visibles avant leur présence dans les rapports calculés. Les scripts, journaux et preuves d’archivage restent hors des dossiers publics. Maintenir cette tâche et vérifier ses résultats lors des opérations de maintenance ; la réussite observée n’est pas une garantie des exécutions futures. Voir l’[archivage automatique Matomo](https://matomo.org/faq/on-premise/how-to-set-up-auto-archiving-of-your-reports/).
+
+### Objectif de contact : transmission au service d’envoi
+
+Un seul objectif natif est configuré : **« Demande de devis transmise »**. Il correspond à l’action d’événement `demande-transmise-au-service-envoi`, émise par le client dans la catégorie `Contact` après confirmation de transmission du formulaire au service d’envoi. Matomo vérifie la correspondance exacte de l’action. L’objectif compte au maximum une conversion par visite, sans montant financier ; le nombre d’événements permet de distinguer plusieurs envois au cours d’une même visite.
+
+**Cet objectif ne prouve ni la réception dans la boîte mail ni l’acceptation d’un devis.** La réception à `info@jlm-chauffage.fr` fait l’objet d’un contrôle séparé. Les autres événements génériques couvrent les clics téléphone et email. Aucun contenu de demande ni nouvel identifiant personnel n’est ajouté au suivi. Après l’envoi réel depuis le navigateur, une conversion a été enregistrée le **7 décembre 2026 à 00 h 38 min 58 s, heure de Paris**. Elle a été constatée dans le temps réel puis retrouvée, avec une visite et deux actions, dans les rapports journaliers archivés. La réception du courriel a été vérifiée séparément dans le webmail.
+
+### Configuration publique et privée
+
+`config/analytics.json` et la variable GitHub correspondante renseignent `https://stats.jlm-chauffage.com/`, le site Matomo `1` et l’activation de l’intégration. Ces paramètres sont publics. Dans `config/admin.json`, `matomoUrl` est uniquement l’adresse HTTPS de connexion au tableau de bord, sans identifiant, paramètre de session ni jeton. Les configurations locales actives sont ignorées par Git ; leurs modèles sont versionnés.
 
 ## Configuration du workflow de publication
 
-Le workflow [`.github/workflows/publish.yml`](.github/workflows/publish.yml) est destiné aux mises à jour du site déjà installé. **Les variables, secrets, droits et vérifications IONOS restent à configurer ; leur présence dans ce dépôt ne les active pas dans GitHub.** Il utilise l’environnement GitHub `production` et sérialise les publications pour éviter deux transferts simultanés.
+Le workflow [`.github/workflows/publish.yml`](.github/workflows/publish.yml) est destiné aux mises à jour du site déjà installé. L’environnement GitHub **`production` est configuré et limité à `main`** ; les trois variables publiques et les quatre secrets SFTP ont été renseignés et leurs noms contrôlés. Le workflow sérialise les publications pour éviter deux transferts simultanés. **Les deux publications ont réussi.** Celle déclenchée depuis le CMS est le [workflow `47757233513`](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47757233513), terminé le 7 décembre 2026 à 06 h 42 min 32 s, heure de Paris : 251 fichiers examinés, 4 modifiés, 93 tests et 107 contrôles HTTP réussis. L’image publique et le formulaire ont ensuite été vérifiés dans le navigateur.
 
 | Variable GitHub de l’environnement `production` | Valeur attendue |
 | --- | --- |
@@ -161,9 +195,9 @@ Les trois objets doivent être présents et valides ; la publication et l’admi
 
 La connexion utilise SFTP sur le port 22 et compare strictement la clé du serveur à l’empreinte attendue. Ne pas désactiver ce contrôle ni accepter automatiquement une clé inconnue. Une simple collecte de la clé sur le réseau ne suffit pas à en établir l’authenticité. Le jeton GitHub fourni par le workflow sert à lire l’état de `main` ; aucun jeton personnel ne doit être écrit dans les fichiers publics.
 
-La cible actuellement verrouillée dans le code est le répertoire **`/jlm-production-20261206/public`**, pour **`https://www.jlm-chauffage.com`**, dans le dépôt `watelet/JLM-CHAUFFAGE`, branche `main`. Confirmer cette correspondance dans IONOS avant activation. Il ne s’agit pas du dossier racine de tout l’hébergement. Le transfert des contenus ne modifie ni les DNS et la messagerie `.fr`, ni le traitement PHP et sa configuration SMTP privée.
+La cible actuellement verrouillée dans le code est le répertoire **`/jlm-production-20261206/public`**, pour **`https://www.jlm-chauffage.com`**, dans le dépôt `watelet/JLM-CHAUFFAGE`, branche `main`. Cette correspondance a été vérifiée sur l’hébergement avant activation. Il ne s’agit pas du dossier racine de tout l’hébergement. Le transfert des contenus ne modifie ni les DNS et la messagerie `.fr`, ni le traitement PHP et sa configuration SMTP privée.
 
-Pour GitHub, prévoir un **compte SFTP seul**, distinct de l’accès SSH principal, affecté uniquement à ce dossier public. Si IONOS présente ce dossier comme la racine virtuelle `/` du compte, ajouter explicitement `"sftpRoot": "/"` dans `JLM_PUBLICATION_CONFIG`. Conserver `publicDirectory` à `/jlm-production-20261206/public` : il désigne toujours la cible physique autorisée. Sans `sftpRoot`, les chemins SFTP actuels restent inchangés. Aucun changement de racine automatique n’est tenté après une erreur.
+GitHub utilise un **compte SFTP seul**, distinct de l’accès SSH de maintenance et restreint à ce dossier public. La lecture des 17 pages et le refus d’accès aux dossiers privés extérieurs ont été vérifiés avec ce compte. IONOS présente le dossier public comme racine virtuelle `/` ; `"sftpRoot": "/"` est donc renseigné dans `JLM_PUBLICATION_CONFIG`. `publicDirectory` reste `/jlm-production-20261206/public` : il désigne toujours la cible physique autorisée. Aucun changement de racine automatique n’est tenté après une erreur.
 
 L’adaptateur convertit seulement les chemins internes à cette cible vers les chemins virtuels du compte ; il n’expose aucune commande de shell. Avant toute écriture, le script relit les 17 pages existantes et vérifie leurs adresses canoniques et leur état de production. Il contrôle aussi le reçu `build-info.json` s’il existe, sans le modifier. Une page manquante, un lien symbolique ou une identité de site différente bloque la publication avant la création des sauvegardes. Ces vérifications ne lisent ni le PHP du formulaire, ni la configuration SMTP. Le rapport distingue `publicDirectory` et `sftpRoot`.
 
@@ -173,7 +207,26 @@ Le workflow installe les dépendances verrouillées, exécute les tests, constru
 
 Le rapport `.local/publication/report.json` est prévu comme artefact GitHub conservé 30 jours. Il n’inclut pas les identifiants de connexion. Il distingue le résultat technique du transfert de la vérification manuelle de réception du formulaire (`formReceipt: manual_verification_required`). Un workflow vert ne remplace donc pas cette dernière étape.
 
-## Recette réelle après activation et publication
+## Recette réelle après activation et publication — réussie le 7 décembre 2026
+
+**Le parcours complet est vérifié en production**, du brouillon CMS à sa publication effective, avec image optimisée et réception réelle du formulaire. Les contrôles du site, du formulaire et du consentement ont débuté directement après les publications, sans jalon d’approbation ; les résultats agrégés ont été vérifiés après le passage de la tâche horaire. Le test CMS réimporte la même photographie d’intervention, avec ajout d’un point au texte alternatif : aucun contenu fictif ne reste affiché sur le site.
+
+| Contrôle en production | Résultat et preuve |
+| --- | --- |
+| Commit publié, workflow et heure de Paris | Réussi : `dbb8f9b`, workflow `47715385035`, 7 décembre 2026 à 00 h 37 min 14 s ; 93 tests et 105 contrôles HTTP |
+| Affichage des 17 pages sur ordinateur et mobile | Réussi dans le navigateur à 1 440 × 1 000 et 360 × 800 px, sans débordement ; largeur mobile simulée |
+| Connexion GitHub dans le CMS, brouillon enregistré sans changement public | Réussi : connexion GitHub, 17 pages accessibles, « Entrée enregistrée » puis statut « Brouillon ». Site public inchangé ; [PR nº 4](https://github.com/watelet/JLM-CHAUFFAGE/pull/4), branche `cms/pages/accueil`, commit `3115eb`, deux changements vérifiés |
+| Image remplacée, variantes optimisées et affichage réel | Réussi : JPEG importé dans le navigateur, conversion WebP, puis variantes publiques 498 × 520 px (32 178 octets) et 360 × 376 px (21 648 octets), sans agrandissement ni EXIF. Réponses HTTP 200 et rendu ordinateur/mobile constatés |
+| Publication à la demande depuis le CMS, commit GitHub et mise en ligne | Réussi : « Prêt », « Publier maintenant », confirmation et « Entrée publiée » ; PR nº 4 fusionnée dans [`e9f1210`](https://github.com/watelet/JLM-CHAUFFAGE/commit/e9f1210e9ffe90f42e3b6b7a325329ccba5fb3cd). [Workflow réussi](https://github.com/watelet/JLM-CHAUFFAGE/actions/runs/47757233513) à 06 h 42 min 32 s Paris. Accueil et contact contrôlés juste après sur ordinateur et mobile simulé, sans débordement ; image chargée et métadonnées SEO conservées |
+| Absence de collecte avant accord et après refus | Aucun script Matomo chargé ; contrôle SELECT à 00 h 38 min 39 s Paris : zéro visite et zéro action |
+| Collecte après accord et retrait de l’accord | Accord sur la page contact à largeur mobile : une visite et un événement ; après « Refuser » et rechargement, script absent. Contrôle final à 06 h 52 Paris, après le nouveau devis envoyé avec refus : compteurs inchangés (une visite, deux actions, une conversion), dernière activité à 00 h 38 min 58 s |
+| Visite et événement réels dans Matomo, puis rapport agrégé | Temps réel : une visite, deux actions et un objectif. Rapports du 7 décembre : mêmes compteurs, archive réussie avec marqueur natif `DONE_OK` ; vérification SELECT à 06 h 30 Paris. Tableau de bord agrégé vérifié vers 06 h 36 Paris : un visiteur unique, une page vue, deux actions, six secondes et pays France |
+| Envoi navigateur d’un devis test et conversion de l’objectif | Envoi réussi ; exactement un événement `Contact / demande-transmise-au-service-envoi` et une conversion à 00 h 38 min 58 s Paris |
+| Réception du courriel au nom de JLM Chauffage | Premier test reçu à 00 h 38 Paris ; nouveau test envoyé à largeur mobile après la publication CMS et reçu à **06 h 49**, statistiques refusées. Messages ouverts et contenus vérifiés dans `contact@jlm-chauffage.fr`, par le transfert existant depuis `info@jlm-chauffage.fr`. Destinataire affiché : `info@jlm-chauffage.fr` ; expéditeur : `JLM Chauffage <formulaire@jlm-chauffage.com>`. Références et preuves conservées hors dépôt |
+| Pays et absence de géolocalisation précise | Vérification SELECT à 06 h 35 Paris : une visite au pays `fr`, sans région, ville, latitude ni longitude enregistrées ; aucune IP ou identifiant visiteur lu par ce contrôle |
+| Limitation des données collectées | Les deux actions concernent uniquement `/contact`, sans paramètres d’URL malgré l’UTM de test, sans fragment, coordonnées, identifiant utilisateur ou référent détaillé détectés. Masquage IP de deux octets vérifié sur l’adresse stockée ; aucune adresse affichée dans les preuves |
+
+Le contrôle des indicateurs de données personnelles porte sur les champs et les motifs vérifiés, et non sur une preuve générale d’anonymat. Les résultats d’affichage concernent le navigateur utilisé et les deux largeurs testées ; ils ne remplacent pas un essai sur téléphone physique ni dans tous les navigateurs.
 
 Effectuer ces contrôles **directement après la publication, le même jour, sans considérer une étape intermédiaire comme une livraison terminée** :
 
@@ -183,4 +236,4 @@ Effectuer ces contrôles **directement après la publication, le même jour, san
 4. Vérifier l’absence de requête Matomo avant accord et après refus ; après accord, constater la visite et un événement de test dans les rapports en temps réel. Contrôler ensuite le retrait de l’accord et l’absence de données personnelles dans les requêtes. Prévoir un contrôle des rapports agrégés après l’archivage.
 5. Consigner le commit, la date et l’heure de Paris, les écrans et parcours contrôlés, la réception du devis, le résultat des statistiques et les limites observées. Si un résultat manque, la livraison reste incomplète.
 
-Les tests automatisés locaux utilisent des frontières DOM, HTTP ou SMTP contrôlées. Ils ne démontrent ni une connexion Decap Turbo réelle, ni un transfert SFTP IONOS réel, ni la réception d’un devis, ni l’arrivée de données dans Matomo. À ce stade, aucune réussite de ces nouveaux parcours en production n’est revendiquée.
+Les tests automatisés locaux utilisent des frontières DOM, HTTP ou SMTP contrôlées. Ils ne démontrent ni une connexion Decap Turbo réelle, ni un transfert SFTP IONOS réel, ni la réception d’un devis, ni l’arrivée de données dans Matomo. Les vérifications réelles déjà réalisées et leurs limites sont décrites dans le tableau ci-dessus. La publication CMS, les variantes publiques de l’image et le devis final reçu après cette publication ont fait l’objet de vérifications distinctes ; leur réussite ne repose pas sur la seule fusion GitHub ou sur les tests locaux.
