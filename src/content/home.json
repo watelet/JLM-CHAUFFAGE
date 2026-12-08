@@ -65,7 +65,13 @@
           "src": "/assets/uploads/chambre-paisible-climatisation-et-confort-2.webp",
           "width": 392,
           "height": 392,
-          "alt": "Unité de climatisation murale dans une pièce de vie"
+          "alt": "Unité de climatisation murale dans une pièce de vie",
+          "fit": "cover",
+          "framing": {
+            "x": 95,
+            "y": 0,
+            "zoom": 1.05
+          }
         },
         "number": "02 / Rafraîchir votre intérieur",
         "heading": "Climatisation",
