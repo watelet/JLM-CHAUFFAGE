@@ -15,6 +15,7 @@ const LABELS = {
   business:'Coordonnées de l’entreprise',name:'Nom',telephone:'Téléphone',phoneDisplay:'Téléphone affiché',email:'Adresse email',address:'Adresse',streetAddress:'Rue',postalCode:'Code postal',addressLocality:'Commune',addressCountry:'Code du pays',
   brand:'Identité visuelle',headerLogo:'Logo de l’en-tête',footerLogo:'Logo du pied de page',homeAriaLabel:'Description du lien vers l’accueil',backTopAriaLabel:'Description du lien vers le haut de page',
   topline:'Bandeau supérieur',header:'En-tête et navigation',menuLabel:'Libellé du menu',navigationLabel:'Description du menu',links:'Liens',link:'Lien',action:'Bouton',actions:'Boutons',label:'Libellé',href:'Destination du lien',footer:'Pied de page',description:'Description',emphasis:'Texte mis en valeur',copyright:'Mention de copyright',
+  servicesMenu:'Menu des prestations',groups:'Rubriques du menu',closeLabel:'Description du bouton de fermeture',overview:'Lien vers toutes les prestations',footerText:'Texte d’invitation à prendre contact',footerLink:'Lien de contact dans le menu',
   labels:'Libellés communs',skipLink:'Lien d’accès au contenu',mobileActions:'Description des actions sur mobile',call:'Bouton pour appeler',quote:'Bouton de devis',home:'Accueil',breadcrumb:'Fil d’Ariane',services:'Prestations',information:'Informations et conseils',pageSummary:'Sommaire de page',further:'Liens complémentaires',
   service:'Éléments communs aux pages intérieures',eyebrowService:'Surtitre des prestations',eyebrowInformation:'Surtitre des conseils',eyebrowLegal:'Surtitre des mentions légales',heroAction:'Bouton principal',aside:'Encadré de contact',heading:'Titre',text:'Texte',legalAside:'Encadré des mentions légales',
   title:'Titre',h1:'Titre principal de la page',intro:'Introduction',hero:'Bandeau principal',eyebrow:'Surtitre',lead:'Accroche',detail:'Texte complémentaire',image:'Image',captionHeading:'Titre de la légende',captionText:'Texte de la légende',
@@ -123,6 +124,7 @@ function fieldFor(name, values, trail, optional = false, context = {}) {
   if (typeof value === 'number') return {...base,widget:'number',value_type:'int'};
   const isLong = String(value).length > 100 || String(value).includes('\n') || ['description','intro','text','lead','detail'].includes(name) || trail.includes('messages');
   const result = {...base,widget:isLong?'text':'string'};
+  if (trail.includes('servicesMenu') && name==='heading') result.label=trail.includes('groups')?'Nom de la rubrique':'Titre du menu des prestations';
   if (['accept','refuse'].includes(name)) result.hint='Gardez un libellé court et explicite : la personne doit comprendre si elle accepte ou refuse les statistiques.';
   if (name==='href') Object.assign(result,{pattern:[LINK_PATTERN,'Utilisez un chemin /page, une adresse HTTPS, mailto: ou tel:.'],hint:'Conservez les liens existants sauf si leur destination change réellement.'});
   if (trail.length===1 && name==='title') result.hint='Titre affiché dans Google et dans l’onglet du navigateur. Décrivez précisément la page.';

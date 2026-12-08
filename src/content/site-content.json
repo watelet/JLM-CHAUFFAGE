@@ -48,6 +48,80 @@
     "action": {
       "label": "Demander un devis",
       "href": "/contact"
+    },
+    "servicesMenu": {
+      "heading": "Quel est votre projet ?",
+      "closeLabel": "Fermer les prestations",
+      "groups": [
+        {
+          "heading": "Chauffage",
+          "links": [
+            {
+              "label": "Pompes à chaleur",
+              "href": "/les-pompes-a-chaleur-pac"
+            },
+            {
+              "label": "Chaudières gaz",
+              "href": "/les-chaudieres-gaz"
+            },
+            {
+              "label": "Chaudières fioul",
+              "href": "/les-chaudieres-fioul"
+            },
+            {
+              "label": "Poêles et inserts à gaz",
+              "href": "/les-poeles-a-gaz"
+            },
+            {
+              "label": "Désembouage",
+              "href": "/newpage25da59e1"
+            }
+          ]
+        },
+        {
+          "heading": "Climatisation & plomberie",
+          "links": [
+            {
+              "label": "Climatisation",
+              "href": "/climatisation"
+            },
+            {
+              "label": "Plomberie et sanitaires",
+              "href": "/prestations#s2"
+            },
+            {
+              "label": "Traitement de l’eau",
+              "href": "/le-traitement-de-leau"
+            }
+          ]
+        },
+        {
+          "heading": "Solutions professionnelles",
+          "links": [
+            {
+              "label": "Chauffage industriel et tertiaire",
+              "href": "/newpage"
+            },
+            {
+              "label": "Ventilation et traitement de l’air",
+              "href": "/les-centrales-dair"
+            },
+            {
+              "label": "Réseaux incendie",
+              "href": "/reseaux-incendie"
+            }
+          ]
+        }
+      ],
+      "overview": {
+        "label": "Toutes nos prestations",
+        "href": "/prestations"
+      },
+      "footerText": "Un projet à étudier ?",
+      "footerLink": {
+        "label": "Parlons-en",
+        "href": "/contact"
+      }
     }
   },
   "footer": {

@@ -75,9 +75,21 @@ function mediaGallery(gallery, { home = false } = {}) {
   const content = `${heading || intro ? `<div class="media-gallery-heading">${heading}${intro}</div>` : ''}${mediaGrid(gallery.images, { home })}`;
   return `<section class="media-gallery${home ? ' media-gallery--home section-space' : ''}"${heading ? ' aria-labelledby="media-gallery-title"' : ''}>${home ? `<div class="container">${content}</div>` : content}</section>`;
 }
+function servicesMenuMarkup(link, menu) {
+  const groups = menu.groups.map((group,index) => `<section class="services-menu-group" aria-labelledby="services-group-${index+1}"><h3 id="services-group-${index+1}">${esc(group.heading)}</h3><ul>${group.links.map(item => `<li>${anchor(item)}</li>`).join('')}</ul></section>`).join('');
+  return `<div class="services-nav">${anchor(link,'services-overview')}<button class="services-toggle" type="button" aria-expanded="false" aria-controls="services-menu-panel"><span>${esc(link.label)}</span><span class="services-chevron" aria-hidden="true"></span></button><div class="services-menu" id="services-menu-panel" aria-labelledby="services-menu-title" hidden><div class="services-menu-heading"><h2 id="services-menu-title">${esc(menu.heading)}</h2><button class="services-close" type="button" aria-label="${esc(menu.closeLabel)}"><span aria-hidden="true">×</span></button></div><div class="services-menu-columns">${groups}</div><div class="services-menu-footer">${anchor(menu.overview,'services-all')}<p class="services-menu-project">${esc(menu.footerText)} ${anchor(menu.footerLink)}</p></div></div></div>`;
+}
 function headerMarkup() {
   const { brand, header } = siteContent;
-  return `<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="${esc(brand.homeAriaLabel)}"><span class="logo-frame">${imageTag(brand.headerLogo, { lazy: false, context: 'logo', sizes: '208px' })}</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span class="menu-bars" aria-hidden="true"></span><span>${esc(header.menuLabel)}</span></button><nav class="navigation" id="navigation" aria-label="${esc(header.navigationLabel)}">${header.links.map(link => anchor(link)).join('')}${anchor(header.action, 'button button-small')}</nav></div></header>`;
+  let servicesPlaced = false;
+  const navigationLinks = header.links.map(link => {
+    if (!servicesPlaced && link.href === '/prestations' && header.servicesMenu) {
+      servicesPlaced = true;
+      return servicesMenuMarkup(link,header.servicesMenu);
+    }
+    return anchor(link);
+  }).join('');
+  return `<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="${esc(brand.homeAriaLabel)}"><span class="logo-frame">${imageTag(brand.headerLogo, { lazy: false, context: 'logo', sizes: '208px' })}</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span class="menu-bars" aria-hidden="true"></span><span>${esc(header.menuLabel)}</span></button><nav class="navigation" id="navigation" aria-label="${esc(header.navigationLabel)}">${navigationLinks}${anchor(header.action, 'button button-small')}</nav></div></header>`;
 }
 function footerMarkup(preview) {
   const { brand, footer } = siteContent;
