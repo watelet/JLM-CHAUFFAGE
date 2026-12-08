@@ -1,6 +1,6 @@
 {
   "path": "/newpage",
-  "title": "Chauffage industriel et tertiaire à Nancy – JLM",
+  "title": "Chauffage industriel et tertiaire à Nancy – JLM Chauffage",
   "description": "Générateurs d’air chaud, aérothermes et rideaux d’air : JLM Chauffage étudie le chauffage de vos ateliers, magasins et locaux professionnels près de Nancy.",
   "h1": "Chauffer les locaux industriels et tertiaires",
   "intro": "Atelier, dépôt, magasin ou bâtiment de grand volume : les besoins de chauffage dépendent de l’activité autant que de la surface. JLM Chauffage, à Ludres, étudie des installations adaptées aux usages de vos locaux.",
@@ -75,12 +75,13 @@
           "fit": "cover"
         },
         {
-          "src": "/assets/illustration-chauffage-commandes.jpg",
+          "src": "/assets/uploads/regulation.webp",
           "width": 640,
           "height": 480,
-          "alt": "Tableau avec voyants et commandes d’une installation de chauffage",
-          "caption": "Tableau de commande d’une installation.",
-          "fit": "cover"
+          "alt": "Régulation et commandes d’une installation de chauffage",
+          "caption": "Régulation de commande d’une installation.",
+          "fit": "cover",
+          "revision": "1aa9be00-e9df-4d8b-9bd1-9d1992471a3c"
         }
       ]
     }
