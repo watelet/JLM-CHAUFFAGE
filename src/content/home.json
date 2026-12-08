@@ -50,7 +50,13 @@
           "src": "/assets/installation-pac.jpg",
           "width": 609,
           "height": 865,
-          "alt": "Équipement et raccordements d’une installation de chauffage"
+          "alt": "Équipement et raccordements d’une installation de chauffage",
+          "framing": {
+            "x": 45.86,
+            "y": 34.18,
+            "zoom": 1
+          },
+          "fit": "cover"
         },
         "number": "01 / Chauffer autrement",
         "heading": "Pompes à chaleur",
