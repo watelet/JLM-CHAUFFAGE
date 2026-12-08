@@ -50,13 +50,7 @@
           "src": "/assets/installation-pac.jpg",
           "width": 609,
           "height": 865,
-          "alt": "Équipement et raccordements d’une installation de chauffage",
-          "framing": {
-            "x": 45.86,
-            "y": 34.18,
-            "zoom": 1
-          },
-          "fit": "cover"
+          "alt": "Équipement et raccordements d’une installation de chauffage"
         },
         "number": "01 / Chauffer autrement",
         "heading": "Pompes à chaleur",
@@ -134,7 +128,12 @@
         "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
         "caption": "Unité extérieure d’une pompe à chaleur.",
         "fit": "cover",
-        "href": "/les-pompes-a-chaleur-pac"
+        "href": "/les-pompes-a-chaleur-pac",
+        "framing": {
+          "x": 100,
+          "y": 47,
+          "zoom": 1.3
+        }
       },
       {
         "src": "/assets/illustration-ventilation-gaines-local.jpg",
