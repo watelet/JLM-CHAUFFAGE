@@ -1,4 +1,17 @@
 /* Original illustrations keep their proportions and reserve space before loading. */
+.logo-frame { display: block; overflow: hidden; }
+.pro-photo { overflow: hidden; border-radius: 8px; }
+/* Move the legacy border to the clipping frame so a zoom never enlarges it. */
+.legacy-hero-frame {
+  height: 420px;
+  overflow: hidden;
+  border-radius: 70px 8px 8px 8px;
+  border-bottom: 5px solid var(--orange);
+  background: var(--pale);
+}
+.service-hero .legacy-hero-frame img {
+  width: 100%; height: 100%; border: 0; border-radius: 0;
+}
 .media-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -70,6 +83,7 @@
   padding: 18px;
 }
 @media (max-width: 800px) {
+  .legacy-hero-frame { height: 270px; }
   .media-grid, .media-gallery--home .media-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .media-gallery { margin-top: 32px; }
   .media-gallery--home { margin-top: 0; }

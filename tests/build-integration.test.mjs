@@ -65,6 +65,10 @@ test('Construction publique isolée : activation explicite, médias optimisés e
     assert.doesNotMatch(html,/PRIVATE_TEST_METADATA|\/assets\/uploads\/|jlm-analytics-config/);
     const sources=[...html.matchAll(/src="(\/assets\/generated\/integration-photo-[^"]+)"/g)].map(match=>match[1]);
     assert.ok(sources.length>0);
+    const mediaIndex=JSON.parse(await readFile(join(project,'dist/admin/media-index.json'),'utf8'));
+    assert.equal(mediaIndex.schema,1);
+    assert.equal(mediaIndex.images['/assets/uploads/integration-photo.jpg'].src,sources[0]);
+    assert.deepEqual(Object.keys(mediaIndex.images['/assets/uploads/integration-photo.jpg']).sort(),['height','src','width']);
     for (const source of sources) {
       const metadata=await sharp(await readFile(join(project,'dist',source.slice(1)))).metadata();
       assert.equal(metadata.format,'webp'); assert.ok(metadata.width<=1600 && metadata.height<=1600);

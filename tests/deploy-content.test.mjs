@@ -20,6 +20,7 @@ async function fixture() {
   await put('assets/generated/photo.webp', 'new optimized image');
   await put('admin/index.html', '<h1>Administration</h1>');
   await put('admin/config.yml', 'backend: {name: github}');
+  for(const name of ['admin.js','previews.js','preview.css','media-index.json','media-resolver.js','image-editor.js','image-editor.css','image-framing.js']) await put('admin/'+name,'TEST_ADMIN_DEPENDENCY');
   await put('admin/.htaccess', await readFile(new URL('../src/admin/.htaccess', import.meta.url)));
   await put('admin/vendor/chunk.js', 'export const cms = true;');
   await put('admin/vendor/module.wasm', 'compiled module');

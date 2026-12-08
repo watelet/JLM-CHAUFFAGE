@@ -75,16 +75,21 @@
       if(config.backend?.name!=='turbo-github' || config.backend.turbo_site_id!==runtime.turboSiteId || config.backend.branch!=='main' || config.publish_mode!=='editorial_workflow') throw new Error('La configuration de publication ne correspond pas à celle du site.');
       window.CMS_MANUAL_INIT=true;
       await loadScript('/admin/vendor/decap-cms.js');
-      const [{default:fr},{registerPreviews}]=await Promise.all([
+      const [{default:fr},{registerPreviews},{registerImageEditor},{createMediaResolver},mediaIndex]=await Promise.all([
         import('/admin/vendor/locale-fr.js'),
-        import('/admin/previews.js')
+        import('/admin/previews.js'),
+        import('/admin/image-editor.js'),
+        import('/admin/media-resolver.js'),
+        fetchJson('/admin/media-index.json')
       ]);
       if(!window.CMS || !fr || !window.h) throw new Error('Le logiciel d’administration est incomplet.');
       const publicationMonitor = await publicationReady;
       if (!publicationMonitor) throw new Error('Le suivi de publication est indisponible.');
       const locale = {...fr,ui:{...fr.ui,toast:{...fr.ui.toast,entryPublished:'Modifications enregistrées. Mise en ligne en cours.'}}};
       window.CMS.registerLocale('fr',locale);
-      registerPreviews(window.CMS,window.h,config);
+      const resolveAsset=createMediaResolver(mediaIndex);
+      registerImageEditor(window.CMS,window.h,{resolveAsset,createClass:window.createClass});
+      registerPreviews(window.CMS,window.h,config,{resolveAsset});
       publicationMonitor.register(window.CMS,config);
       window.CMS.init({config:{...config,load_config_file:false}});
       await waitForEditor();

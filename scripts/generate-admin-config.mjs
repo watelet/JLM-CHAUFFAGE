@@ -61,23 +61,41 @@ function imageFields(samples) {
     {label:'Description de l’image',name:'alt',widget:'string',required:true,hint:'Décrivez ce que montre l’image pour l’accessibilité et le référencement.'},
     {label:'Légende',name:'caption',widget:'text',required:false},
     {label:'Présentation',name:'fit',widget:'select',required:false,options:[{label:'Image entière',value:'contain'},{label:'Remplir le cadre',value:'cover'}],hint:'« Image entière » conserve tout le visuel. Le fichier original n’est pas recadré.'},
-    {label:'Position dans le cadre',name:'position',widget:'select',required:false,options:[{label:'Centre',value:'center'},{label:'Haut',value:'top'},{label:'Bas',value:'bottom'},{label:'Gauche',value:'left'},{label:'Droite',value:'right'}]},
+    hiddenField('position'),
+    {label:'Cadrage visuel',name:'framing',widget:'object',required:false,fields:[
+      {label:'Position horizontale',name:'x',widget:'number',value_type:'float',min:0,max:100},
+      {label:'Position verticale',name:'y',widget:'number',value_type:'float',min:0,max:100},
+      {label:'Zoom',name:'zoom',widget:'number',value_type:'float',min:1,max:3}
+    ]},
     {label:'Lien de l’image (facultatif)',name:'href',widget:'string',required:false,pattern:[LINK_PATTERN,'Utilisez un chemin /page, une adresse HTTPS, mailto: ou tel:.']},
     ...['width','height','srcset'].filter(key=>samples.some(s=>key in s)).map(key=>hiddenField(key))
   ];
 }
 
-function objectFields(samples, trail = []) {
+function imageContext(trail, context) {
+  if (trail.some(key=>['headerLogo','footerLogo'].includes(key))) return 'logo';
+  if (context.page === '/') {
+    if (trail.includes('hero')) return 'homehero';
+    if (trail.includes('cards')) return 'homecard';
+    if (trail.includes('professionals')) return 'pro';
+  }
+  if (trail.at(-1)==='hero') return context.heroStyle==='legacy'?'hero-legacy':'hero';
+  return 'gallery';
+}
+function imageField(base, samples, trail, context) {
+  return {...base,widget:'jlm-image',image_context:imageContext(trail,context),fields:imageFields(samples)};
+}
+function objectFields(samples, trail = [], context = {}) {
   if (samples.some(isImage)) return imageFields(samples);
   const keys = [...new Set(samples.flatMap(value=>Object.keys(value)))];
   return keys.map(key => {
     const values = samples.filter(value=>Object.hasOwn(value,key)).map(value=>value[key]);
     const optional = values.length < samples.length;
-    return fieldFor(key, values, [...trail,key], optional);
+    return fieldFor(key, values, [...trail,key], optional, context);
   });
 }
 
-function fieldFor(name, values, trail, optional = false) {
+function fieldFor(name, values, trail, optional = false, context = {}) {
   const value = values[0];
   const base = {label:labelFor(name),name,required:!optional};
   if (['path','kind','id','width','height','srcset'].includes(name)) return hiddenField(name);
@@ -87,8 +105,11 @@ function fieldFor(name, values, trail, optional = false) {
     const fixed = ['sections','cards','steps','reassurance','actions'].includes(name);
     const result = {...base,widget:'list',collapsed:true,default:[],required:false};
     if (fixed) Object.assign(result,{allow_add:false,allow_remove:false,allow_reorder:false,min:value.length,max:value.length,hint:'La structure est conservée pour protéger la présentation et les liens existants. Modifiez le contenu de chaque élément.'});
-    if (isObject(sample)) {
-      result.fields = objectFields(entries.length ? entries : [sample],trail);
+    if (isImage(sample)) {
+      result.field = imageField({label:'Photo',name:'image',required:true},entries.length ? entries : [sample],trail,context);
+      result.summary = '{{fields.image.alt}}';
+    } else if (isObject(sample)) {
+      result.fields = objectFields(entries.length ? entries : [sample],trail,context);
       const summaryKey = ['heading','label','strong','alt'].find(key=>Object.hasOwn(sample,key));
       if (summaryKey) result.summary = `{{fields.${summaryKey}}}`;
     } else result.field = {label:'Texte',name:'text',widget:'text',required:true};
@@ -96,7 +117,8 @@ function fieldFor(name, values, trail, optional = false) {
     if (name==='paragraphs') result.label_singular='Paragraphe';
     return result;
   }
-  if (isObject(value)) return {...base,widget:'object',collapsed:true,fields:objectFields(values,trail)};
+  if (isImage(value)) return imageField(base,values,trail,context);
+  if (isObject(value)) return {...base,widget:'object',collapsed:true,fields:objectFields(values,trail,context)};
   if (typeof value === 'boolean') return {...base,widget:'boolean'};
   if (typeof value === 'number') return {...base,widget:'number',value_type:'int'};
   const isLong = String(value).length > 100 || String(value).includes('\n') || ['description','intro','text','lead','detail'].includes(name) || trail.includes('messages');
@@ -129,7 +151,7 @@ export async function createAdminConfig({rootDir=DEFAULT_ROOT,settings={}}={}) {
     const data = await readJson(file);
     const name = page.path==='/'?'accueil':page.path.slice(1);
     pageFiles.push({name,label:page.path==='/'?'Accueil':page.path==='/contact'?'Contact et demande de devis':data.h1,
-      file,description:`Adresse conservée : ${page.path}`,fields:objectFields([data]),preview_path:page.path});
+      file,description:`Adresse conservée : ${page.path}`,fields:objectFields([data],[],{page:page.path,heroStyle:page.heroStyle}),preview_path:page.path});
   }
   const common = await readJson('src/content/site-content.json');
   const system = await readJson('src/content/system-pages.json');

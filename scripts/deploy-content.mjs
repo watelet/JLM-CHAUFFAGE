@@ -329,7 +329,8 @@ export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
       if (address.hash && !htmlByRoute.get(address.pathname).includes(`id="${decodeURIComponent(address.hash.slice(1))}"`)) fail('PUBLIC_ANCHOR_MISSING');
     }
   }
-  const resources = await mapReads(['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...assets], httpReadConcurrency, async path => {
+  const adminDependencies=['admin/admin.js','admin/previews.js','admin/preview.css','admin/media-index.json','admin/media-resolver.js','admin/image-editor.js','admin/image-editor.css','admin/image-framing.js'];
+  const resources = await mapReads(['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...adminDependencies, ...assets], httpReadConcurrency, async path => {
     const expected = byPath.get(path);
     if (!expected) fail('PUBLIC_RESOURCE_NOT_IN_MANIFEST');
     const response = await publicGet('/' + path, fetchImpl, commit);

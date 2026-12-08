@@ -15,7 +15,7 @@ function* walk(fields){for(const item of fields){yield item;if(item.fields)yield
 function assertCovered(value,fields,location='') {
   for(const [key,item] of Object.entries(value)) {
     const configField=field(fields,key);
-    if(Array.isArray(item))for(const entry of item)if(entry && typeof entry==='object')assertCovered(entry,configField.fields,`${location}.${key}`);
+    if(Array.isArray(item))for(const entry of item)if(entry && typeof entry==='object')assertCovered(entry,configField.fields || configField.field?.fields,`${location}.${key}`);
     else assert.ok(configField.field,`Liste de textes non éditable : ${location}.${key}`);
     if(item && typeof item==='object' && !Array.isArray(item))assertCovered(item,configField.fields,`${location}.${key}`);
   }

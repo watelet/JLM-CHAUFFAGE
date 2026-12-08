@@ -6,6 +6,7 @@ import {origin,paths,priority,home,service,contactPage,notFound,esc} from '../sr
 import {prepareMedia} from './prepare-media.mjs';
 import {setMediaIndex} from '../src/media.mjs';
 import {generateAdminConfig} from './generate-admin-config.mjs';
+import {publishedMediaIndex} from '../src/admin/media-resolver.js';
 
 export const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const releaseChecks=['contentApproved','mediaRightsConfirmed','contactConfiguredAndTestedInStaging','privacyNoticeApproved','backupAndRollbackReady','inboxAccessReady','hostingAndHttpsReady','searchConsoleVerificationPreserved'];
@@ -80,8 +81,10 @@ export async function build({production=false,contentRelease=false,outDir=resolv
   await rm(outDir,{recursive:true,force:true}); await mkdir(outDir,{recursive:true});
   await cp(resolve(root,'src/assets'),resolve(outDir,'assets'),{recursive:true,filter:source=>!source.startsWith(resolve(root,'src/assets/uploads'))});
   await cp(resolve(root,'design/accueil/assets'),resolve(outDir,'assets'),{recursive:true});
-  setMediaIndex(await prepareMedia({rootDir:root,outputDir:resolve(outDir,'assets/generated')}));
+  const media=await prepareMedia({rootDir:root,outputDir:resolve(outDir,'assets/generated')});
+  setMediaIndex(media);
   await cp(resolve(root,'src/admin'),resolve(outDir,'admin'),{recursive:true});
+  await writeFile(resolve(outDir,'admin/media-index.json'),JSON.stringify(publishedMediaIndex(media))+'\n');
   const {runtime:admin}=await generateAdminConfig({rootDir:root,outputDir:resolve(outDir,'admin')});
   const vendor=resolve(outDir,'admin/vendor');
   await mkdir(vendor,{recursive:true});
