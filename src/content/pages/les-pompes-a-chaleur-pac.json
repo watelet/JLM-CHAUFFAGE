@@ -63,7 +63,12 @@
           "height": 428,
           "alt": "Ballon thermodynamique vertical dans un local",
           "caption": "Exemple de ballon thermodynamique.",
-          "fit": "cover"
+          "fit": "cover",
+          "framing": {
+            "x": 50,
+            "y": 100,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -92,6 +97,11 @@
     "height": 480,
     "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
     "caption": null,
-    "fit": "cover"
+    "fit": "cover",
+    "framing": {
+      "x": 50,
+      "y": 50,
+      "zoom": 1
+    }
   }
 }

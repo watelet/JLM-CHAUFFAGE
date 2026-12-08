@@ -98,6 +98,6 @@
     "height": 456,
     "alt": "Machine de désembouage raccordée à un circuit de chauffage",
     "caption": null,
-    "fit": "cover"
+    "fit": "contain"
   }
 }

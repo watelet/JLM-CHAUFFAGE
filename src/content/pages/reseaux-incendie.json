@@ -76,6 +76,6 @@
     "height": 268,
     "alt": "Raccord de colonne sèche fixé sur un mur extérieur",
     "caption": null,
-    "fit": "cover"
+    "fit": "contain"
   }
 }

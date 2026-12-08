@@ -29,7 +29,7 @@
           "height": 336,
           "alt": "Réseau de gaines métalliques installé en hauteur dans un local",
           "caption": "Réseau de ventilation dans un bâtiment.",
-          "fit": "cover"
+          "fit": "contain"
         }
       ]
     },
@@ -53,7 +53,7 @@
           "height": 352,
           "alt": "Moteur et extracteur raccordés à une gaine métallique",
           "caption": "Équipement d’extraction d’air.",
-          "fit": "cover"
+          "fit": "contain"
         }
       ]
     },
@@ -94,7 +94,7 @@
         "height": 416,
         "alt": "Levage d’un équipement de ventilation à proximité d’un bâtiment",
         "caption": "Mise en place d’un équipement de ventilation.",
-        "fit": "cover"
+        "fit": "contain"
       }
     ]
   }

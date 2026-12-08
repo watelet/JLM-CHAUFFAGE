@@ -29,7 +29,7 @@
           "height": 456,
           "alt": "Machine de désembouage raccordée à un circuit de chauffage",
           "caption": "Désembouage d’un circuit de chauffage.",
-          "fit": "cover",
+          "fit": "contain",
           "href": "/newpage25da59e1"
         }
       ]
@@ -58,7 +58,12 @@
           "alt": "Unité extérieure de climatisation fixée sur un support",
           "caption": "Unité extérieure d’une climatisation.",
           "fit": "cover",
-          "href": "/newpageff6c84e2"
+          "href": "/newpageff6c84e2",
+          "framing": {
+            "x": 50,
+            "y": 85,
+            "zoom": 1
+          }
         }
       ]
     },

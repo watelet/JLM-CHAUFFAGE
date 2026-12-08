@@ -82,7 +82,12 @@ test('les dix emplacements photo et logo de l’accueil respectent contain et le
 });
 
 test('le rendu public laisse les positions CSS historiques actives et cadre les anciens héros de service', () => {
-  const html=home(false);
+  const originalImage=homeContent.hero.image,defaultImage=structuredClone(originalImage);
+  delete defaultImage.fit;
+  delete defaultImage.framing;
+  let html;
+  try {homeContent.hero.image=defaultImage;html=home(false);}
+  finally {homeContent.hero.image=originalImage;}
   const hero=/<div class="photo-frame">(<img[^>]+>)/.exec(html)?.[1];
   assert.ok(hero);assert.equal(hero.includes('style='),false,'default home crop remains responsive CSS');
   const page=structuredClone(priority.find(page=>page.path==='/climatisation'));

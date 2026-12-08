@@ -57,7 +57,12 @@
     "height": 427,
     "alt": "Foyer à gaz intégré dans un séjour lumineux",
     "caption": null,
-    "fit": "cover"
+    "fit": "cover",
+    "framing": {
+      "x": 55,
+      "y": 50,
+      "zoom": 1
+    }
   },
   "gallery": {
     "title": "Des appareils qui s’intègrent à votre intérieur",
@@ -68,7 +73,12 @@
         "height": 427,
         "alt": "Insert à gaz intégré à un habillage vertical dans un salon",
         "caption": "Exemple d’insert intégré à un aménagement.",
-        "fit": "cover"
+        "fit": "cover",
+        "framing": {
+          "x": 50,
+          "y": 0,
+          "zoom": 1
+        }
       },
       {
         "src": "/assets/illustration-poele-gaz.jpg",
@@ -76,7 +86,12 @@
         "height": 217,
         "alt": "Poêle à gaz cylindrique installé dans une pièce de vie",
         "caption": "Exemple de poêle à gaz.",
-        "fit": "cover"
+        "fit": "cover",
+        "framing": {
+          "x": 50,
+          "y": 0,
+          "zoom": 1
+        }
       }
     ],
     "intro": "Deux exemples de configurations pour préparer votre projet."

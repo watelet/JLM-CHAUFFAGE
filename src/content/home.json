@@ -10,7 +10,13 @@
       "src": "/assets/uploads/technicien-chaufferie-jlm.webp",
       "width": 498,
       "height": 520,
-      "alt": "Intervention technique sur une installation de chauffage."
+      "alt": "Intervention technique sur une installation de chauffage.",
+      "fit": "contain",
+      "framing": {
+        "x": 50,
+        "y": 50,
+        "zoom": 1
+      }
     },
     "captionHeading": "Le métier, au plus près du terrain.",
     "emphasis": " Présent sur le sillon lorrain en passant par Nancy et Metz.",
@@ -50,7 +56,13 @@
           "src": "/assets/installation-pac.jpg",
           "width": 609,
           "height": 865,
-          "alt": "Équipement et raccordements d’une installation de chauffage"
+          "alt": "Équipement et raccordements d’une installation de chauffage",
+          "fit": "contain",
+          "framing": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1
+          }
         },
         "number": "01 / Chauffer autrement",
         "heading": "Pompes à chaleur",
@@ -86,7 +98,13 @@
           "src": "/assets/chaudiere-murale.jpg",
           "width": 500,
           "height": 506,
-          "alt": "Chaudière murale et son installation"
+          "alt": "Chaudière murale et son installation",
+          "fit": "contain",
+          "framing": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1
+          }
         },
         "number": "03 / Faire évoluer votre chauffage",
         "heading": "Chaudières & entretien",
@@ -128,7 +146,12 @@
         "alt": "Pompe à chaleur extérieure à deux ventilateurs, raccordée au bâtiment",
         "caption": "Unité extérieure d’une pompe à chaleur.",
         "fit": "cover",
-        "href": "/les-pompes-a-chaleur-pac"
+        "href": "/les-pompes-a-chaleur-pac",
+        "framing": {
+          "x": 50,
+          "y": 100,
+          "zoom": 1
+        }
       },
       {
         "src": "/assets/illustration-ventilation-gaines-local.jpg",
@@ -136,8 +159,13 @@
         "height": 336,
         "alt": "Réseau de gaines métalliques installé en hauteur dans un local",
         "caption": "Réseau de ventilation dans un bâtiment.",
-        "fit": "cover",
-        "href": "/les-centrales-dair"
+        "fit": "contain",
+        "href": "/les-centrales-dair",
+        "framing": {
+          "x": 50,
+          "y": 50,
+          "zoom": 1
+        }
       },
       {
         "src": "/assets/illustration-reseau-inox.jpg",
@@ -145,9 +173,14 @@
         "height": 925,
         "alt": "Canalisations en inox raccordées à des équipements dans un local technique",
         "caption": "Réseau de canalisations en inox.",
-        "fit": "cover",
+        "fit": "contain",
         "position": "top",
-        "href": "/prestations#s5"
+        "href": "/prestations#s5",
+        "framing": {
+          "x": 50,
+          "y": 50,
+          "zoom": 1
+        }
       }
     ]
   },
@@ -182,7 +215,13 @@
       "src": "/assets/radiateur.jpeg",
       "width": 1131,
       "height": 1131,
-      "alt": "Travail de raccordement sur un radiateur"
+      "alt": "Travail de raccordement sur un radiateur",
+      "fit": "cover",
+      "framing": {
+        "x": 50,
+        "y": 100,
+        "zoom": 1
+      }
     },
     "eyebrow": "Aussi pour les professionnels",
     "heading": "Le confort au service\nde votre activité.",

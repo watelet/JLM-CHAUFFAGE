@@ -27,7 +27,12 @@
           "height": 430,
           "alt": "Unité extérieure de climatisation fixée sur un support",
           "caption": "Unité extérieure d’une climatisation.",
-          "fit": "cover"
+          "fit": "cover",
+          "framing": {
+            "x": 50,
+            "y": 80,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -63,7 +68,12 @@
           "height": 430,
           "alt": "Grilles de diffusion d’air intégrées au plafond d’une pièce",
           "caption": "Diffusion de l’air par des grilles au plafond.",
-          "fit": "cover"
+          "fit": "cover",
+          "framing": {
+            "x": 50,
+            "y": 0,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -90,7 +100,7 @@
           "height": 471,
           "alt": "Matériel d’intervention raccordé à une unité extérieure",
           "caption": "Intervention sur une unité extérieure.",
-          "fit": "cover"
+          "fit": "contain"
         }
       ]
     }
@@ -100,6 +110,7 @@
     "src": "/assets/uploads/chambre-paisible-climatisation-et-confort-2.webp",
     "width": 392,
     "height": 392,
-    "alt": "Unité de climatisation dans une pièce de vie"
+    "alt": "Unité de climatisation dans une pièce de vie",
+    "fit": "contain"
   }
 }

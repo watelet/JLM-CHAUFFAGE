@@ -20,7 +20,12 @@
           "height": 351,
           "alt": "Vue rapprochée d’un échangeur de chaleur métallique",
           "caption": "Détail d’un échangeur de chaleur.",
-          "fit": "cover"
+          "fit": "contain",
+          "framing": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -72,6 +77,11 @@
     "height": 351,
     "alt": "Réglage de la température sur un écran de commande de chauffage",
     "caption": null,
-    "fit": "cover"
+    "fit": "cover",
+    "framing": {
+      "x": 55,
+      "y": 50,
+      "zoom": 1
+    }
   }
 }

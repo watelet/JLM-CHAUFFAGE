@@ -19,7 +19,12 @@
           "height": 651,
           "alt": "Vue rapprochée d’un brûleur de chaudière en fonctionnement",
           "caption": "Brûleur de chaudière gaz.",
-          "fit": "cover"
+          "fit": "contain",
+          "framing": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -58,7 +63,12 @@
           "height": 537,
           "alt": "Plusieurs chaudières raccordées dans une chaufferie",
           "caption": "Équipements de chauffage en chaufferie.",
-          "fit": "cover"
+          "fit": "contain",
+          "framing": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1
+          }
         }
       ]
     },
@@ -85,6 +95,12 @@
     "src": "/assets/chaudiere-murale.jpg",
     "width": 500,
     "height": 506,
-    "alt": "Chaudière murale"
+    "alt": "Chaudière murale",
+    "fit": "contain",
+    "framing": {
+      "x": 50,
+      "y": 50,
+      "zoom": 1
+    }
   }
 }
