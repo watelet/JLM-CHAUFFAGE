@@ -29,7 +29,8 @@
           "height": 1040,
           "alt": "Aérotherme suspendu en hauteur dans un bâtiment professionnel",
           "caption": "Aérotherme pour un local de grand volume.",
-          "fit": "contain"
+          "fit": "contain",
+          "revision": "b4077cdc-7b44-4211-bb0b-0c8563abe187"
         }
       ]
     },
