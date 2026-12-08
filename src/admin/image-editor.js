@@ -1,6 +1,7 @@
 import { normalizeFraming, framingStyle, imageFrameGeometry } from './image-framing.js';
 
 const SOURCE = /^\/assets\/(?:uploads\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(?:jpe?g|png|webp)$/i;
+const REVISION = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CONTEXTS = new Set(['homehero', 'homecard', 'pro', 'hero-legacy', 'hero', 'gallery', 'logo']);
 const plain = value => value?.toJS ? value.toJS() : value || {};
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value)));
@@ -20,6 +21,7 @@ export function imageValidation(value) {
   let message = '';
   if (!SOURCE.test(image.src || '') || image.src.includes('..')) message = 'Choisissez une image JPG, PNG ou WebP de la médiathèque du site.';
   else if (typeof image.alt !== 'string' || !image.alt.trim()) message = 'Décrivez l’image pour l’accessibilité et le référencement.';
+  else if (image.revision !== undefined && (typeof image.revision !== 'string' || !REVISION.test(image.revision))) message = 'La version de l’image est invalide. Sélectionnez à nouveau la photo.';
   else if (image.fit !== undefined && !['cover', 'contain'].includes(image.fit)) message = 'Choisissez « Remplir le cadre » ou « Image entière ».';
   else if (image.framing !== undefined && (!image.framing || typeof image.framing !== 'object' || Array.isArray(image.framing) || !['x','y','zoom'].every(key => typeof image.framing[key] === 'number' && Number.isFinite(image.framing[key])) || image.framing.x < 0 || image.framing.x > 100 || image.framing.y < 0 || image.framing.y > 100 || image.framing.zoom < 1 || image.framing.zoom > 3)) message = 'Le cadrage doit rester entre 0 et 100 %, avec un zoom de 1 à 3.';
   else if (image.href && (typeof image.href !== 'string' || !/^(?:\/(?!\/)[^\s]*|#[^\s]+|https:\/\/[^\s]+|mailto:[^\s]+|tel:[+0-9 ()-]+)$/.test(image.href))) message = 'Le lien doit utiliser une page du site, HTTPS, mailto: ou tel:.';
@@ -37,7 +39,7 @@ function displayUrl(asset) {
   return '';
 }
 
-export function registerImageEditor(CMS, h, {resolveAsset = (src,getAsset,field) => getAsset ? getAsset(src,field) : src, createClass = globalThis.createClass} = {}) {
+export function registerImageEditor(CMS, h, {resolveAsset = (src,getAsset,field) => getAsset ? getAsset(src,field) : src, createClass = globalThis.createClass, createRevision = () => globalThis.crypto.randomUUID()} = {}) {
   if (typeof createClass !== 'function') throw new Error('Le composant de cadrage nécessite createClass de Decap.');
   const NativeImage = CMS.getWidget('image')?.control;
   if (!NativeImage) throw new Error('Le sélecteur d’images natif est indisponible.');
@@ -53,6 +55,37 @@ export function registerImageEditor(CMS, h, {resolveAsset = (src,getAsset,field)
     change(patch) {
       if (this.props.isDisabled) return;
       this.props.onChange(updateImageValue(this.props.value,this.props.field,patch));
+    },
+    openMediaLibrary(options) {
+      if (this.props.isDisabled) return;
+      // Reopening starts a new selection, even if its path will be unchanged.
+      // Opening or cancelling alone never changes the entry.
+      this.mediaControlID = options?.controlID;
+      this.handledMediaInsertion = null;
+      return this.props.onOpenMediaLibrary(options);
+    },
+    selectImageSource(src, insertion) {
+      if (this.props.isDisabled) return;
+      if (insertion && this.handledMediaInsertion?.controlID === insertion.controlID && this.handledMediaInsertion.src === insertion.src) return;
+      // Set the guard before onChange: Redux can synchronously render the
+      // native control again before its insertion has been consumed.
+      if (insertion) this.handledMediaInsertion = insertion;
+      const patch = {src};
+      if (typeof src === 'string' && src) patch.revision = createRevision();
+      this.change(patch);
+    },
+    nativeSourceChange(src) {
+      const controlID = this.mediaControlID;
+      const pending = controlID && this.props.mediaPaths?.get(controlID);
+      this.selectImageSource(src,pending === src && src ? {controlID,src} : null);
+    },
+    consumeMediaInsertion(controlID) {
+      const src = this.props.mediaPaths?.get(controlID);
+      // Decap deliberately skips onChange when the selected path is equal.
+      // Record that confirmed selection in the entry so a binary replacement
+      // still enters the draft and triggers publication only after Publish.
+      if (typeof src === 'string' && src && src === this.currentImage().src) this.selectImageSource(src,{controlID,src});
+      return this.props.onRemoveInsertedMedia?.(controlID);
     },
     frameChange(patch) {
       const current = normalizeFraming(this.currentImage(),this.contextOptions());
@@ -113,7 +146,7 @@ export function registerImageEditor(CMS, h, {resolveAsset = (src,getAsset,field)
         return h('label',{className:'jlm-image-slider',key,htmlFor:forID+'-'+key},h('span',null,label,h('output',{htmlFor:forID+'-'+key},key==='zoom'?`${Math.round(framing[key]*100)} %`:`${Math.round(framing[key])} %`)),h('input',{id:forID+'-'+key,type:'range',min,max,step,value:framing[key],disabled:inactive,onChange:event=>this.frameChange({[key]:Number(event.target.value)}),'aria-valuetext':key==='zoom'?`${Math.round(framing[key]*100)} pour cent`:`${Math.round(framing[key])} pour cent`}));
       };
       return h('div',{className:'jlm-image-editor'},
-        h('div',{className:'jlm-image-native'},h(NativeImage,{...this.props,field:nativeField,value:image.src || '',getAsset:nativeGetAsset,onChange:value=>this.change({src:value}),forID:forID+'-source'})),
+        h('div',{className:'jlm-image-native'},h(NativeImage,{...this.props,field:nativeField,value:image.src || '',getAsset:nativeGetAsset,onChange:this.nativeSourceChange,onOpenMediaLibrary:this.openMediaLibrary,onRemoveInsertedMedia:this.consumeMediaInsertion,forID:forID+'-source'})),
         h('section',{className:'jlm-image-framing','aria-labelledby':forID+'-framing-title'},
           h('div',{className:'jlm-image-heading'},h('div',null,h('strong',{id:forID+'-framing-title'},'Ajuster l’image dans son cadre'),h('p',null,'Le fichier original reste intact. Le cadrage sera appliqué à la publication.'))),
           h('div',{className:'jlm-image-modes',role:'group','aria-label':'Présentation de l’image'},

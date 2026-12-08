@@ -109,6 +109,61 @@ test('seuls postPublish, le commit attendu, les données attendues et la page pu
   assert.equal(h.calls.filter(call => call.url.startsWith('https:')).length, 1);
 });
 
+test('une photo remplacée au même chemin attend sa révision publiée, son commit et le nouvel HTML', async () => {
+  const h = harness();
+  const previous = { hero: { image: { src: '/assets/uploads/photo.webp', alt: 'Installation conservée', revision: '11111111-1111-4111-8111-111111111111' } } };
+  const next = structuredClone(previous);
+  next.hero.image.revision = '22222222-2222-4222-8222-222222222222';
+  const oldHtml = '<img src="/assets/generated/photo-1111111111111111-640.webp" alt="Installation conservée">';
+  const newHtml = '<img src="/assets/generated/photo-2222222222222222-640.webp" alt="Installation conservée">';
+  const files = Object.fromEntries(PUBLIC_ROUTES.map(route => [route, hash(html)]));
+  const oldReceipt = await published({ commit: old, commits: [old], runId: '22', files: { ...files, '/': hash(oldHtml) } }, { [home]: previous });
+  const nextReceipt = await published({ files: { ...files, '/': hash(newHtml) } }, { [home]: next });
+  const item = entry(home, next);
+  assert.equal(previous.hero.image.src, next.hero.image.src);
+  assert.notEqual(await contentDigest(previous), await contentDigest(next));
+  h.state.receipt = oldReceipt;
+  h.state.page = oldHtml;
+  await h.monitor.refresh();
+
+  await h.handlers.prePublish({ entry: item });
+  const pending = () => JSON.parse(h.store.getItem(STORAGE_KEY)).pending;
+  const assertWaiting = message => {
+    assert.notEqual(h.monitor.view().state, 'published', message);
+    assert.equal(h.monitor.view().pendingCount, 1, message);
+    assert.equal(pending().length, 1, message);
+  };
+  assert.equal(pending()[0].expectedCommit, draft);
+  assert.equal(pending()[0].digest, await contentDigest(next));
+  h.state.receipt = nextReceipt;
+  h.state.page = newHtml;
+  await h.monitor.refresh();
+  assertWaiting('even a matching release cannot clear a request without postPublish');
+  assert.equal(pending()[0].publishConfirmed, false);
+
+  h.state.receipt = oldReceipt;
+  h.state.page = oldHtml;
+  await h.handlers.postPublish({ entry: item });
+  assertWaiting('the previous photo publication must not confirm the replacement');
+  assert.equal(pending()[0].publishConfirmed, true);
+  h.state.receipt = { ...nextReceipt, commits: [main, old] };
+  await h.monitor.refresh();
+  assertWaiting('matching data without the expected draft commit is insufficient');
+  h.state.receipt = { ...nextReceipt, contentDigests: { ...nextReceipt.contentDigests, [home]: await contentDigest(previous) } };
+  await h.monitor.refresh();
+  assertWaiting('matching ancestry with the previous image revision is insufficient');
+  h.state.receipt = nextReceipt;
+  await h.monitor.refresh();
+  assertWaiting('a cached page still pointing at the old binary must not confirm the release');
+  h.state.page = newHtml;
+  await h.monitor.refresh();
+  assert.equal(h.monitor.view().state, 'published');
+  assert.equal(h.monitor.view().pendingCount, 0);
+  assert.deepEqual(pending(), []);
+  assert.ok(h.calls.some(call => call.url === '/?publication-check=' + main));
+  assert.ok(h.calls.every(call => !call.options.method || call.options.method === 'GET'), 'the monitor never starts a publication');
+});
+
 test('un échec, un reçu absent, un délai prolongé et une panne réseau ne deviennent jamais verts', async () => {
   const h = harness(), item = entry(home, { title: 'En cours' });
   await h.handlers.prePublish({ entry: item }); await h.handlers.postPublish({ entry: item });

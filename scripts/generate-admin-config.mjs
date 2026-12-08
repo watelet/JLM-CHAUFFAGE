@@ -63,6 +63,7 @@ function imageFields(samples) {
     {label:'Légende',name:'caption',widget:'text',required:false},
     {label:'Présentation',name:'fit',widget:'select',required:false,options:[{label:'Image entière',value:'contain'},{label:'Remplir le cadre',value:'cover'}],hint:'« Image entière » conserve tout le visuel. Le fichier original n’est pas recadré.'},
     hiddenField('position'),
+    hiddenField('revision'),
     {label:'Cadrage visuel',name:'framing',widget:'object',required:false,fields:[
       {label:'Position horizontale',name:'x',widget:'number',value_type:'float',min:0,max:100},
       {label:'Position verticale',name:'y',widget:'number',value_type:'float',min:0,max:100},
