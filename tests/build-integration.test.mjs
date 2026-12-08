@@ -25,7 +25,7 @@ test('Construction publique isolée : activation explicite, médias optimisés e
     mkdir(join(project,'dist'),{recursive:true}),
     mkdir(join(project,'server/vendor/phpmailer/src'),{recursive:true})
   ]);
-  for (const name of ['build.mjs','prepare-media.mjs','generate-admin-config.mjs','deploy-content.mjs']) await cp(join(root,'scripts',name),join(project,'scripts',name));
+  for (const name of ['build.mjs','prepare-media.mjs','generate-admin-config.mjs','deploy-content.mjs','publication-receipt.mjs']) await cp(join(root,'scripts',name),join(project,'scripts',name));
   await cp(join(root,'docs/matrice-migration.json'),join(project,'docs/matrice-migration.json'));
   await writeFile(join(project,'package.json'),'\{"type":"module"}\n');
   await symlink(join(root,'node_modules'),join(project,'node_modules'),'dir');

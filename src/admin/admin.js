@@ -4,6 +4,31 @@
   const editorStatus = document.getElementById('editor-status');
   const statisticsLink = document.getElementById('statistics-link');
   const statisticsStatus = document.getElementById('statistics-status');
+  const publicationBar = document.getElementById('publication-status');
+  const publicationReady = publicationBar ? import('/admin/publication-status.js').then(({createPublicationMonitor}) => {
+    const label = document.getElementById('publication-status-label');
+    const detail = document.getElementById('publication-status-detail');
+    const retry = document.getElementById('publication-status-retry');
+    const monitor = createPublicationMonitor({onChange:view => {
+      label.textContent = view.label;
+      detail.textContent = view.detail;
+      publicationBar.dataset.state = view.state;
+      retry.hidden = !view.retry;
+    }});
+    retry.onclick = async () => {
+      retry.disabled = true;
+      try { await monitor.refresh(); }
+      finally { retry.disabled = false; }
+    };
+    const resize = () => document.documentElement.style.setProperty('--publication-status-height', `${publicationBar.getBoundingClientRect().height}px`);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(publicationBar);
+    resize();
+    monitor.start();
+    return monitor;
+  }).catch(() => {
+    document.getElementById('publication-status-detail').textContent = 'Le suivi de publication est indisponible. Rechargez la page pour réessayer.';
+    return null;
+  }) : Promise.resolve(null);
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
   async function fetchJson(url) {
@@ -55,8 +80,12 @@
         import('/admin/previews.js')
       ]);
       if(!window.CMS || !fr || !window.h) throw new Error('Le logiciel d’administration est incomplet.');
-      window.CMS.registerLocale('fr',fr);
+      const publicationMonitor = await publicationReady;
+      if (!publicationMonitor) throw new Error('Le suivi de publication est indisponible.');
+      const locale = {...fr,ui:{...fr.ui,toast:{...fr.ui.toast,entryPublished:'Modifications enregistrées. Mise en ligne en cours.'}}};
+      window.CMS.registerLocale('fr',locale);
       registerPreviews(window.CMS,window.h,config);
+      publicationMonitor.register(window.CMS,config);
       window.CMS.init({config:{...config,load_config_file:false}});
       await waitForEditor();
       document.body.classList.add('cms-open');

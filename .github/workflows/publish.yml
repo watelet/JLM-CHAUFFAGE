@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          # Include recent CMS draft commits in the verified publication receipt.
+          fetch-depth: 100
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

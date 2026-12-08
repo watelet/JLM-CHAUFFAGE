@@ -69,7 +69,8 @@ class FakeSftp {
     const publication = from.includes('/.publication-stage-') && !to.includes('/.publication-');
     if (publication && !rollback && this.options.failRename === to && !this.failedOnce) { this.failedOnce = true; throw Error('simulated dropped transfer'); }
     this.files.set(to, this.files.get(from)); this.files.delete(from);
-    this.events.push({ type: rollback ? 'rollback' : publication ? 'publish' : 'rename', from, to });
+    if (to.endsWith('/admin/publication-status.json')) (this.receipts ??= []).push(JSON.parse(this.files.get(to).toString()));
+    this.events.push({ type: to.endsWith('/admin/publication-status.json') ? 'receipt' : rollback ? 'rollback' : publication ? 'publish' : 'rename', from, to });
   }
   async delete(path) { path=this.transportPath(path,'delete'); this.files.delete(path); this.events.push({ type: 'delete', path }); }
 }
@@ -93,10 +94,43 @@ function fakeFetch(client, { heads = [commit], publicFailure = false, exposeStag
     return new Response(data || 'Not found', { status: data ? 200 : 404 });
   };
 }
-async function run(f, client, fetchOptions = {}, envChanges = {}, configChanges = {}) { return publishContent({ projectRoot: f.directory, config: {...config,...configChanges}, env: { ...env, ...envChanges }, clientFactory: async () => client, fetchImpl: fakeFetch(client, fetchOptions) }); }
+async function run(f, client, fetchOptions = {}, envChanges = {}, configChanges = {}) { return publishContent({ projectRoot: f.directory, config: {...config,...configChanges}, env: { ...env, ...envChanges }, clientFactory: async () => client, fetchImpl: fakeFetch(client, fetchOptions), receiptInputs:async()=>[{'src/content/home.json':'c'.repeat(64)},[commit]] }); }
 function assertPreviousPages(client) { for (const route of historicalRoutes) assert.deepEqual(client.files.get(publicDirectory + '/' + routeFile(route)), client.initial.get(publicDirectory + '/' + routeFile(route))); }
 function assertSensitiveUntouched(client) {
   for (const path of ['api/contact.php', '.htaccess', 'assets/ancienne-photo.jpg']) assert.deepEqual(client.files.get(publicDirectory + '/' + path), client.initial.get(publicDirectory + '/' + path));
+}
+const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+function observeTransport(client, { readDelay = () => 1, failGet, httpPending = () => 0 } = {}) {
+  const observed = { pendingReads: 0, maximumReads: 0, pendingWrites: 0, maximumWrites: 0, completedReads: [], firstMutationReads: null, violations: [] };
+  for (const method of ['exists', 'get']) {
+    const original = client[method].bind(client);
+    client[method] = async path => {
+      observed.pendingReads++; observed.maximumReads = Math.max(observed.maximumReads, observed.pendingReads);
+      try {
+        await delay(readDelay(method, path));
+        if (method === 'get' && path === failGet) throw Error('simulated inventory read failure');
+        return await original(path);
+      } finally { observed.pendingReads--; observed.completedReads.push({ method, path }); }
+    };
+  }
+  for (const method of ['mkdir', 'chmod', 'put', 'posixRename', 'delete', 'end']) {
+    const original = client[method].bind(client);
+    client[method] = async (...args) => {
+      if (observed.pendingReads || httpPending()) observed.violations.push({ method, reads: observed.pendingReads, http: httpPending() });
+      observed.firstMutationReads ??= [...observed.completedReads];
+      observed.pendingWrites++; observed.maximumWrites = Math.max(observed.maximumWrites, observed.pendingWrites);
+      try { await delay(1); return await original(...args); }
+      finally { observed.pendingWrites--; }
+    };
+  }
+  return observed;
+}
+function installRemoteRelease(client, files) {
+  for (const file of files) {
+    const path = publicDirectory + '/' + file.path;
+    client.files.set(path, Buffer.from(file.data));
+    for (let parent = dirname(path); parent.startsWith(publicDirectory); parent = dirname(parent)) client.directories.add(parent);
+  }
 }
 
 test('La publication reste désactivée sans configuration et sans empreinte SSH vérifiée', () => {
@@ -228,6 +262,12 @@ test('Les ressources sont publiées avant les pages, avec sauvegarde et vérific
     assert.equal(client.events.filter(event => event.type === 'delete').length, 0);
     assertSensitiveUntouched(client);
     assert.equal(report.formReceipt, 'manual_verification_required');
+    assert.deepEqual(client.receipts.map(receipt=>receipt.state), ['publishing','published']);
+    assert.equal(client.receipts[0].contentDigests, undefined);
+    const receipt=client.receipts.at(-1);
+    assert.equal(receipt.commit,commit);
+    assert.deepEqual(receipt.commits,[commit]);
+    assert.equal(receipt.files['/'],createHash('sha256').update(client.files.get(publicDirectory+'/index.html')).digest('hex'));
   } finally { await f.cleanup(); }
 });
 
@@ -256,7 +296,40 @@ test('Un contrôle public incorrect déclenche le retour aux pages sauvegardées
   try {
     const report = await run(f, client, { publicFailure: true });
     assert.equal(report.error, 'PUBLIC_PAGE_MISMATCH'); assert.equal(report.rollback.complete, true); assertPreviousPages(client); assertSensitiveUntouched(client);
+    assert.deepEqual(client.receipts.map(receipt=>receipt.state),['publishing','failed']);
+    assert.equal(client.receipts.at(-1).files,undefined);
+    assert.equal(client.receipts.at(-1).reason,'PUBLICATION_FAILED');
   } finally { await f.cleanup(); }
+});
+
+test('Un reçu de réussite ne peut pas être embarqué dans les fichiers à publier',async()=>{
+  assert.equal(allowedPublicFile('admin/publication-status.json'),false);
+  const f=await fixture();
+  try{
+    await f.put('admin/publication-status.json',JSON.stringify({state:'published'}));
+    await assert.rejects(collectRelease(f.directory),/UNEXPECTED_PUBLIC_FILE/);
+  }finally{await f.cleanup();}
+});
+
+test('Une confirmation du reçu perdue après audit ne restaure pas le site derrière un reçu vert',async()=>{
+  const f=await fixture(),client=new FakeSftp();
+  try{
+    const baseFetch=fakeFetch(client);
+    const fetchImpl=async address=>{
+      const url=new URL(address);
+      if(url.pathname==='/admin/publication-status.json' && client.receipts?.at(-1)?.state==='published') throw new Error('receipt response lost');
+      return baseFetch(address);
+    };
+    const report=await publishContent({projectRoot:f.directory,config,env,clientFactory:async()=>client,fetchImpl,receiptInputs:async()=>[{'src/content/home.json':'c'.repeat(64)},[commit]]});
+    assert.equal(report.status,'published');
+    assert.equal(report.receiptStatusUnavailable,true);
+    assert.equal(report.rollback,null);
+    assert.equal(client.events.some(event=>event.type==='rollback'),false);
+    const receipt=client.receipts.at(-1);
+    assert.equal(receipt.state,'published');
+    assert.equal(receipt.files['/'],createHash('sha256').update(client.files.get(publicDirectory+'/index.html')).digest('hex'));
+    assertSensitiveUntouched(client);
+  }finally{await f.cleanup();}
 });
 
 test('Une version devenue dépassée pendant le transfert ne remplace aucun contenu public', async () => {
@@ -350,4 +423,116 @@ test('Les sentinelles du site refusent une mauvaise racine avant toute écriture
     assert.equal(report.status,'published');
     assert.equal(client.files.get(publicDirectory+'/build-info.json').toString(),JSON.stringify({mode:'production',routes:historicalRoutes}));
   }finally{await f.cleanup();}
+});
+
+test('L’inventaire borne les lectures à huit, compare tous les contenus et termine avant toute écriture', async () => {
+  const f = await fixture(), client = new FakeSftp();
+  try {
+    for (let index = 0; index < 24; index++) await f.put(`assets/test-${String(index).padStart(2, '0')}.js`, `new content ${index}`);
+    const files = await collectRelease(f.directory);
+    installRemoteRelease(client, files);
+    const changedPath = publicDirectory + '/assets/test-04.js';
+    const changedFile = files.find(file => file.path === 'assets/test-04.js');
+    client.files.set(changedPath, Buffer.from('old content 4'));
+    assert.equal(client.files.get(changedPath).length, changedFile.bytes, 'equal sizes must not bypass content hashing');
+    const observed = observeTransport(client);
+    const report = await run(f, client);
+    assert.equal(report.status, 'published'); assert.equal(report.changed, 1);
+    assert.ok(observed.maximumReads > 1); assert.ok(observed.maximumReads <= 8);
+    assert.equal(observed.pendingReads, 0); assert.equal(observed.maximumWrites, 1); assert.deepEqual(observed.violations, []);
+    for (const file of files) assert.ok(observed.firstMutationReads.some(read => read.method === 'get' && read.path === publicDirectory + '/' + file.path), file.path);
+    for (const directory of ['assets', 'assets/generated', 'admin', 'admin/vendor']) {
+      assert.equal(client.transportCalls.filter(call => call.method === 'exists' && call.path === publicDirectory + '/' + directory).length, 1, directory);
+    }
+    for (let index = 0; index < 24; index++) {
+      if (index === 4) continue;
+      const path = publicDirectory + `/assets/test-${String(index).padStart(2, '0')}.js`;
+      assert.equal(client.transportCalls.filter(call => call.method === 'get' && call.path === path).length, 1, 'every unchanged asset is read and hashed');
+    }
+    assert.deepEqual(client.events.filter(event => event.type === 'publish').map(event => event.to), [changedPath]);
+    assert.deepEqual(client.files.get(changedPath), changedFile.data);
+
+    // A validated directory from the previous connection must not be trusted
+    // after a subsequent run encounters a link at the same path.
+    client.links.add(publicDirectory + '/admin/vendor');
+    const mutationCount = client.events.filter(event => ['put', 'mkdir', 'chmod', 'publish'].includes(event.type)).length;
+    const second = await run(f, client, {}, { GITHUB_RUN_ATTEMPT: '2' });
+    assert.equal(second.error, 'REMOTE_DIRECTORY_NOT_SAFE'); assert.equal(second.phase, 'inventory');
+    assert.equal(client.events.filter(event => ['put', 'mkdir', 'chmod', 'publish'].includes(event.type)).length, mutationCount);
+  } finally { await f.cleanup(); }
+});
+
+test('Une erreur de lecture arrête la file et attend les lectures en vol avant de fermer sans écrire', async () => {
+  const f = await fixture(), client = new FakeSftp();
+  try {
+    for (let index = 0; index < 24; index++) await f.put(`assets/a-${String(index).padStart(2, '0')}.js`, `content ${index}`);
+    const files = await collectRelease(f.directory); installRemoteRelease(client, files);
+    const failGet = publicDirectory + '/assets/a-00.js';
+    const observed = observeTransport(client, { failGet, readDelay: (method, path) => method === 'get' && path.includes('/assets/a-') ? path === failGet ? 1 : 15 : 1 });
+    const report = await run(f, client);
+    assert.equal(report.status, 'failed'); assert.equal(report.phase, 'inventory');
+    assert.equal(report.error, 'PUBLICATION_OPERATION_FAILED'); assert.equal(report.rollback, null);
+    assert.ok(observed.maximumReads > 1); assert.ok(observed.maximumReads <= 8);
+    assert.equal(observed.pendingReads, 0); assert.deepEqual(observed.violations, []);
+    const assetReads = observed.completedReads.filter(read => read.method === 'get' && read.path.includes('/assets/a-'));
+    assert.ok(assetReads.length > 1 && assetReads.length <= 8, 'only already-started workers finish after the failure');
+    assert.equal(client.events.some(event => ['put', 'mkdir', 'chmod', 'publish', 'rollback'].includes(event.type)), false);
+    assert.equal(client.events.at(-1).type, 'end');
+    const countAtReturn = observed.completedReads.length;
+    await delay(20); assert.equal(observed.completedReads.length, countAtReturn, 'no late read survives connection teardown');
+  } finally { await f.cleanup(); }
+});
+
+test('Les dossiers imbriqués symboliques sont refusés avant la lecture des fichiers et avant toute création', async () => {
+  const f = await fixture(), client = new FakeSftp();
+  try {
+    for (let index = 0; index < 12; index++) await f.put(`assets/linked/nested/image-${index}.webp`, 'photo');
+    client.links.add(publicDirectory + '/assets/linked');
+    const observed = observeTransport(client);
+    const report = await run(f, client);
+    assert.equal(report.error, 'REMOTE_DIRECTORY_NOT_SAFE'); assert.equal(report.phase, 'inventory');
+    assert.equal(client.transportCalls.filter(call => call.method === 'exists' && call.path === publicDirectory + '/assets/linked').length, 1);
+    assert.equal(client.transportCalls.some(call => call.path.startsWith(publicDirectory + '/assets/linked/')), false);
+    assert.equal(client.events.some(event => ['put', 'mkdir', 'chmod', 'publish'].includes(event.type)), false);
+    assert.deepEqual(observed.violations, []); assert.equal(observed.pendingReads, 0);
+  } finally { await f.cleanup(); }
+});
+
+test('Les lectures HTTP restent bornées à six et se terminent avant un éventuel retour aux sauvegardes', async () => {
+  const f = await fixture();
+  try {
+    for (const failurePath of [null, '/contact', '/assets/styles.css']) {
+      const client = new FakeSftp();
+      let pending = 0, maximum = 0;
+      const observed = observeTransport(client, { httpPending: () => pending });
+      const baseFetch = fakeFetch(client);
+      const fetchImpl = async address => {
+        const url = new URL(address);
+        const response = await baseFetch(address);
+        if (url.hostname === 'api.github.com') return response;
+        pending++; maximum = Math.max(maximum, pending);
+        return {
+          status: response.status, headers: response.headers,
+          arrayBuffer: async () => {
+            try {
+              await delay(url.pathname === failurePath ? 1 : 10);
+              return url.pathname === failurePath ? Buffer.from('invalid public bytes') : await response.arrayBuffer();
+            } finally { pending--; }
+          },
+        };
+      };
+      const report = await publishContent({ projectRoot: f.directory, config, env, clientFactory: async () => client, fetchImpl, receiptInputs:async()=>[{'src/content/home.json':'c'.repeat(64)},[commit]] });
+      assert.ok(maximum > 1 && maximum <= 6); assert.equal(pending, 0); assert.deepEqual(observed.violations, []);
+      assert.equal(observed.maximumWrites, 1);
+      if (failurePath) {
+        assert.equal(report.error, failurePath === '/contact' ? 'PUBLIC_PAGE_MISMATCH' : 'PUBLIC_RESOURCE_MISMATCH');
+        assert.equal(report.rollback.complete, true); assertPreviousPages(client); assertSensitiveUntouched(client);
+      } else {
+        assert.equal(report.status, 'published');
+        assert.deepEqual(report.checks.slice(0, historicalRoutes.length).map(check => check.path), historicalRoutes, 'report order must not depend on response latency');
+        assert.ok(report.checks.some(check => check.path === '/assets/generated/photo.webp'));
+        assert.equal(report.checks.at(-1).status, 404);
+      }
+    }
+  } finally { await f.cleanup(); }
 });

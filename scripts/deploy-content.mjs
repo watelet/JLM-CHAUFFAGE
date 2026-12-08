@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
 import { readFile, readdir, lstat, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname, posix, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { editorialDigests, publicationHistory, makePublicationReceipt } from './publication-receipt.mjs';
 
 export const repository = 'watelet/JLM-CHAUFFAGE';
 export const publicOrigin = 'https://www.jlm-chauffage.com';
@@ -21,11 +22,28 @@ const adminSecurityRules = Buffer.from(`Options -Indexes
 const staticExtensions = new Set(['.html', '.css', '.js', '.mjs', '.json', '.yml', '.yaml', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.woff', '.woff2', '.ttf', '.otf', '.wasm', '.map', '.txt', '.md', '.webmanifest']);
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const fail = code => { throw new PublicationError(code); };
+const sftpReadConcurrency = 8, httpReadConcurrency = 6;
 export class PublicationError extends Error {
   constructor(code) { super(code); this.name = 'PublicationError'; this.code = code; }
 }
 function validCommit(value) { return /^[0-9a-f]{40}$/i.test(value || ''); }
 function entityDecode(value) { return value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
+
+/** Stop scheduling on failure, but drain every started read before returning. */
+async function mapReads(items, concurrency, read) {
+  const results = new Array(items.length);
+  let next = 0, failure;
+  const worker = async () => {
+    while (!failure && next < items.length) {
+      const index = next++;
+      try { results[index] = await read(items[index], index); }
+      catch (error) { failure ??= { error }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+  if (failure) throw failure.error;
+  return results;
+}
 
 export function validateConfig(config) {
   if (config?.enabled !== true) fail('PUBLICATION_NOT_ACTIVATED');
@@ -148,6 +166,8 @@ function safeRelative(path) {
   return typeof path === 'string' && !path.includes('\\') && posix.normalize(path) === path && !path.startsWith('/') && path.split('/').every(part => /^[a-zA-Z0-9_@+.-]+$/.test(part) && !part.startsWith('.'));
 }
 export function allowedPublicFile(path) {
+  // This proof is created only after the actual HTTP audit, never by a build.
+  if (path === 'admin/publication-status.json') return false;
   if (path === 'admin/.htaccess') return true;
   if (!safeRelative(path)) return false;
   if (['robots.txt', 'sitemap.xml', '404.html', ...historicalRoutes.map(pageFile)].includes(path)) return true;
@@ -196,14 +216,14 @@ async function readRemote(client, path) {
 /** Read-only identity checks finish before any staging/backup directory is made. */
 export async function assertExistingPublicSite(client) {
   if (await client.exists(publicDirectory) !== 'd') fail('PUBLIC_DIRECTORY_NOT_FOUND');
-  for (const route of historicalRoutes) {
+  await mapReads(historicalRoutes, sftpReadConcurrency, async route => {
     const path = publicDirectory + '/' + pageFile(route);
     if (await client.exists(path) !== '-') fail('PUBLIC_SITE_SENTINEL_MISSING');
     const html = (await readRemote(client, path)).toString('utf8');
     if (!html.includes(`<link rel="canonical" href="${publicOrigin + route}">`)
         || !html.includes('<meta name="robots" content="index, follow">')
         || html.includes('Version de travail')) fail('PUBLIC_SITE_SENTINEL_MISMATCH');
-  }
+  });
   // Earlier full installations may retain this non-sensitive build receipt.
   // Content-only releases never require or replace it.
   const receiptPath = publicDirectory + '/build-info.json';
@@ -218,19 +238,35 @@ export async function assertExistingPublicSite(client) {
   }
 }
 
-async function ensureDirectory(client, directory, mode = 0o755) {
-  if (!directory.startsWith(publicDirectory + '/') && directory !== publicDirectory) fail('REMOTE_PATH_NOT_ALLOWED');
+/** Cache only within this connection/run; shared promises also deduplicate checks. */
+function inspectDirectory(client, directory, directories) {
+  sftpPathFor(directory);
+  if (!directories.has(directory)) {
+    const inspection = (async () => {
+      if (directory !== publicDirectory && !await inspectDirectory(client, posix.dirname(directory), directories)) return false;
+      const type = await client.exists(directory);
+      if (type !== false && type !== 'd') fail('REMOTE_DIRECTORY_NOT_SAFE');
+      return type === 'd';
+    })();
+    directories.set(directory, inspection);
+  }
+  return directories.get(directory);
+}
+async function ensureDirectory(client, directory, mode = 0o755, directories = new Map()) {
+  sftpPathFor(directory);
+  if (!await inspectDirectory(client, publicDirectory, directories)) fail('PUBLIC_DIRECTORY_NOT_FOUND');
   const relative = directory.slice(publicDirectory.length).replace(/^\//, '');
   let current = publicDirectory;
   for (const component of relative.split('/').filter(Boolean)) {
     current += '/' + component;
-    const type = await client.exists(current);
-    if (type === false) { await client.mkdir(current, false); await client.chmod(current, mode); }
-    else if (type !== 'd') fail('REMOTE_DIRECTORY_NOT_SAFE');
+    if (!await inspectDirectory(client, current, directories)) {
+      await client.mkdir(current, false); await client.chmod(current, mode);
+      directories.set(current, Promise.resolve(true));
+    }
   }
 }
-async function putVerified(client, data, destination, mode = 0o644) {
-  await ensureDirectory(client, posix.dirname(destination));
+async function putVerified(client, data, destination, mode = 0o644, directories = new Map()) {
+  await ensureDirectory(client, posix.dirname(destination), 0o755, directories);
   await client.put(data, destination);
   await client.chmod(destination, mode);
   if (sha256(await readRemote(client, destination)) !== sha256(data)) fail('UPLOAD_HASH_MISMATCH');
@@ -274,13 +310,16 @@ function localReferences(html) {
 export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
   const byPath = new Map(files.map(file => [file.path, file]));
   const htmlByRoute = new Map(), assets = new Set(), checks = [];
-  for (const route of historicalRoutes) {
+  const pages = await mapReads(historicalRoutes, httpReadConcurrency, async route => {
     const response = await publicGet(route, fetchImpl, commit);
     const body = Buffer.from(await response.arrayBuffer()), expected = byPath.get(pageFile(route));
     if (response.status !== 200 || sha256(body) !== expected.sha256) fail('PUBLIC_PAGE_MISMATCH');
     const html = body.toString();
     if (!html.includes(`<link rel="canonical" href="${publicOrigin + route}">`) || !html.includes('<meta name="robots" content="index, follow">') || /noindex/i.test(response.headers.get('x-robots-tag') || '')) fail('PUBLIC_SEO_MISMATCH');
-    htmlByRoute.set(route, html); checks.push({ path: route, status: 200, sha256: expected.sha256 });
+    return { route, html, check: { path: route, status: 200, sha256: expected.sha256 } };
+  });
+  for (const { route, html, check } of pages) {
+    htmlByRoute.set(route, html); checks.push(check);
   }
   for (const [route, html] of htmlByRoute) {
     for (const reference of localReferences(html)) {
@@ -290,20 +329,21 @@ export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
       if (address.hash && !htmlByRoute.get(address.pathname).includes(`id="${decodeURIComponent(address.hash.slice(1))}"`)) fail('PUBLIC_ANCHOR_MISSING');
     }
   }
-  for (const path of ['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...assets]) {
+  const resources = await mapReads(['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...assets], httpReadConcurrency, async path => {
     const expected = byPath.get(path);
     if (!expected) fail('PUBLIC_RESOURCE_NOT_IN_MANIFEST');
     const response = await publicGet('/' + path, fetchImpl, commit);
     const body = Buffer.from(await response.arrayBuffer());
     if (response.status !== 200 || sha256(body) !== expected.sha256) fail('PUBLIC_RESOURCE_MISMATCH');
-    checks.push({ path: '/' + path, status: 200, sha256: expected.sha256 });
-  }
+    return { path: '/' + path, status: 200, sha256: expected.sha256 };
+  });
+  checks.push(...resources);
   const missing = await publicGet('/verification-publication-' + commit.slice(0, 12), fetchImpl, commit);
   if (missing.status !== 404 || sha256(Buffer.from(await missing.arrayBuffer())) !== byPath.get('404.html').sha256) fail('PUBLIC_404_MISMATCH');
   checks.push({ path: 'verification-404', status: 404 });
   return checks;
 }
-async function rollback(client, attempted, backupDirectory, stageDirectory) {
+async function rollback(client, attempted, backupDirectory, stageDirectory, directories) {
   const failed = [];
   for (const file of [...attempted].reverse()) {
     try {
@@ -312,7 +352,7 @@ async function rollback(client, attempted, backupDirectory, stageDirectory) {
         const source = backupDirectory + '/' + file.path;
         if (sha256(await readRemote(client, source)) !== sha256(file.previous)) fail('BACKUP_HASH_MISMATCH');
         const temporary = stageDirectory + '/rollback/' + file.path;
-        await putVerified(client, file.previous, temporary);
+        await putVerified(client, file.previous, temporary, 0o644, directories);
         await client.posixRename(temporary, target);
         if (sha256(await readRemote(client, target)) !== sha256(file.previous)) fail('ROLLBACK_HASH_MISMATCH');
       } else if (!file.path.startsWith('assets/')) {
@@ -325,49 +365,84 @@ async function rollback(client, attempted, backupDirectory, stageDirectory) {
 }
 
 /** No SFTP call occurs before all release, target, key and main-branch guards pass. */
-export async function publishContent({ projectRoot = root, env = process.env, config, clientFactory, fetchImpl = fetch } = {}) {
+export async function publishContent({ projectRoot = root, env = process.env, config, clientFactory, fetchImpl = fetch, receiptInputs } = {}) {
   config ??= JSON.parse(await readFile(resolve(projectRoot, 'config/publication.json'), 'utf8'));
   validateConfig(config); validateContext(env);
   const options = connectionOptions(env);
   const files = await collectRelease(projectRoot);
   const report = { commit: env.GITHUB_SHA, publicDirectory, sftpRoot: config.sftpRoot ?? publicDirectory, status: 'pending', files: files.length, changed: 0, phase: 'preflight', checks: [], rollback: null, formReceipt: 'manual_verification_required' };
   if (!await canPublishCommit(env, fetchImpl, projectRoot)) return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS' };
+  const [contentDigests, commits] = receiptInputs
+    ? await receiptInputs()
+    : await Promise.all([editorialDigests(projectRoot), publicationHistory(projectRoot, env.GITHUB_SHA)]);
+  const startedAt = new Date().toISOString();
   const suffix = `${env.GITHUB_SHA.slice(0, 12)}-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT || '1'}`;
   const stageDirectory = `${publicDirectory}/.publication-stage-${suffix}`;
   const backupDirectory = `${publicDirectory}/.publication-backup-${suffix}`;
   const createClient = clientFactory || (async () => { const { default: SftpClient } = await import('ssh2-sftp-client'); return new SftpClient('jlm-publication'); });
   const client = scopedSftpClient(await createClient(), config.sftpRoot ?? publicDirectory);
+  const directories = new Map();
   const attempted = [];
-  let connected = false;
+  let connected = false, receiptReady = false;
+  const receiptPath = publicDirectory + '/admin/publication-status.json';
+  const publishReceipt = async (state, reason) => {
+    const type = await client.exists(receiptPath);
+    if (type !== false && type !== '-') fail('PUBLICATION_RECEIPT_NOT_REGULAR');
+    const publicFiles = Object.fromEntries(historicalRoutes.map(route => {
+      const file = files.find(item => item.path === pageFile(route));
+      return [route, file.sha256];
+    }));
+    const receipt = makePublicationReceipt({env, state, startedAt, contentDigests, files:publicFiles, commits, reason});
+    const data = Buffer.from(JSON.stringify(receipt) + '\n');
+    const temporary = stageDirectory + '/publication-status.json';
+    await putVerified(client, data, temporary, 0o644, directories);
+    await ensureDirectory(client, posix.dirname(receiptPath), 0o755, directories);
+    await client.posixRename(temporary, receiptPath);
+    const response = await publicGet('/admin/publication-status.json', fetchImpl, env.GITHUB_SHA);
+    if (response.status !== 200 || sha256(Buffer.from(await response.arrayBuffer())) !== sha256(data)) fail('PUBLICATION_RECEIPT_NOT_VISIBLE');
+  };
   try {
     await client.connect(options); connected = true;
     report.phase = 'identify-target';
     await assertExistingPublicSite(client);
-    report.phase = 'prepare';
-    await protectDirectory(client, stageDirectory, fetchImpl, env.GITHUB_SHA);
-    await protectDirectory(client, backupDirectory, fetchImpl, env.GITHUB_SHA);
-    await checkAtomicReplacement(client, stageDirectory);
-    const changed = [];
-    for (const file of files) {
+    directories.set(publicDirectory, Promise.resolve(true));
+    report.phase = 'inventory';
+    const inventory = await mapReads(files, sftpReadConcurrency, async file => {
       const target = publicDirectory + '/' + file.path;
-      await ensureDirectory(client, posix.dirname(target));
-      const type = await client.exists(target);
+      // Inventory never creates a directory or writes a file. Missing parents
+      // are created sequentially only after every read and backup has finished.
+      const parentExists = await inspectDirectory(client, posix.dirname(target), directories);
+      const type = parentExists ? await client.exists(target) : false;
       if (type !== false && type !== '-') fail('REMOTE_TARGET_NOT_SAFE');
       const previous = type === false ? null : await readRemote(client, target);
-      if (previous !== null && sha256(previous) === file.sha256) continue;
+      if (previous !== null && sha256(previous) === file.sha256) return null;
       if (historicalRoutes.map(pageFile).includes(file.path) && previous === null) fail('HISTORICAL_PAGE_MISSING');
-      changed.push({ ...file, previous });
-    }
+      return { ...file, previous };
+    });
+    // mapReads preserves release order regardless of individual read latency.
+    const changed = inventory.filter(Boolean);
     report.changed = changed.length;
+    report.phase = 'prepare';
+    await protectDirectory(client, stageDirectory, fetchImpl, env.GITHUB_SHA);
+    directories.set(stageDirectory, Promise.resolve(true));
+    await protectDirectory(client, backupDirectory, fetchImpl, env.GITHUB_SHA);
+    directories.set(backupDirectory, Promise.resolve(true));
+    await checkAtomicReplacement(client, stageDirectory);
+    receiptReady = true;
+    await publishReceipt('publishing');
     report.phase = 'stage';
-    for (const file of changed) await putVerified(client, file.data, stageDirectory + '/' + file.path);
+    for (const file of changed) await putVerified(client, file.data, stageDirectory + '/' + file.path, 0o644, directories);
     const manifest = Buffer.from(JSON.stringify({ commit: env.GITHUB_SHA, files: files.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 })) }, null, 2));
-    await putVerified(client, manifest, stageDirectory + '/manifest.json', 0o600);
-    for (const file of changed) if (file.previous !== null) await putVerified(client, file.previous, backupDirectory + '/' + file.path, 0o600);
-    await putVerified(client, Buffer.from(JSON.stringify({ commit: env.GITHUB_SHA, files: changed.map(file => ({ path: file.path, existed: file.previous !== null, sha256: file.previous === null ? null : sha256(file.previous) })) }, null, 2)), backupDirectory + '/manifest.json', 0o600);
-    if (!await canPublishCommit(env, fetchImpl, projectRoot)) return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS', stageDirectory, backupDirectory };
+    await putVerified(client, manifest, stageDirectory + '/manifest.json', 0o600, directories);
+    for (const file of changed) if (file.previous !== null) await putVerified(client, file.previous, backupDirectory + '/' + file.path, 0o600, directories);
+    await putVerified(client, Buffer.from(JSON.stringify({ commit: env.GITHUB_SHA, files: changed.map(file => ({ path: file.path, existed: file.previous !== null, sha256: file.previous === null ? null : sha256(file.previous) })) }, null, 2)), backupDirectory + '/manifest.json', 0o600, directories);
+    if (!await canPublishCommit(env, fetchImpl, projectRoot)) {
+      await publishReceipt('superseded', 'NEWER_PUBLICATION_INPUTS');
+      return { ...report, status: 'skipped', reason: 'NEWER_PUBLICATION_INPUTS', stageDirectory, backupDirectory };
+    }
     report.phase = 'publish';
     for (const file of changed) {
+      await ensureDirectory(client, posix.dirname(publicDirectory + '/' + file.path), 0o755, directories);
       attempted.push(file); // Also covers a lost acknowledgement after a successful rename.
       await client.posixRename(stageDirectory + '/' + file.path, publicDirectory + '/' + file.path);
       if (sha256(await readRemote(client, publicDirectory + '/' + file.path)) !== file.sha256) fail('PUBLISHED_HASH_MISMATCH');
@@ -375,11 +450,19 @@ export async function publishContent({ projectRoot = root, env = process.env, co
     report.phase = 'verify';
     report.checks = await auditPublicRelease(files, env.GITHUB_SHA, fetchImpl);
     report.status = 'published'; report.phase = 'complete';
+    // Content is already publicly verified. A lost receipt acknowledgement must
+    // not roll it back and leave a success receipt describing restored pages.
+    try { await publishReceipt('published'); }
+    catch { report.receiptStatusUnavailable = true; }
     report.stageDirectory = stageDirectory; report.backupDirectory = backupDirectory;
     return report;
   } catch (error) {
     report.status = 'failed'; report.error = error instanceof PublicationError ? error.code : 'PUBLICATION_OPERATION_FAILED';
-    if (attempted.length) report.rollback = await rollback(client, attempted, backupDirectory, stageDirectory);
+    if (attempted.length) report.rollback = await rollback(client, attempted, backupDirectory, stageDirectory, directories);
+    if (receiptReady) {
+      try { await publishReceipt('failed', report.rollback?.complete === false ? 'ROLLBACK_INCOMPLETE' : 'PUBLICATION_FAILED'); }
+      catch { report.receiptStatusUnavailable = true; }
+    }
     report.stageDirectory = stageDirectory; report.backupDirectory = backupDirectory;
     return report;
   } finally {
@@ -393,7 +476,7 @@ export async function main() {
   const reportDirectory = resolve(root, '.local/publication');
   await mkdir(reportDirectory, { recursive: true, mode: 0o700 });
   await writeFile(resolve(reportDirectory, 'report.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
-  console.log(JSON.stringify({ commit: report.commit, status: report.status, reason: report.reason, phase: report.phase, files: report.files, changed: report.changed, checks: report.checks?.length || 0, error: report.error, rollbackComplete: report.rollback?.complete }));
+  console.log(JSON.stringify({ commit: report.commit, status: report.status, reason: report.reason, phase: report.phase, files: report.files, changed: report.changed, checks: report.checks?.length || 0, error: report.error, rollbackComplete: report.rollback?.complete, receiptStatusUnavailable:report.receiptStatusUnavailable === true }));
   if (report.status === 'failed') process.exitCode = 1;
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await main();

@@ -47,5 +47,13 @@
     <footer class="admin-footer"><span>JLM Chauffage · Administration du site</span><a href="https://github.com/watelet/JLM-CHAUFFAGE/commits/main" target="_blank" rel="noopener noreferrer">Historique des publications sur GitHub <span aria-hidden="true">↗</span></a></footer>
   </div>
   <div id="nc-root"></div>
+  <aside class="publication-status" id="publication-status" data-state="waiting" aria-label="État de la mise en ligne">
+    <span class="publication-indicator" aria-hidden="true"></span>
+    <div class="publication-status-copy">
+      <strong id="publication-status-label" role="status" aria-live="polite" aria-atomic="true">Vérification en attente</strong>
+      <p id="publication-status-detail">Lecture de la dernière confirmation de mise en ligne…</p>
+    </div>
+    <button type="button" id="publication-status-retry">Vérifier à nouveau</button>
+  </aside>
 </body>
 </html>
