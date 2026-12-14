@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { normalizeFraming, framingStyle, imageFrameGeometry } from '../src/admin/image-framing.js';
 import { registerPreviews } from '../src/admin/previews.js';
-import { home, service, homeContent, siteContent, priority } from '../src/site.mjs';
+import { home, service, homeContent, siteContent, priority, esc } from '../src/site.mjs';
+import { usePreparedMedia } from './helpers/render-media.mjs';
+
+usePreparedMedia();
 
 const h = (type, props, ...children) => ({ type, props: props || {}, children });
 function nodes(tree) {
@@ -62,14 +65,16 @@ test('les miniatures utilisent les proportions du cadre réel pour ordinateur et
   assert.equal(imageFrameGeometry('hero',{frameWidth:350,image:natural}).ratio,4/3,'contain keeps the hero frame fixed');
 });
 
-test('les dix emplacements photo et logo de l’accueil respectent contain et le cadrage explicite', () => {
+test('tous les emplacements photo et logo de l’accueil respectent contain et le cadrage explicite', () => {
   const oldHome=structuredClone(homeContent),oldSite=structuredClone(siteContent);
   try {
+    // Two logos, the hero, the professional photo and the editable lists.
+    const expectedImages = 4 + homeContent.services.cards.length + (homeContent.gallery?.images?.length || 0);
     for (const fit of ['contain','cover']) {
       editImages(homeContent,image=>Object.assign(image,{fit,framing:{x:23,y:71,zoom:2}}));
       editImages(siteContent.brand,image=>Object.assign(image,{fit,framing:{x:23,y:71,zoom:2}}));
       const html=home(false), images=[...html.matchAll(/<img\b[^>]*>/g)].map(match=>match[0]);
-      assert.equal(images.length,10);
+      assert.equal(images.length,expectedImages);
       for (const img of images) {
         assert.ok(img.includes(`object-fit:${fit}`),img);
         assert.ok(img.includes('object-position:23% 71%'),img);
@@ -95,7 +100,7 @@ test('le rendu public laisse les positions CSS historiques actives et cadre les 
   const rendered=service(page,false);
   assert.match(rendered,/<div class="legacy-hero-frame"><img[^>]+object-position:10% 80%[^>]+transform:scale\(1.75\)/);
   assert.ok(rendered.includes('<link rel="canonical" href="https://www.jlm-chauffage.com/climatisation">'));
-  assert.ok(rendered.includes(`<title>${page.title}</title>`));
+  assert.ok(rendered.includes(`<title>${esc(page.title)}</title>`));
 });
 
 test('l’aperçu partage le même cadrage et résout les médias sans altérer leur URL éditoriale', () => {
@@ -104,6 +109,11 @@ test('l’aperçu partage le même cadrage et résout les médias sans altérer 
   const config={collections:[{files:[{name:'accueil'},{name:'climatisation'}]}]};
   registerPreviews(CMS,h,config,{resolveAsset:(src,getAsset)=>{resolutions.push(src);return getAsset(src);}});
   const data=structuredClone(homeContent);
+  // This preview test exercises the gallery explicitly, even when the editor
+  // has legitimately removed every photo from the current homepage gallery.
+  data.gallery={title:'Galerie témoin',intro:'',images:[{
+    src:'/assets/preview-fixture.png',width:80,height:60,alt:'Photo témoin de l’aperçu'
+  }]};
   data.hero.image.framing={x:22,y:63,zoom:2.2};
   const original=JSON.stringify(data);
   const tree=previews.get('accueil')({entry:{getIn:()=>({toJS:()=>data})},getAsset:src=>'blob:preview-'+src});
@@ -121,6 +131,18 @@ test('l’aperçu partage le même cadrage et résout les médias sans altérer 
     const frame=figure.children.find(child=>child?.props?.className==='preview-image-frame');
     assert.equal(frame?.children[0]?.type,'img','every transformed preview image stays inside a clipping frame');
   }
+});
+
+test('l’aperçu accepte une galerie vide sans masquer les autres photos de l’accueil', () => {
+  const previews=new Map();
+  const CMS={registerPreviewStyle(){},registerPreviewTemplate:(name,fn)=>previews.set(name,fn)};
+  registerPreviews(CMS,h,{collections:[{files:[{name:'accueil'}]}]});
+  const data=structuredClone(homeContent);
+  data.gallery={title:'Galerie vide',intro:'',images:[]};
+  const tree=previews.get('accueil')({entry:{getIn:()=>({toJS:()=>data})},getAsset:src=>src});
+  const all=nodes(tree);
+  assert.equal(all.some(node=>node.type==='figure'&&node.props.className?.includes('preview-image-gallery')),false);
+  for (const context of ['homehero','homecard','pro']) assert.ok(all.some(node=>node.type==='figure'&&node.props.className?.includes('preview-image-'+context)));
 });
 
 test('le zoom est contenu par les cadres publics et les galeries contain utilisent la taille naturelle chargée', async () => {
