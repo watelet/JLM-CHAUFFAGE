@@ -83,7 +83,7 @@ function openFull(mode){
   frame=document.createElement('iframe');
   frame.title='Simulateur complet · JLM Chauffage';
   frame.name='jlmAccueil';
-  frame.src='/assets/simulateur/bilan.html';
+  frame.src=byId('framewrap').dataset.src||'/assets/simulateur/bilan.html';
   byId('framewrap').replaceChildren(frame);
  }else if(frame.contentWindow?.jlmRead)frame.contentWindow.postMessage(pending,location.origin);
  modal.showModal();

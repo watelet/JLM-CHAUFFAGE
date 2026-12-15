@@ -62,6 +62,15 @@ test('Construction publique isolée : activation explicite, médias optimisés e
     assert.equal(info.mode,'production'); assert.equal(info.contentRelease,true);
     assert.deepEqual([...info.routes].sort(),[...historicalRoutes].sort());
     const html = await readFile(join(project,'dist/index.html'),'utf8');
+    const tariffs=JSON.parse(await readFile(join(project,'src/content/tarifs-chauffage.json'),'utf8'));
+    const frame=html.match(/data-src="(\/assets\/simulateur\/bilan-[a-f0-9]+\.html)"/);
+    assert.ok(frame,'Le bilan doit être versionné');
+    for(const file of ['/assets/calcul-chauffage.js',frame[1],'/assets/simulateur/bilan.html']){
+      const output=await readFile(join(project,'dist',file),'utf8');
+      const embedded=output.match(/const token='(%7B[^']+)';/);
+      assert.ok(embedded,file);
+      assert.deepEqual(JSON.parse(decodeURIComponent(embedded[1])),tariffs.years,file);
+    }
     assert.doesNotMatch(html,/PRIVATE_TEST_METADATA|\/assets\/uploads\/|jlm-analytics-config/);
     const sources=[...html.matchAll(/src="(\/assets\/generated\/integration-photo-[^"]+)"/g)].map(match=>match[1]);
     assert.ok(sources.length>0);

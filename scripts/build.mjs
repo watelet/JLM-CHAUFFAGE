@@ -66,6 +66,49 @@ ExpiresByType application/javascript "access plus 1 hour"
 </IfModule>
 `;
 }
+// Un seul relevé validé pour le comparateur et le bilan.
+async function installTariffs(outDir) {
+  const snapshot=JSON.parse(await readFile(resolve(root,'src/content/tarifs-chauffage.json'),'utf8'));
+  const {revision,years}=snapshot;
+  if(!Number.isSafeInteger(revision)||revision<1||!Object.keys(years).length) throw Error('Révision tarifaire absente');
+  const publicHost=value=>{
+    const url=new URL(value);
+    if(url.protocol!=='https:'||url.username||url.password||/[<>"'\s]/.test(value)) throw Error('Source tarifaire incorrecte');
+    return url.hostname.replace(/^www\./,'');
+  };
+  for(const [year,prices] of Object.entries(years)){
+    if(!/^20\d\d$/.test(year)||Object.keys(prices).sort().join()!=='gas,logs,oil,pellets,power,propane') throw Error('Relevé incomplet : '+year);
+    for(const [key,row] of Object.entries(prices)){
+      const {price,period,checked,url}=row;
+      const fields=key==='power'?['product','secondUrl','secondPrice']:[];
+      if(Object.keys(row).some(k=>!['price','period','checked','url',...fields].includes(k))||
+         !Number.isFinite(price)||price<=0||Number(price.toFixed(['gas','power','oil'].includes(key)?4:2))!==price||
+         typeof period!=='string'||!/^20\d\d(?:-(?:T[1-4]|(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?))?$/.test(period)||
+         !/^20\d\d-\d\d-\d\d$/.test(checked)||new Date(checked).toISOString().slice(0,10)!==checked)
+        throw Error('Tarif invalide : '+key);
+      const host=publicHost(url);
+      if(key==='power'&&(row.secondPrice!==price||publicHost(row.secondUrl)===host||row.product!=='EDF Tarif Bleu Base 9 kVA hors abonnement'))
+        throw Error('Tarif électrique non confirmé');
+    }
+  }
+  const token='JLM_TARIFS_SEMAINE_V1';
+  const encoded=encodeURIComponent(JSON.stringify(years)).replaceAll("'","%27");
+  for(const file of ['assets/calcul-chauffage.js','assets/simulateur/bilan.html']){
+    const path=resolve(outDir,file);
+    const template=await readFile(path,'utf8');
+    if(template.split(token).length!==2) throw Error('Emplacement tarifaire absent ou ambigu : '+file);
+    const result=template.replace(token,encoded);
+    await writeFile(path,result);
+    if(file.endsWith('.html')){
+      const hash=createHash('sha256').update(result).digest('hex').slice(0,16);
+      const url='/assets/simulateur/bilan-'+hash+'.html';
+      await writeFile(resolve(outDir,'.'+url),result);
+      console.log('Tarifs JLM : révision '+revision+' / '+url);
+      return url;
+    }
+  }
+}
+
 export async function build({production=false,contentRelease=false,outDir=resolve(root,'dist')}={}) {
   if(contentRelease) {
     production=true;
@@ -94,6 +137,11 @@ export async function build({production=false,contentRelease=false,outDir=resolv
   }
   await cp(resolve(root,'node_modules/decap-cms-locales/dist/esm/fr/index.js'),resolve(vendor,'locale-fr.js'));
   await cp(resolve(root,'node_modules/decap-cms-locales/LICENSE'),resolve(vendor,'LICENSE-locales.txt'));
+  const tariffFrame=await installTariffs(outDir);
+  const pages=renderPages(!production);
+  const home=pages.find(page=>page.path==='/');
+  if(!home.html.includes('<div id="framewrap">')) throw Error('Bilan absent de l’accueil');
+  home.html=home.html.replace('<div id="framewrap">','<div id="framewrap" data-src="'+tariffFrame+'">');
   const assetHashes=new Map();
   const versionAssets=async html=>{
     for(const [,url] of html.matchAll(/(?:src|href)="(\/assets\/[A-Za-z0-9_-]+\.(?:css|js))"/g)) {
@@ -102,7 +150,6 @@ export async function build({production=false,contentRelease=false,outDir=resolv
     }
     return html;
   };
-  const pages=renderPages(!production);
   for(const page of pages) {page.html=await versionAssets(page.html);await writeFile(resolve(outDir,page.path==='/'?'index.html':page.path.slice(1)+'.html'),page.html);}
   await writeFile(resolve(outDir,'404.html'),await versionAssets(notFound(!production)));
   await mkdir(resolve(outDir,'api'),{recursive:true});
