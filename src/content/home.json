@@ -1,49 +1,49 @@
 {
   "title": "Chauffagiste à Ludres, Nancy et Metz – JLM Chauffage",
-  "description": "Depuis 1995, JLM Chauffage installe chaudières, pompes à chaleur et climatisations. Basé à Ludres, pour la région de Pont-A-Mousson / Nancy / Lunéville et à Metz pour le sillon mosellan. Présentez-nous votre projet, nous saurons vous conseiller - Devis gratuit.",
+  "description": "Chauffagiste à Ludres, Nancy et Metz depuis 1995. Comparez le coût annuel et les émissions de CO₂ de neuf chauffages, puis demandez votre devis à JLM.",
   "hero": {
-    "heading": "Votre chauffagiste\nà Ludres,",
-    "eyebrow": "Le savoir-faire de proximité",
-    "detail": "Depuis 1995, JLM CHAUFFAGE accompagne les particuliers et les professionnels pour installer, entretenir et moderniser leurs équipements.",
-    "captionText": "Chauffage · Climatisation · Plomberie · Ventilation",
+    "heading": "Quel chauffage pour",
+    "eyebrow": "Chauffagiste à Ludres, Nancy et Metz depuis 1995",
+    "detail": "L’estimation porte sur le chauffage seul, hors abonnement, pose et entretien.",
+    "captionText": "Coût annuel et émissions de CO₂",
     "image": {
-      "src": "/assets/uploads/technicien-chaufferie-jlm.webp",
-      "width": 498,
-      "height": 520,
-      "alt": "Intervention technique sur une installation de chauffage."
+      "src": "/assets/uploads/maison-jlm-hiver.webp",
+      "width": 1536,
+      "height": 1024,
+      "alt": "Illustration d’une maison chauffée par pompe à chaleur en hiver"
     },
-    "captionHeading": "Le métier, au plus près du terrain.",
-    "emphasis": " Présent sur le sillon lorrain en passant par Nancy et Metz.",
-    "lead": "Du chauffage à la climatisation, une installation bien pensée commence par votre projet.",
+    "captionHeading": "Votre chauffage, en chiffres",
+    "emphasis": "alléger votre facture ?",
+    "lead": "Comparez le coût annuel et les émissions de CO₂ de 9 systèmes de chauffage pour votre logement.",
     "actions": [
       {
-        "label": "Demander un devis",
-        "href": "/contact"
+        "label": "Simuler mes économies",
+        "href": "/#simulateur"
       },
       {
-        "label": "Découvrir nos prestations",
+        "label": "Découvrir nos solutions",
         "href": "/#prestations"
       }
     ]
   },
   "reassurance": [
     {
-      "strong": "Depuis 1995",
-      "text": "Une histoire locale"
+      "strong": "100 %",
+      "text": "gratuit"
     },
     {
-      "strong": "Habitat & locaux professionnels",
-      "text": "Des besoins différents, une même attention"
+      "strong": "Sans",
+      "text": "inscription"
     },
     {
-      "strong": "À Ludres",
-      "text": "772 route de Fléville"
+      "strong": "Résultat",
+      "text": "immédiat"
     }
   ],
   "services": {
-    "eyebrow": "Nos prestations",
-    "heading": "À chaque projet,\nsa solution de confort.",
-    "intro": "Un équipement à installer ou à remplacer ?\nDécouvrez les solutions à étudier ensemble.",
+    "eyebrow": "Nos solutions",
+    "heading": "Un projet pour votre logement ?",
+    "intro": "Pompes à chaleur, climatisations réversibles et chaudières gaz.",
     "cards": [
       {
         "image": {
@@ -54,9 +54,9 @@
         },
         "number": "01 / Chauffer autrement",
         "heading": "Pompes à chaleur",
-        "text": "Une solution à dimensionner selon votre bâtiment et votre installation existante.",
+        "text": "Peut-on garder vos radiateurs ? Vérifions la température d’eau nécessaire et l’emplacement du groupe extérieur.",
         "link": {
-          "label": "Découvrir les pompes à chaleur",
+          "label": "Étudier une pompe à chaleur",
           "href": "/les-pompes-a-chaleur-pac"
         }
       },
@@ -74,10 +74,10 @@
           }
         },
         "number": "02 / Rafraîchir votre intérieur",
-        "heading": "Climatisation",
-        "text": "Un confort adapté à vos pièces de vie comme à vos espaces professionnels.",
+        "heading": "Climatisation réversible",
+        "text": "Un séjour à rafraîchir ou plusieurs chambres à équiper ? Comparez les solutions selon les pièces et le confort sonore souhaité.",
         "link": {
-          "label": "Découvrir la climatisation",
+          "label": "Choisir une climatisation",
           "href": "/climatisation"
         }
       },
@@ -89,10 +89,10 @@
           "alt": "Chaudière murale et son installation"
         },
         "number": "03 / Faire évoluer votre chauffage",
-        "heading": "Chaudières & entretien",
-        "text": "Installation, remplacement et entretien : faisons le point sur vos besoins.",
+        "heading": "Chaudières gaz",
+        "text": "Votre chaudière arrive en fin de vie ? Examinons les possibilités de remplacement et vos besoins en eau chaude.",
         "link": {
-          "label": "Découvrir les chaudières gaz",
+          "label": "Préparer le remplacement",
           "href": "/les-chaudieres-gaz"
         }
       }
@@ -157,49 +157,49 @@
     ]
   },
   "company": {
-    "eyebrow": "JLM CHAUFFAGE · Depuis 1995",
-    "heading": "Une entreprise locale.\nUn projet qui vous ressemble.",
-    "text": "Installés à Ludres, nous partons de votre besoin et des caractéristiques de votre logement ou de vos locaux pour vous orienter vers une solution adaptée.",
+    "eyebrow": "JLM Chauffage · Ludres",
+    "heading": "Du comparatif au devis",
+    "text": "Le simulateur compare les dépenses d’énergie. Pour savoir si changer de chauffage vaut le coup chez vous, il faut aussi chiffrer les travaux.",
     "link": {
-      "label": "Échangeons sur votre installation",
-      "href": "/#contact"
+      "label": "Demander un devis à JLM",
+      "href": "/contact"
     },
     "steps": [
       {
         "number": "01",
-        "heading": "Parlons de votre besoin",
-        "text": "Votre équipement, vos attentes et le lieu d’intervention : les premières informations pour avancer."
+        "heading": "Vos priorités.",
+        "text": "Dites-nous ce que vous souhaitez améliorer et quelles solutions vous intéressent."
       },
       {
         "number": "02",
-        "heading": "Étudions votre projet",
-        "text": "Les contraintes de votre bâtiment et les solutions possibles permettent de préparer le devis."
+        "heading": "L’étude sur place.",
+        "text": "Isolation, radiateurs, alimentation et emplacement des appareils : nous vérifions les contraintes de votre logement."
       },
       {
         "number": "03",
-        "heading": "Place à l’installation",
-        "text": "Des travaux à la mise en service, les étapes de l’intervention sont définies avec vous."
+        "heading": "Votre devis.",
+        "text": "Vous pouvez alors comparer le prix de l’installation aux économies d’énergie estimées."
       }
     ]
   },
   "professionals": {
     "image": {
-      "src": "/assets/radiateur.jpeg",
-      "width": 1131,
-      "height": 1131,
-      "alt": "Travail de raccordement sur un radiateur"
+      "src": "/assets/uploads/technicien-chaufferie-jlm.webp",
+      "width": 498,
+      "height": 520,
+      "alt": "Intervention technique sur une installation de chauffage."
     },
     "eyebrow": "Aussi pour les professionnels",
     "heading": "Le confort au service\nde votre activité.",
     "text": "Chauffage industriel et tertiaire, ventilation, traitement de l’air ou réseaux incendie : retrouvez nos prestations pour les bâtiments professionnels.",
     "link": {
-      "label": "Découvrir l’offre professionnelle",
+      "label": "Espace professionnels",
       "href": "/newpage"
     }
   },
   "contact": {
     "eyebrow": "Votre projet commence ici",
-    "heading": "Parlons de\nvotre installation.",
+    "heading": "Parlons de votre projet.",
     "text": "Précisez votre besoin, votre équipement et votre commune pour préparer notre échange.",
     "link": {
       "label": "Demander un devis",
