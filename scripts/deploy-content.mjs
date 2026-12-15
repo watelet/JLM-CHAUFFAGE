@@ -22,7 +22,7 @@ const adminSecurityRules = Buffer.from(`Options -Indexes
 const staticExtensions = new Set(['.html', '.css', '.js', '.mjs', '.json', '.yml', '.yaml', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.woff', '.woff2', '.ttf', '.otf', '.wasm', '.map', '.txt', '.md', '.webmanifest']);
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const fail = code => { throw new PublicationError(code); };
-const sftpReadConcurrency = 8, httpReadConcurrency = 6;
+const sftpReadConcurrency = 8, httpReadConcurrency = 4;
 export class PublicationError extends Error {
   constructor(code) { super(code); this.name = 'PublicationError'; this.code = code; }
 }
@@ -307,12 +307,33 @@ function localReferences(html) {
   for (const match of html.matchAll(/srcset="([^\"]+)"/g)) for (const candidate of entityDecode(match[1]).split(',')) refs.push(candidate.trim().split(/\s+/)[0]);
   return refs.filter(ref => ref.startsWith('/') || ref.startsWith('#'));
 }
+// A broken connection can interrupt either fetch() or a later body read.
+// Only repeat an idempotent public GET; never retry a bad status, hash or SEO check.
+async function readForAudit(path, fetchImpl, commit) {
+  for (let attempt=0;;attempt++) {
+    try {
+      const response=await publicGet(path, fetchImpl, commit);
+      return {response, body:Buffer.from(await response.arrayBuffer())};
+    } catch (error) {
+      if (error instanceof PublicationError) throw error;
+      const code=error?.cause?.code || error?.code;
+      const timeout=error?.name==='TimeoutError';
+      const transient=timeout || ['ECONNRESET','EAI_AGAIN','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT','UND_ERR_SOCKET','EPIPE'].includes(code);
+      if (!transient || attempt===1) {
+        const category=timeout?'TIMEOUT':transient?'CONNECTION':'READ';
+        const scope=path.startsWith('/assets/')?'ASSET':path.startsWith('/admin/')?'ADMIN':'PAGE';
+        fail('PUBLIC_'+scope+'_'+category+'_FAILED');
+      }
+      await new Promise(resolve=>setTimeout(resolve,750));
+    }
+  }
+}
 export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
   const byPath = new Map(files.map(file => [file.path, file]));
   const htmlByRoute = new Map(), assets = new Set(), checks = [];
   const pages = await mapReads(historicalRoutes, httpReadConcurrency, async route => {
-    const response = await publicGet(route, fetchImpl, commit);
-    const body = Buffer.from(await response.arrayBuffer()), expected = byPath.get(pageFile(route));
+    const {response,body} = await readForAudit(route, fetchImpl, commit);
+    const expected = byPath.get(pageFile(route));
     if (response.status !== 200 || sha256(body) !== expected.sha256) fail('PUBLIC_PAGE_MISMATCH');
     const html = body.toString();
     if (!html.includes(`<link rel="canonical" href="${publicOrigin + route}">`) || !html.includes('<meta name="robots" content="index, follow">') || /noindex/i.test(response.headers.get('x-robots-tag') || '')) fail('PUBLIC_SEO_MISMATCH');
@@ -333,14 +354,13 @@ export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
   const resources = await mapReads(['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...adminDependencies, ...assets], httpReadConcurrency, async path => {
     const expected = byPath.get(path);
     if (!expected) fail('PUBLIC_RESOURCE_NOT_IN_MANIFEST');
-    const response = await publicGet('/' + path, fetchImpl, commit);
-    const body = Buffer.from(await response.arrayBuffer());
+    const {response,body} = await readForAudit('/' + path, fetchImpl, commit);
     if (response.status !== 200 || sha256(body) !== expected.sha256) fail('PUBLIC_RESOURCE_MISMATCH');
     return { path: '/' + path, status: 200, sha256: expected.sha256 };
   });
   checks.push(...resources);
-  const missing = await publicGet('/verification-publication-' + commit.slice(0, 12), fetchImpl, commit);
-  if (missing.status !== 404 || sha256(Buffer.from(await missing.arrayBuffer())) !== byPath.get('404.html').sha256) fail('PUBLIC_404_MISMATCH');
+  const {response:missing,body:missingBody} = await readForAudit('/verification-publication-' + commit.slice(0, 12), fetchImpl, commit);
+  if (missing.status !== 404 || sha256(missingBody) !== byPath.get('404.html').sha256) fail('PUBLIC_404_MISMATCH');
   checks.push({ path: 'verification-404', status: 404 });
   return checks;
 }

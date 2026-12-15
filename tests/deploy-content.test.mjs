@@ -537,3 +537,30 @@ test('Les lectures HTTP restent bornées à six et se terminent avant un éventu
     }
   } finally { await f.cleanup(); }
 });
+
+test('Le contrôle public tolère une seule coupure de lecture et restaure la sauvegarde si elle persiste', async () => {
+  const f=await fixture();
+  try {
+    for(const persistent of [false,true]) {
+      const client=new FakeSftp(), read=fakeFetch(client);
+      let calls=0;
+      const fetchImpl=async address=>{
+        const response=await read(address);
+        if(new URL(address).pathname==='/contact' && (++calls===1 || persistent)) {
+          return {status:200, headers:response.headers, arrayBuffer:async()=>{
+            throw new TypeError('terminated',{cause:{code:'UND_ERR_SOCKET'}});
+          }};
+        }
+        return response;
+      };
+      const report=await publishContent({projectRoot:f.directory,config,env,clientFactory:async()=>client,fetchImpl,receiptInputs:async()=>[{'src/content/home.json':'c'.repeat(64)},[commit]]});
+      assert.equal(calls,2);
+      assert.equal(report.status,persistent?'failed':'published');
+      if(persistent){
+        assert.equal(report.error,'PUBLIC_PAGE_CONNECTION_FAILED');
+        assert.equal(report.rollback.complete,true);
+        assertPreviousPages(client);
+      }else assert.ok(report.checks.some(c=>c.path==='/contact' && c.status===200));
+    }
+  }finally{await f.cleanup()}
+});
