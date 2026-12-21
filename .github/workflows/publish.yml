@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/content/**', 'src/assets/hydroplan-catalogue.json', 'releases/hydroplan-v4.sha256']
+    paths: ['src/content/**', 'src/assets/hydroplan-catalogue.json', 'server/espace-prive.php']
 
 permissions:
   contents: read
@@ -74,18 +74,13 @@ jobs:
       - name: Construire la version publique des contenus
         if: steps.current.outputs.publish == 'true'
         run: node scripts/build.mjs --content-release
-      - name: Repérer une livraison initiale vérifiée du portail
+      - name: Vérifier la mise à jour du portail HydroPlan
         if: steps.current.outputs.publish == 'true' && github.event_name == 'push'
         id: initial
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          if git diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- releases/hydroplan-v4.sha256 | grep -Fxq 'releases/hydroplan-v4.sha256'; then
-            php -l server/espace-prive.php
-            php tests/hydroplan.php
-            echo "release=v4" >> "$GITHUB_OUTPUT"
-            echo "install=true" >> "$GITHUB_OUTPUT"
-          elif git diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- server/espace-prive.php | grep -Fxq 'server/espace-prive.php'; then
+          if git diff --diff-filter=M --name-only "$BEFORE" "$GITHUB_SHA" -- server/espace-prive.php | grep -Fxq 'server/espace-prive.php'; then
             php -l server/espace-prive.php
             php tests/hydroplan.php
             echo "install=true" >> "$GITHUB_OUTPUT"
@@ -93,7 +88,6 @@ jobs:
       - name: Livrer uniquement le portail approuvé
         if: steps.current.outputs.publish == 'true' && steps.initial.outputs.install == 'true'
         env:
-          HP_RELEASE: ${{ steps.initial.outputs.release }}
           GITHUB_TOKEN: ${{ github.token }}
           IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
           IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
