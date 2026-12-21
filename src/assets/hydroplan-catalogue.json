@@ -1,0 +1,733 @@
+{
+  "date": "2026-12-21",
+  "products": [
+    {
+      "id": "m0",
+      "brand": "Daikin",
+      "name": "Daikin Altherma 3 R · ERGA04EV + EHBH04E6V",
+      "model": "ERGA04EV + EHBH04E6V",
+      "kw": [
+        5.38,
+        5.3,
+        4
+      ],
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m1",
+      "brand": "Daikin",
+      "name": "Daikin Altherma 3 R · ERGA06EVH + EHBH08E6V",
+      "model": "ERGA06EVH + EHBH08E6V",
+      "kw": [
+        6.25,
+        6.26,
+        4.91
+      ],
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m2",
+      "brand": "Daikin",
+      "name": "Daikin Altherma 3 R · ERGA08EVH7 + EHBH08E6V",
+      "model": "ERGA08EVH7 + EHBH08E6V",
+      "kw": [
+        7.28,
+        7.3,
+        6.74
+      ],
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m3",
+      "brand": "Bosch",
+      "name": "Bosch Compress 5800i AW · 4 OR-S",
+      "model": "4 OR-S",
+      "kw": [
+        3.9,
+        3.6,
+        3.4
+      ],
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m4",
+      "brand": "Bosch",
+      "name": "Bosch Compress 5800i AW · 5 OR-S",
+      "model": "5 OR-S",
+      "kw": [
+        5.4,
+        5.3,
+        4.8
+      ],
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m5",
+      "brand": "Bosch",
+      "name": "Bosch Compress 5800i AW · 7 OR-S",
+      "model": "7 OR-S",
+      "kw": [
+        6.7,
+        5.7,
+        5
+      ],
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m6",
+      "brand": "Bosch",
+      "name": "Bosch Compress 5800i AW · 10 OR-T",
+      "model": "10 OR-T",
+      "kw": [
+        9.6,
+        9.7,
+        10.3
+      ],
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "m7",
+      "brand": "Bosch",
+      "name": "Bosch Compress 5800i AW · 12 OR-T",
+      "model": "12 OR-T",
+      "kw": [
+        11.6,
+        11.6,
+        10.9
+      ],
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk0",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPSK08-10AW1",
+      "name": "Daikin Altherma 4 H · EPSK08-10AW1",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPSK08-10AW1.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk1",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPSK12-14AW1",
+      "name": "Daikin Altherma 4 H · EPSK12-14AW1",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPSK12-14AW1.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk2",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX10A4V / EPSK08-10AW1",
+      "name": "Daikin Altherma 4 H · EPBX10A4V / EPSK08-10AW1",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPBX10A4V---EPSK08-10AW1.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk4",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX10A9W / EPSK08-10AW1",
+      "name": "Daikin Altherma 4 H · EPBX10A9W / EPSK08-10AW1",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPBX10A9W---EPSK08-10AW1.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk5",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPVX10A4V / EPSK08-10AW1",
+      "name": "Daikin Altherma 4 H · EPVX10A4V / EPSK08-10AW1",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPVX10A4V---EPSK08-10AW1.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "dk6",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX10A4V / EPSK06-10AV3",
+      "name": "Daikin Altherma 4 H · EPBX10A4V / EPSK06-10AV3",
+      "url": "https://www.daikin.fr/fr_fr/products/product.html/EPBX10A4V---EPSK06-10AV3.html",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va0",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 45/6 230V",
+      "name": "Vaillant aroTHERM plus · VWL 45/6 230V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va1",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 55/6 230V",
+      "name": "Vaillant aroTHERM plus · VWL 55/6 230V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va2",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 85/6 230V",
+      "name": "Vaillant aroTHERM plus · VWL 85/6 230V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va3",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 125/6 230V",
+      "name": "Vaillant aroTHERM plus · VWL 125/6 230V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va4",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 125/6 400V",
+      "name": "Vaillant aroTHERM plus · VWL 125/6 400V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va5",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 155/6 230V",
+      "name": "Vaillant aroTHERM plus · VWL 155/6 230V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va6",
+      "brand": "Vaillant",
+      "model": "aroTHERM plus · VWL 155/6 400V",
+      "name": "Vaillant aroTHERM plus · VWL 155/6 400V",
+      "url": "https://www.vaillant.fr/api/download/product/fr/_brochure-grand-public---arotherm-plus_1368162.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "va8",
+      "brand": "Vaillant",
+      "model": "aroTHERM Split plus",
+      "name": "Vaillant aroTHERM Split plus",
+      "url": "https://www.vaillant.fr/produits/arotherm-split-plus-8-2/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "me1",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan Duo Power Inverter Silence HT R290 Hydrosplit",
+      "name": "Mitsubishi Electric Ecodan Duo Power Inverter Silence HT R290 Hydrosplit",
+      "url": "https://confort.mitsubishielectric.fr/modele/ecodan-duo-power-inverter-silence-ht-r290-hydrosplit-erpt-x-e-puz-wz-aa",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "me50",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ50VAA",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ50VAA",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-01/Complement_Catalogue_Ecodan_2024-2025.pdf#page=21",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "me60",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ60VAA",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ60VAA",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-01/Complement_Catalogue_Ecodan_2024-2025.pdf#page=21",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "me2",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan Power Inverter · PUZ-SWM100VAA",
+      "name": "Mitsubishi Electric Ecodan Power Inverter · PUZ-SWM100VAA",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/imported/1732539045-%2520MEFR-00031-V01_01-FR.pdf#page=2",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "bo1",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW",
+      "name": "Bosch Compress 3800i AW",
+      "url": "https://www.bosch-homecomfort.com/fr/fr/ocs/residentiel/compress-3800i-aw-21945646-p/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "bo2",
+      "brand": "Bosch",
+      "model": "Compress Hybrid 5800i AW",
+      "name": "Bosch Compress Hybrid 5800i AW",
+      "url": "https://www.bosch-homecomfort.com/fr/fr/ocs/residentiel/compress-hybrid-5800i-aw-20614189-p/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg0",
+      "brand": "LG",
+      "model": "THERMA V · HN1639HC NK0 + HM143HF UB60",
+      "name": "LG THERMA V · HN1639HC NK0 + HM143HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1639hc-nk0-hm143hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg1",
+      "brand": "LG",
+      "model": "THERMA V · HN1616HC NK0 + HM161HF UB60",
+      "name": "LG THERMA V · HN1616HC NK0 + HM161HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1616hc-nk0-hm161hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg2",
+      "brand": "LG",
+      "model": "THERMA V · HN1616HY NK0 + HM091HF UB40",
+      "name": "LG THERMA V · HN1616HY NK0 + HM091HF UB40",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/hn1616hy-nk0-hm091hf-ub40/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg3",
+      "brand": "LG",
+      "model": "THERMA V · HN1639HC NK0 + HM163HF UB60",
+      "name": "LG THERMA V · HN1639HC NK0 + HM163HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1639hc-nk0-hm163hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg4",
+      "brand": "LG",
+      "model": "THERMA V · PHCS0 ENCXLEU + HM143HF UB60",
+      "name": "LG THERMA V · PHCS0 ENCXLEU + HM143HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/phcs0-encxleu-hm143hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg5",
+      "brand": "LG",
+      "model": "THERMA V · PHCS0 ENCXLEU + HM163HF UB60",
+      "name": "LG THERMA V · PHCS0 ENCXLEU + HM163HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/phcs0-encxleu-hm163hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg6",
+      "brand": "LG",
+      "model": "THERMA V · HN1639HY NK0 + HM073HF UB40",
+      "name": "LG THERMA V · HN1639HY NK0 + HM073HF UB40",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/hn1639hy-nk0-hm073hf-ub40/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "lg7",
+      "brand": "LG",
+      "model": "THERMA V · PHCS0 ENCXLEU + HM121HF UB60",
+      "name": "LG THERMA V · PHCS0 ENCXLEU + HM121HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/phcs0-encxleu-hm121hf-ub60/",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar0",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 35 M Net R32 · 3301846",
+      "name": "Ariston Nimbus Plus 35 M Net R32 · 3301846",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar1",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 50 M Net R32 · 3301847",
+      "name": "Ariston Nimbus Plus 50 M Net R32 · 3301847",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar2",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 80 M Net R32 · 3301848",
+      "name": "Ariston Nimbus Plus 80 M Net R32 · 3301848",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar3",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 80 M-T Net R32 · 3301849",
+      "name": "Ariston Nimbus Plus 80 M-T Net R32 · 3301849",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar4",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 120 M Net R32 · 3301850",
+      "name": "Ariston Nimbus Plus 120 M Net R32 · 3301850",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar5",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 120 M-T Net R32 · 3301851",
+      "name": "Ariston Nimbus Plus 120 M-T Net R32 · 3301851",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar6",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 150 M Net R32 · 3301852",
+      "name": "Ariston Nimbus Plus 150 M Net R32 · 3301852",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar7",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 150 M-T Net R32 · 3301853",
+      "name": "Ariston Nimbus Plus 150 M-T Net R32 · 3301853",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-m-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "ar8",
+      "brand": "Ariston",
+      "model": "Nimbus Plus S Net R32",
+      "name": "Ariston Nimbus Plus S Net R32",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-s-net-r32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "at1",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S",
+      "name": "Atlantic Alféa Excellia S",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "at2",
+      "brand": "Atlantic",
+      "model": "Alféa Extensa S",
+      "name": "Atlantic Alféa Extensa S",
+      "url": "https://www.atlantic.fr/La-marque/Nos-Actualites/Pompe-a-chaleur-Alfea-Extensa-S-la-solution-pour-les-logements-bien-isoles",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "arch0",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia A.I.",
+      "name": "Atlantic Alféa Excellia A.I.",
+      "url": "https://www.atlantic.fr/La-marque/Nos-anciens-produits/Pompe-a-chaleur/Alfea-Excellia-AI",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "archive",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "arch1",
+      "brand": "Atlantic",
+      "model": "Loria R32",
+      "name": "Atlantic Loria R32",
+      "url": "https://www.atlantic.fr/La-marque/Nos-anciens-produits/Pompe-a-chaleur/Loria-R32",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "archive",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "arch2",
+      "brand": "Atlantic",
+      "model": "Alféa Hybrid Duo Gaz",
+      "name": "Atlantic Alféa Hybrid Duo Gaz",
+      "url": "https://www.atlantic.fr/La-marque/Nos-anciens-produits/Pompe-a-chaleur/Alfea-Hybrid-Duo-Gaz-Gaz-R",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "archive",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "arch3",
+      "brand": "Atlantic",
+      "model": "Alféa Hybrid Duo Fioul A.I.",
+      "name": "Atlantic Alféa Hybrid Duo Fioul A.I.",
+      "url": "https://www.atlantic.fr/La-marque/Nos-anciens-produits/Pompe-a-chaleur/Alfea-Hybrid-Duo-Fioul-A.I",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "archive",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "arch4",
+      "brand": "Atlantic",
+      "model": "Loria 6000",
+      "name": "Atlantic Loria 6000",
+      "url": "https://www.atlantic.fr/La-marque/Nos-anciens-produits/Pompe-a-chaleur/Gamme-Loria",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "archive",
+      "checked": "2026-12-21"
+    }
+  ]
+}

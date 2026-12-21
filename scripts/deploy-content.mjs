@@ -265,19 +265,19 @@ async function ensureDirectory(client, directory, mode = 0o755, directories = ne
     }
   }
 }
-async function putVerified(client, data, destination, mode = 0o644, directories = new Map()) {
+export async function putVerified(client, data, destination, mode = 0o644, directories = new Map()) {
   await ensureDirectory(client, posix.dirname(destination), 0o755, directories);
   await client.put(data, destination);
   await client.chmod(destination, mode);
   if (sha256(await readRemote(client, destination)) !== sha256(data)) fail('UPLOAD_HASH_MISMATCH');
 }
-async function publicGet(path, fetchImpl, commit) {
+export async function publicGet(path, fetchImpl, commit) {
   const url = new URL(path, publicOrigin);
   if (url.origin !== publicOrigin) fail('PUBLIC_AUDIT_ORIGIN_NOT_ALLOWED');
   url.searchParams.set('publication-check', commit);
   return fetchImpl(url.toString(), { headers: { 'Cache-Control': 'no-cache', 'User-Agent': 'JLM-Publication-Verification/1.0' }, redirect: 'manual', signal: AbortSignal.timeout(25000) });
 }
-async function protectDirectory(client, directory, fetchImpl, commit) {
+export async function protectDirectory(client, directory, fetchImpl, commit) {
   if (await client.exists(directory)) fail('PUBLICATION_DIRECTORY_ALREADY_EXISTS');
   await client.mkdir(directory, false);
   await client.chmod(directory, 0o700);
@@ -293,7 +293,7 @@ async function protectDirectory(client, directory, fetchImpl, commit) {
   const body = Buffer.from(await response.arrayBuffer());
   if (body.includes(marker)) fail('PUBLICATION_DIRECTORY_NOT_PRIVATE');
 }
-async function checkAtomicReplacement(client, directory) {
+export async function checkAtomicReplacement(client, directory) {
   if (typeof client.posixRename !== 'function') fail('ATOMIC_RENAME_UNAVAILABLE');
   const source = directory + '/rename-source.txt', target = directory + '/rename-target.txt';
   await client.put(Buffer.from('new'), source);
@@ -360,6 +360,12 @@ export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
       if (!htmlByRoute.has(address.pathname)) fail('PUBLIC_INTERNAL_LINK_INVALID');
       if (address.hash && !htmlByRoute.get(address.pathname).includes(`id="${decodeURIComponent(address.hash.slice(1))}"`)) fail('PUBLIC_ANCHOR_MISSING');
     }
+  }
+  if(portalChecked) {
+    const path='assets/hydroplan-catalogue.json';
+    const {response,body} = await readForAudit('/'+path,fetchImpl,commit);
+    if (response.status!==200 || sha256(body)!==byPath.get(path)?.sha256) fail('CATALOGUE_MISMATCH');
+    checks.push({path:'/'+path,status:response.status,sha256:sha256(body)});
   }
   const adminDependencies=['admin/admin.js','admin/previews.js','admin/preview.css','admin/media-index.json','admin/media-resolver.js','admin/image-editor.js','admin/image-editor.css','admin/image-framing.js'];
   const resources = await mapReads(['robots.txt', 'sitemap.xml', 'admin/index.html', 'admin/config.yml', ...adminDependencies, ...assets], httpReadConcurrency, async path => {

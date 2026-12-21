@@ -5,7 +5,7 @@ namespace Jlm\HydroPlan;
 
 // No administrator address, password, project or application code in the public tree.
 const OWNER = 'dbfffcbdb49d321742b7c5a7989430474f6afd9103aa4469d5583fc7abe85a98';
-const SOFTWARE = 'c9172351626220d6d7af49a0c2556d3112418309ed22a24e652b5e711a06a008';
+const SOFTWARE = '90ea4439f2a4c15c6220bd5e9c8ace7111effab7a1b7dc387c113618e6a46813';
 const ORIGIN = 'https://www.jlm-chauffage.com';
 const ENTRY = '/espace-prive.php';
 
@@ -173,6 +173,10 @@ function software(string $dir): ?string
 
 function renderApp(string $src, string $nonce): never
 {
+    $catalogue = __DIR__.'/assets/hydroplan-catalogue.json';
+    if (is_file($catalogue) && is_readable($catalogue) && filesize($catalogue)<4000000) {
+        $src = str_replace('__JLM_DB__',base64_encode(file_get_contents($catalogue)), $src);
+    }
     // Private mode never reopens another person's draft on a shared workstation.
     $src = preg_replace('/^function persist\(\).*$/m', "function persist(){document.getElementById('auto').textContent='Pensez à enregistrer votre projet'}", $src);
     $src = preg_replace('/^try\{let last=localStorage.*$/m', '', $src);
@@ -267,14 +271,19 @@ function portal(string $dir, array $config, string $nonce): void
                 default=>'Lien expiré ou déjà utilisé. Demandez un nouveau lien.'
             });
         }
-        if ($me !== OWNER) stop(403);
-        if ($act === 'install') {
+        // A release can be delivered once, within one hour of deployment.
+        // Possession of the exact approved file does not grant any account or read access.
+        if ($act === 'install' && ($me === OWNER || ($page==='livraison' && time() < filemtime(__FILE__)+3600 && !file_exists($dir.'/hydroplan.data')))) {
             $file = $_FILES['app'] ?? [];
-            if (($file['error'] ?? null)!==UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || $file['size']!==127190
-                || hash_file('sha256',$file['tmp_name'])!==SOFTWARE) jump('admin','Fichier non reconnu. Utilisez le fichier original HydroPlan.html V3.');
-            atomic($dir.'/hydroplan.data',file_get_contents($file['tmp_name']));
-            jump('admin','HydroPlan V3 est installé.');
+            if (($file['error'] ?? null)!==UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || $file['size']!==160151
+                || hash_file('sha256',$file['tmp_name'])!==SOFTWARE) jump('admin','Fichier non reconnu. Utilisez le fichier original HydroPlan.html V4.');
+            $binary = file_get_contents($file['tmp_name']);
+            must(digest($binary)===SOFTWARE);
+            if (!file_exists($dir.'/hydroplan.data')) atomic($dir.'/hydroplan.data',$binary);
+            must(software($dir)!==null);
+            jump($me===OWNER ? 'admin' : '', 'HydroPlan V4 est installé.');
         }
+        if ($me !== OWNER) stop(403);
         $ok = moderate($dir,$_SESSION,field('target'),$act,field('revision'));
         jump('admin', $ok ? 'Décision enregistrée.' : 'Décision non appliquée. Vérifiez le statut actuel.');
     }
@@ -324,7 +333,12 @@ aside{max-width:510px;margin:auto;font-size:.86rem;color:#48616e;padding:0 15px}
 </nav></header><main><section class="<?=$admin?'wide':''?>">
 <div class="eyebrow">HydroPlan · Espace privé</div>
 <?php if ($note): ?><p class="notice" role="status"><?=esc($note)?></p><?php endif ?>
-<?php if ($page === 'activation'): ?>
+<?php if ($page === 'livraison' && time()<filemtime(__FILE__)+3600 && !file_exists($dir.'/hydroplan.data')): ?>
+<h1>Livraison initiale</h1>
+<p>Seul le fichier HydroPlan V4 identique à la version approuvée est accepté. Cette livraison ne donne aucun droit de connexion.</p>
+<form method="post" enctype="multipart/form-data"><?=$input?><label>Fichier HydroPlan.html<input name="app" type="file" accept=".html" required></label>
+<button name="action" value="install">Déposer la version approuvée</button></form>
+<?php elseif ($page === 'activation'): ?>
 <h1>Choisir mon mot de passe</h1>
 <p>Votre adresse sera confirmée à l’enregistrement. Tout nouvel accès utilisateur est soumis à validation.</p>
 <form method="post" id="activate"><?=$input?><input type="hidden" name="key" id="key">
@@ -362,7 +376,7 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <p>Seules les demandes dont l’adresse a été confirmée apparaissent ici. Communiquez votre décision directement au demandeur.</p>
 <?php if (!$ready): ?>
 <form method="post" enctype="multipart/form-data" class="notice"><?=$input?>
-<label>Installation initiale · Sélectionnez HydroPlan.html V3<input type="file" name="app" accept=".html" required></label>
+<label>Installation initiale · Sélectionnez HydroPlan.html V4<input type="file" name="app" accept=".html" required></label>
 <button name="action" value="install">Installer HydroPlan</button></form>
 <?php else: ?><a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a><?php endif ?>
 <?php foreach (['pending'=>'En attente','active'=>'Autorisés','suspended'=>'Suspendus ou refusés'] as $s=>$label):

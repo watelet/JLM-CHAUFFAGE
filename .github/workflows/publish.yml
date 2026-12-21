@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/content/**']
+    paths: ['src/content/**', 'src/assets/hydroplan-catalogue.json']
 
 permissions:
   contents: read
@@ -74,6 +74,26 @@ jobs:
       - name: Construire la version publique des contenus
         if: steps.current.outputs.publish == 'true'
         run: node scripts/build.mjs --content-release
+      - name: Repérer la première installation du portail PHP
+        if: steps.current.outputs.publish == 'true' && github.event_name == 'push'
+        id: initial
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- server/espace-prive.php | grep -Fxq 'server/espace-prive.php'; then
+            php -l server/espace-prive.php
+            php tests/hydroplan.php
+            echo "install=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Installer uniquement le portail PHP approuvé lors de son ajout initial
+        if: steps.current.outputs.publish == 'true' && steps.initial.outputs.install == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
+        run: node scripts/install-hydroplan.mjs
       - name: Publier puis vérifier les pages publiques
         if: steps.current.outputs.publish == 'true'
         env:
