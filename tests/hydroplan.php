@@ -63,6 +63,10 @@ try {
     atomic($dir.'/hydroplan.data','unknown');
     try { software($dir); throw new \LogicException('Unpinned upload accepted'); }
     catch (\RuntimeException $e) {}
+    unlink($dir.'/hydroplan.data');
+    atomic($dir.'/hydroplan-'.UPDATE.'.data','unknown');
+    try { software($dir); throw new \LogicException('Unpinned upgrade accepted'); }
+    catch (\RuntimeException $e) {}
     echo "OK HydroPlan — comptes de test, aucune émission de courrier.\n";
 } finally {
     foreach(glob($dir.'/*') as $f) unlink($f);
