@@ -84,8 +84,16 @@ function issue(string $dir, string $email, callable $send): void
     }
 }
 
-function enroll(string $dir, string $key, string $password): string
+function enrollmentState(string $id, ?array $old): string
 {
+    if (($old['state'] ?? '') === 'suspended') return 'suspended';
+    if ($id === OWNER && (!$old || $old['state'] === 'pending')) return 'active';
+    return $old['state'] ?? 'pending';
+}
+
+function enroll(string $dir, string $key, string $password, ?string &$confirmed = null): string
+{
+    $confirmed = null;
     if (!preg_match('/^[a-f0-9]{64}$/D', $key)) return 'expired';
     $hash = digest($key);
     if (!db($dir, static fn($d) => isset($d['links'][$hash]))) return 'expired';
@@ -93,14 +101,15 @@ function enroll(string $dir, string $key, string $password): string
     $encoded = defined('PASSWORD_ARGON2ID')
         ? password_hash($password, PASSWORD_ARGON2ID)
         : password_hash($password, PASSWORD_BCRYPT, ['cost'=>12]);
-    return db($dir, static function (&$d) use ($hash,$encoded) {
+    return db($dir, static function (&$d) use ($hash,$encoded,&$confirmed) {
         $link = $d['links'][$hash] ?? null;
         if (!$link) return 'expired';
         $email = $link['email'];
         $id = digest($email);
         $old = $d['users'][$id] ?? null;
         if (($old['revision'] ?? '') !== $link['revision'] || ($old['state'] ?? '') === 'suspended') return 'expired';
-        $state = $old['state'] ?? ($id === OWNER ? 'active' : 'pending');
+        $state = enrollmentState($id,$old);
+        $confirmed = $email;
         $d['users'][$id] = ['email'=>$email,'hash'=>$encoded,'state'=>$state,'revision'=>nowId(),'since'=>$old['since'] ?? time()];
         foreach ($d['links'] as $k => $row) if ($row['email'] === $email) unset($d['links'][$k]);
         return $state;
@@ -117,6 +126,17 @@ function authenticate(string $dir, string $email, string $password): ?array
         return null;
     }
     if (strlen($password)>72 || str_contains($password,"\0") || !password_verify($password,$u['hash'])) return null;
+    // Only reconcile a previously verified owner record after checking the password.
+    if ($id === OWNER && $u['state'] === 'pending') {
+        return db($dir, static function (&$d) use ($id,$u,$email) {
+            $row = $d['users'][$id] ?? null;
+            if (!$row || $row['email'] !== $email || $row['revision'] !== $u['revision'] || $row['state'] !== 'pending') return null;
+            $row['state'] = enrollmentState($id,$row);
+            $row['revision'] = nowId();
+            $row['since'] = time();
+            return $d['users'][$id] = $row;
+        });
+    }
     return $u;
 }
 
@@ -256,32 +276,30 @@ function portal(string $dir, array $config, string $nonce): void
             }
             $u = $allowed ? authenticate($dir,$email,field('password')) : null;
             if (!$u) jump('', 'Connexion impossible. Vérifiez vos identifiants ou réessayez dans 15 minutes.');
-            if ($u['state'] !== 'active') jump('', $u['state']==='pending' ? 'Adresse confirmée. Votre demande attend la validation de JLM Chauffage.' : 'Cet accès a été désactivé. Contactez JLM Chauffage.');
+            if ($u['state'] === 'pending') {
+                $_SESSION['confirmed'] = $email;
+                $_SESSION['confirmedUntil'] = time()+1800;
+                jump('attente');
+            }
+            if ($u['state'] !== 'active') jump('', 'Cet accès a été désactivé. Contactez JLM Chauffage.');
             must(session_regenerate_id(true));
             $_SESSION = ['id'=>digest($email),'revision'=>$u['revision'],'csrf'=>nowId(),'birth'=>time(),'last'=>time()];
             jump(digest($email) === OWNER ? 'admin' : 'compte');
         }
         if ($act === 'activate') {
             if (!quota($dir,'activate',digest(field('key')),$ip,$config['hash_secret'])) stop(429);
-            $result = field('password')===field('repeat') ? enroll($dir,field('key'),field('password')) : 'weak';
+            $result = field('password')===field('repeat') ? enroll($dir,field('key'),field('password'),$confirmed) : 'weak';
+            if ($result === 'active' || $result === 'pending') {
+                must(session_regenerate_id(true));
+                $_SESSION = ['csrf'=>nowId(), 'confirmed'=>$confirmed,'confirmedUntil'=>time()+1800];
+                if ($result === 'pending') jump('attente');
+                if (digest($confirmed) === OWNER) jump('admin','Votre accès administrateur est activé. Saisissez votre mot de passe ci-dessous pour ouvrir HydroPlan et gérer les demandes.');
+            }
             jump('', match ($result) {
                 'active'=>'Mot de passe enregistré. Vous pouvez vous connecter.',
-                'pending'=>'Adresse confirmée. JLM Chauffage doit maintenant valider votre demande.',
                 'weak'=>'Mots de passe différents ou longueur incorrecte. Rouvrez le lien reçu et réessayez.',
                 default=>'Lien expiré ou déjà utilisé. Demandez un nouveau lien.'
             });
-        }
-        // A release can be delivered once, within one hour of deployment.
-        // Possession of the exact approved file does not grant any account or read access.
-        if ($act === 'install' && ($me === OWNER || ($page==='livraison' && time() < filemtime(__FILE__)+3600 && !file_exists($dir.'/hydroplan.data')))) {
-            $file = $_FILES['app'] ?? [];
-            if (($file['error'] ?? null)!==UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || $file['size']!==160151
-                || hash_file('sha256',$file['tmp_name'])!==SOFTWARE) jump('admin','Fichier non reconnu. Utilisez le fichier original HydroPlan.html V4.');
-            $binary = file_get_contents($file['tmp_name']);
-            must(digest($binary)===SOFTWARE);
-            if (!file_exists($dir.'/hydroplan.data')) atomic($dir.'/hydroplan.data',$binary);
-            must(software($dir)!==null);
-            jump($me===OWNER ? 'admin' : '', 'HydroPlan V4 est installé.');
         }
         if ($me !== OWNER) stop(403);
         $ok = moderate($dir,$_SESSION,field('target'),$act,field('revision'));
@@ -296,6 +314,17 @@ function portal(string $dir, array $config, string $nonce): void
         renderApp($src,$nonce);
     }
     if ($page==='admin' && $me && $me!==OWNER) stop(403);
+    $confirmed = ($_SESSION['confirmedUntil'] ?? 0) > time() ? ($_SESSION['confirmed'] ?? '') : '';
+    if ($confirmed === '') unset($_SESSION['confirmed'],$_SESSION['confirmedUntil']);
+    $waiting = !$me && $page==='attente' && $confirmed!=='';
+    if ($waiting) {
+        $state = db($dir,static fn($d) => $d['users'][digest($confirmed)]['state'] ?? '');
+        if ($state==='active') jump('', 'Accès validé. Saisissez votre mot de passe pour ouvrir HydroPlan.');
+        if ($state!=='pending') {
+            unset($_SESSION['confirmed']);
+            jump('', 'Demande indisponible. Contactez JLM Chauffage.');
+        }
+    }
     $note = $_SESSION['note'] ?? '';
     unset($_SESSION['note']);
     $admin = $me===OWNER && $page==='admin';
@@ -333,12 +362,7 @@ aside{max-width:510px;margin:auto;font-size:.86rem;color:#48616e;padding:0 15px}
 </nav></header><main><section class="<?=$admin?'wide':''?>">
 <div class="eyebrow">HydroPlan · Espace privé</div>
 <?php if ($note): ?><p class="notice" role="status"><?=esc($note)?></p><?php endif ?>
-<?php if ($page === 'livraison' && time()<filemtime(__FILE__)+3600 && !file_exists($dir.'/hydroplan.data')): ?>
-<h1>Livraison initiale</h1>
-<p>Seul le fichier HydroPlan V4 identique à la version approuvée est accepté. Cette livraison ne donne aucun droit de connexion.</p>
-<form method="post" enctype="multipart/form-data"><?=$input?><label>Fichier HydroPlan.html<input name="app" type="file" accept=".html" required></label>
-<button name="action" value="install">Déposer la version approuvée</button></form>
-<?php elseif ($page === 'activation'): ?>
+<?php if ($page === 'activation'): ?>
 <h1>Choisir mon mot de passe</h1>
 <p>Votre adresse sera confirmée à l’enregistrement. Tout nouvel accès utilisateur est soumis à validation.</p>
 <form method="post" id="activate"><?=$input?><input type="hidden" name="key" id="key">
@@ -356,6 +380,12 @@ const a=f.elements.password,b=f.elements.repeat;
 a.setCustomValidity(new TextEncoder().encode(a.value).length>72||[...a.value].length<15?'Utilisez au moins 15 caractères et au maximum 72 octets.':'');
 b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe.':'')})}
 </script>
+<?php elseif ($waiting): ?>
+<h1>Validation en attente</h1>
+<p>Votre adresse <strong><?=esc($confirmed)?></strong> est confirmée et votre mot de passe est enregistré.</p>
+<p>L’administrateur HydroPlan doit autoriser cette adresse. Après son accord, utilisez le même mot de passe.</p>
+<a class="btn block" href="?p=attente">Vérifier ma validation</a>
+<div class="actions"><a href="<?=$url?>">Me connecter</a><a href="?p=admin">Connexion administrateur</a></div>
 <?php elseif (!$me && $page==='demande'): ?>
 <h1>Obtenir un lien personnel</h1>
 <p>Pour une première demande ou un mot de passe oublié, indiquez votre adresse. Le lien reçu permet de choisir votre mot de passe. Il est valable 30 minutes.</p>
@@ -363,21 +393,19 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <button class="block" name="action" value="mail">Recevoir mon lien</button></form><a href="<?=$url?>">Retour à la connexion</a>
 <?php elseif (!$me): ?>
 <h1><?=$page==='admin'?'Accès administrateur':'Connexion à HydroPlan'?></h1>
-<p><?=$page==='admin'?'Utilisez le compte responsable des accès HydroPlan.':'Créez vos schémas de chauffage et reprenez vos études enregistrées.'?></p>
+<p><?=$page==='admin'?'Utilisez l’adresse administrateur désignée. Pour sa première connexion, choisissez « Demander un accès » avec cette adresse.':'Créez vos schémas de chauffage et reprenez vos études enregistrées.'?></p>
 <form method="post" id="hp-login"><?=$input?>
-<label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="254"></label>
+<label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="254" value="<?=esc($page==='admin' && digest($confirmed)!==OWNER ? '' : $confirmed)?>"></label>
 <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
-<button class="block" name="action" value="login">Se connecter</button></form>
+<button class="block" name="action" value="login"><?=$page==='admin'?'Accéder à la gestion des utilisateurs':'Se connecter'?></button></form>
 <div class="actions"><a href="?p=demande">Demander un accès</a><a href="?p=demande">Mot de passe oublié ?</a></div>
 <?php elseif ($admin):
     $users = db($dir, static fn($d) => current($d,$_SESSION)===OWNER ? $d['users'] : []);
     unset($users[OWNER]); ?>
 <h1>Accès au logiciel</h1>
-<p>Seules les demandes dont l’adresse a été confirmée apparaissent ici. Communiquez votre décision directement au demandeur.</p>
+<p>Vous êtes connecté en tant qu’administrateur. Pour valider un compte, cliquez sur « Autoriser » sous « En attente ». Le demandeur peut ensuite vérifier sa validation ou se connecter.</p>
 <?php if (!$ready): ?>
-<form method="post" enctype="multipart/form-data" class="notice"><?=$input?>
-<label>Installation initiale · Sélectionnez HydroPlan.html V4<input type="file" name="app" accept=".html" required></label>
-<button name="action" value="install">Installer HydroPlan</button></form>
+<p class="notice">HydroPlan est indisponible. Contactez le responsable du site.</p>
 <?php else: ?><a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a><?php endif ?>
 <?php foreach (['pending'=>'En attente','active'=>'Autorisés','suspended'=>'Suspendus ou refusés'] as $s=>$label):
     $group = array_filter($users,static fn($u)=>$u['state']===$s); ?>

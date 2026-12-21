@@ -8,6 +8,13 @@ must(mkdir($dir,0700));
 try {
     $email='test@example.org';
     $id=digest($email);
+    must(enrollmentState(OWNER,null)==='active');
+    must(enrollmentState(OWNER,['state'=>'pending'])==='active');
+    must(enrollmentState(OWNER,['state'=>'suspended'])==='suspended');
+    must(enrollmentState($id,null)==='pending');
+    must(enrollmentState($id,['state'=>'pending'])==='pending');
+    must(enrollmentState($id,['state'=>'active'])==='active');
+    must(enrollmentState($id,['state'=>'suspended'])==='suspended');
     $links=[];
     $send=static function($to,$link) use (&$links,$email){
         must($to===$email && str_starts_with($link,ORIGIN.ENTRY.'?p=activation#'));
@@ -17,11 +24,14 @@ try {
     issue($dir,$email,$send);
     $pass=nowId();
     must(enroll($dir,$links[0],'court')==='weak');
-    must(enroll($dir,$links[0],$pass)==='pending');
-    must(enroll($dir,$links[0],$pass)==='expired');
+    must(enroll($dir,$links[0],$pass,$confirmed)==='pending');
+    must($confirmed===$email);
+    must(enroll($dir,$links[0],$pass,$confirmed)==='expired');
+    must($confirmed===null);
     must(!str_contains(file_get_contents($dir.'/accounts.json'),$pass));
     must(authenticate($dir,$email,'wrong')===null);
     $u=authenticate($dir,$email,$pass);
+    must($u['state']==='pending');
     $session=['id'=>$id,'revision'=>$u['revision'],'birth'=>time(),'last'=>time()];
     $who=static fn($s)=>db($dir,static fn($d)=>current($d,$s));
     must($who($session)===null);
