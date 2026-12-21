@@ -331,6 +331,7 @@ async function readForAudit(path, fetchImpl, commit) {
 export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
   const byPath = new Map(files.map(file => [file.path, file]));
   const htmlByRoute = new Map(), assets = new Set(), checks = [];
+  let portalChecked = false;
   const pages = await mapReads(historicalRoutes, httpReadConcurrency, async route => {
     const {response,body} = await readForAudit(route, fetchImpl, commit);
     const expected = byPath.get(pageFile(route));
@@ -346,6 +347,16 @@ export async function auditPublicRelease(files, commit, fetchImpl = fetch) {
     for (const reference of localReferences(html)) {
       const address = new URL(reference, publicOrigin + route);
       if (address.pathname.startsWith('/assets/')) { assets.add(address.pathname.slice(1)); continue; }
+      if (reference === '/espace-prive.php') {
+        if (!portalChecked) {
+          const {response,body} = await readForAudit(reference, fetchImpl, commit);
+          if (response.status !== 200 || !body.toString().includes('id="hp-login"')
+              || !/no-store/i.test(response.headers.get('cache-control') || '')
+              || !/noindex/i.test(response.headers.get('x-robots-tag') || '')) fail('PRIVATE_PORTAL_UNAVAILABLE');
+          portalChecked = true;
+        }
+        continue;
+      }
       if (!htmlByRoute.has(address.pathname)) fail('PUBLIC_INTERNAL_LINK_INVALID');
       if (address.hash && !htmlByRoute.get(address.pathname).includes(`id="${decodeURIComponent(address.hash.slice(1))}"`)) fail('PUBLIC_ANCHOR_MISSING');
     }

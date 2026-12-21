@@ -13,12 +13,12 @@ test('Les routes développées répondent avec HTML complet et canonical histori
   for(const path of paths){const res=await fetch(base+path);assert.equal(res.status,200);const html=await res.text();assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);assert.ok(html.includes(`href="${origin+path}"`));assert.ok(html.includes('noindex, nofollow'));assert.ok(html.includes('<html lang="fr">'));assert.ok(!html.includes('Maquette d’accueil'));}
 });
 test('Liens et médias locaux résolus, aucune page métier perdue silencieusement',async()=>{
-  const known=new Set(paths);
+  const known=new Set([...paths,'/espace-prive.php']);
   for(const path of paths){const html=await(await fetch(base+path)).text();for(const match of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {const url=match[1].split('#')[0]||'/';if(url.startsWith('/assets/'))assert.equal((await fetch(base+url)).status,200,url);else assert.ok(known.has(url),'Route non développée liée en local: '+url);}}
 });
 test('Redirections et vraie 404, aucune exposition des fichiers PHP dans aperçu',async()=>{
   for(const [path,target] of [['/home','/'],['/home/','/'],['/climatisation/','/climatisation']]){const res=await fetch(base+path,{redirect:'manual'});assert.equal(res.status,301);assert.equal(res.headers.get('location'),target);}
-  for(const path of ['/inconnue','/api/contact-lib.php','/api/contact-mail.php','/api/vendor/phpmailer/src/PHPMailer.php','/api/vendor/phpmailer/VERSION','/.htaccess','/private/contact.php','/sitemap.xml'])assert.equal((await fetch(base+path)).status,404,path);
+  for(const path of ['/inconnue','/espace-prive.php','/api/contact-lib.php','/api/contact-mail.php','/api/vendor/phpmailer/src/PHPMailer.php','/api/vendor/phpmailer/VERSION','/.htaccess','/private/contact.php','/sitemap.xml'])assert.equal((await fetch(base+path)).status,404,path);
 });
 test('Aucun succès simulé pour un envoi sur aperçu non configuré',async()=>{
   const response=await fetch(base+'/api/contact.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom:'Test',email:'test@example.com'})});assert.equal(response.status,503);assert.equal((await response.json()).ok,false);
@@ -87,4 +87,13 @@ test('La validation Search Console existante reste dans le head des 17 pages, sa
     }
   }
   await assert.rejects(assertProductionReady(),/Production bloquée/);
+});
+
+test('Le portail HydroPlan est distinct du CMS et reste hors sitemap',async()=>{
+  for (const path of paths) {
+    const html=await(await fetch(base+path)).text();
+    assert.match(html,/href="\/espace-prive\.php" rel="nofollow"/);
+  }
+  assert.match(await readFile(resolve(root,'src/admin/index.html'),'utf8'), /href="\/espace-prive\.php\?p=admin"/);
+  assert.doesNotMatch(await readFile(resolve(root,'dist/sitemap.xml'),'utf8').catch(()=>''),/espace-prive/);
 });

@@ -91,9 +91,11 @@ function headerMarkup() {
   }).join('');
   return `<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="${esc(brand.homeAriaLabel)}"><span class="logo-frame">${imageTag(brand.headerLogo, { lazy: false, context: 'logo', sizes: '208px' })}</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span class="menu-bars" aria-hidden="true"></span><span>${esc(header.menuLabel)}</span></button><nav class="navigation" id="navigation" aria-label="${esc(header.navigationLabel)}">${navigationLinks}${anchor(header.action, 'button button-small')}</nav></div></header>`;
 }
+const privateLink = '<a href="/espace-prive.php" rel="nofollow" aria-label="Espace privé HydroPlan"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px; margin-right:5px"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Espace privé</a>';
+
 function footerMarkup(preview) {
   const { brand, footer } = siteContent;
-  return `<footer class="footer"><div class="container footer-main"><a class="brand" href="#haut" aria-label="${esc(brand.backTopAriaLabel)}"><span class="logo-frame">${imageTag(brand.footerLogo, { context: 'footer-logo', sizes: '208px' })}</span></a><p>${multiline(footer.description)}<br><strong>${esc(footer.emphasis)}</strong></p><nav aria-label="${esc(footer.navigationLabel)}">${footer.links.map(link => anchor(link)).join('')}</nav></div><div class="container footer-bottom"><span>${esc(footer.copyright)}</span>${analyticsFooterLink(preview)}</div></footer>`;
+  return `<footer class="footer"><div class="container footer-main"><a class="brand" href="#haut" aria-label="${esc(brand.backTopAriaLabel)}"><span class="logo-frame">${imageTag(brand.footerLogo, { context: 'footer-logo', sizes: '208px' })}</span></a><p>${multiline(footer.description)}<br><strong>${esc(footer.emphasis)}</strong></p><nav aria-label="${esc(footer.navigationLabel)}">${footer.links.map(link => anchor(link)).join('')}</nav></div><div class="container footer-bottom"><span>${esc(footer.copyright)}</span>${privateLink}${analyticsFooterLink(preview)}</div></footer>`;
 }
 export function pageShell({ title, description, path, body, preview = true, contact = false, noindex = false }) {
   const canonical = origin + path;
@@ -223,7 +225,7 @@ ${mediaGallery(gallery,{home:true})}
 <div class="footrow"><div><h2>${multiline(contact.heading)}</h2><p>${esc(business.address.streetAddress)}, ${esc(business.address.postalCode)} ${esc(business.address.addressLocality)}</p></div>
 <div class="reach"><a href="${esc(phoneHref())}"><svg><use href="#phone"/></svg>${esc(business.phoneDisplay)}</a><a href="${esc(emailHref())}"><svg><use href="#mail"/></svg>${esc(business.email)}</a></div>
 ${anchor(contact.link,'button light')}</div>
-<div class="bottom"><a class="footer-logo" href="#haut" aria-label="${esc(brand.backTopAriaLabel)}">${logo(brand.footerLogo,true)}</a><span>${esc(footer.copyright)}</span>${anchor(professionals.link)}${footer.links.map(link=>anchor(link)).join('')}${analyticsFooterLink(preview)}
+<div class="bottom"><a class="footer-logo" href="#haut" aria-label="${esc(brand.backTopAriaLabel)}">${logo(brand.footerLogo,true)}</a><span>${esc(footer.copyright)}</span>${anchor(professionals.link)}${footer.links.map(link=>anchor(link)).join('')}${privateLink}${analyticsFooterLink(preview)}
 <span>Simulateur développé pour <a href="https://monimmozen.fr/" target="_blank" rel="noopener">MonImmoZen</a> avec JLM Chauffage</span></div>
 </div></footer>
 ${detailsDialog}`;
