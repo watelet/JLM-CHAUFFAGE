@@ -1,33 +1,33 @@
 {
-  "revision": 2,
+  "revision": 3,
   "years": {
     "2026": {
       "gas": {
         "price": 0.169,
         "period": "2026-12",
         "url": "https://www.comparonslenergie.com/prix/prix-repere-gaz/2026-12/",
-        "checked": "2026-12-15"
+        "checked": "2026-12-22"
       },
       "power": {
         "price": 0.1985,
         "period": "2026-08-01",
         "url": "https://particulier.edf.fr/content/dam/2-Actifs/Documents/Offres/Grille_prix_Tarif_Bleu.pdf#page=1",
-        "checked": "2026-12-15",
+        "checked": "2026-12-22",
         "product": "EDF Tarif Bleu Base 9 kVA hors abonnement",
-        "secondUrl": "https://selectra.info/energie/fournisseurs/edf/base",
+        "secondUrl": "https://selectra.info/energie/electricite/prix/offres-linky",
         "secondPrice": 0.1985
       },
       "oil": {
-        "price": 1.4714,
-        "period": "2026-12-11",
-        "url": "https://www.comparonslenergie.com/chauffage/fioul/",
-        "checked": "2026-12-15"
+        "price": 1.4612,
+        "period": "2026-12-18",
+        "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/NPG-2026.12.18.pdf#page=6",
+        "checked": "2026-12-22"
       },
       "propane": {
         "price": 2288,
         "period": "2026-10",
         "url": "https://www.comparonslenergie.com/prix/evolution-prix-propane/",
-        "checked": "2026-12-15"
+        "checked": "2026-12-22"
       },
       "logs": {
         "price": 92,
@@ -39,7 +39,7 @@
         "price": 397,
         "period": "2026-T3",
         "url": "https://www.propellet.fr/le-granule-de-bois/le-prix-du-granule/",
-        "checked": "2026-12-15"
+        "checked": "2026-12-22"
       }
     }
   }
