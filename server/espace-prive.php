@@ -197,6 +197,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.20.0','bytes'=>531160,'prices'=>19,'sha256'=>'a0f7432b83e62a1aad933e0f73f0a586b02bfdfcbe98403c7c51a63dfec02ee1'],
     ['version'=>'5.19.0','bytes'=>525032,'prices'=>19,'sha256'=>'56f48f744f49ea7dc038a4af1517f3ffa1825147be5eabc01889a57bf9bb77c0'],
     ['version'=>'5.18.1','bytes'=>490701,'prices'=>19,'sha256'=>'c8d94c0cb6979bee15122398dbf713f3e31142db3c68990ad4d82b2ddbde49bc'],
 ];
@@ -955,9 +956,9 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 </form></div><?php endforeach; endforeach ?>
 <?php else: ?>
 <h1>Mes schémas hydrauliques</h1>
-<?php if ($edition): ?><p>HydroPlan <?=esc($edition['version'])?> · Enregistrez votre étude dans « Mes dossiers » avant de quitter.</p>
+<?php if ($edition): ?><p>HydroPlan <?=esc($edition['version'])?> · Vérifiez la sauvegarde dans « Mes dossiers » avant de quitter. Une copie locale est disponible dans « Fichier ».</p>
 <?php else: ?><p>Enregistrez votre projet sur votre appareil avant de quitter. Utilisez ensuite « Ouvrir » pour reprendre votre fichier JSON.</p><?php endif ?>
-<p>La session expire après 30 minutes d’inactivité ou 8 heures de connexion. Enregistrez régulièrement.</p>
+<p>La session expire après 30 minutes d’inactivité ou 8 heures de connexion.</p>
 <?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir HydroPlan</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
 <?php endif ?>
 </section>
