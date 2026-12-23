@@ -194,8 +194,360 @@ function software(string $dir): ?string
     return $src;
 }
 
-function renderApp(string $src, string $nonce): never
+// La première édition approuvée ET installée gagne. La version précédente
+// demeure utilisable pendant la préparation de la suivante.
+const JLM_EDITIONS = [
+    ['version'=>'5.18.1','bytes'=>490701,'prices'=>19,'sha256'=>'c8d94c0cb6979bee15122398dbf713f3e31142db3c68990ad4d82b2ddbde49bc'],
+];
+
+function editionPath(string $dir, array $release): string
 {
+    return $dir.'/edition-'.$release['sha256'].'.data';
+}
+function editionActive(string $dir): ?array
+{
+    foreach (JLM_EDITIONS as $r) {
+        $path = editionPath($dir,$r);
+        if (!is_file($path) || is_link($path) || filesize($path)!==$r['bytes']) continue;
+        $html = file_get_contents($path);
+        if (is_string($html) && hash_equals($r['sha256'],digest($html))) return $r+['html'=>$html];
+    }
+    return null;
+}
+function editionInstall(string $dir, string $source): bool
+{
+    $r=JLM_EDITIONS[0];
+    if (strlen($source)!==$r['bytes'] || !hash_equals($r['sha256'],digest($source))) return false;
+    $path=editionPath($dir,$r);
+    if (is_link($path)) return false;
+    atomic($path,$source);
+    clearstatcache(true,$path);
+    return (editionActive($dir)['sha256']??'')===$r['sha256'];
+}
+function editionUpload(string $dir): never
+{
+    $file=$_FILES['app']??[];
+    if (($file['error']??null)!==UPLOAD_ERR_OK || ($file['size']??0)!==JLM_EDITIONS[0]['bytes'] ||
+        !is_string($file['tmp_name']??null) || !is_uploaded_file($file['tmp_name'])) stop(400);
+    $content=file_get_contents($file['tmp_name']);
+    if (!is_string($content) || !editionInstall($dir,$content)) stop(400);
+    jump('admin','HydroPlan '.JLM_EDITIONS[0]['version'].' est disponible dans votre espace privé.');
+}
+
+// Le compte est résolu uniquement depuis la session existante. Aucune
+// identité ni adresse n'est acceptée depuis une URL ou un formulaire.
+function editionServe(string $dir, string $me, string $nonce, array $release): never
+{
+    $email=db($dir,static fn($d)=>current($d,$_SESSION)===$me ? $d['users'][$me]['email'] : '');
+    if ($email==='') stop(401);
+    $src=$release['html'];
+    $pos=strpos($src,'<head>');
+    must($pos!==false);
+    $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'">',$pos+6,0);
+    renderApp($src,$nonce,true);
+}
+
+function editionPost(string $dir, string $me, string $page, array $release): never
+{
+    if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='application/x-www-form-urlencoded') stop(415);
+    if ((int)($_SERVER['CONTENT_LENGTH']??0)>($page==='pdf' ? 6291456 : 650000)) stop(413);
+    $_SESSION['last']=time();
+    session_write_close();
+    if ($page==='pdf') {
+        $out=pdfDocument($_POST,$release['version']);
+        if (!$out) stop(400);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: '.$out[1]);
+        header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        echo $out[0];
+        exit;
+    }
+    if ($page!=='etudes') stop(404);
+    [$status,$payload]=etudes($dir,$me,$_POST,$release['prices']);
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload,JSON_THROW_ON_ERROR);
+    exit;
+}
+
+// Appeler après contrôle de la session JLM et du jeton CSRF. L'identité provient
+// exclusivement de la session active, jamais du formulaire ni du fichier importé.
+const ETUDE_UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D';
+
+function etudeTitre(string $data, int $nbPrix): ?string
+{
+    if (strlen($data) > 200000) return null;
+    $d = json_decode($data, false, 32);
+    $p = $d->project ?? null;
+    if (($d->schema ?? null) !== 53 || !is_object($p)
+        || !in_array($d->page ?? null, range(0,6), true)
+        || !in_array($d->season ?? null, [0,1], true)
+        || !in_array($d->review ?? null, range(0,7), true)
+        || !in_array($p->type ?? null, range(0,4), true)
+        || !is_string($p->title ?? null) || !preg_match('/^.{0,1800}$/usD', $p->title)
+        || !is_array($p->rooms ?? null)
+        || !is_array($d->prices ?? null) || count($d->prices) !== $nbPrix) return null;
+
+    $personal = ($p->kind ?? null) === 'study';
+    $n = count($p->rooms);
+    if ($personal ? ($n > 30 || (!$n && $d->page > 1)) : (property_exists($p, 'kind') || $n !== 6)) return null;
+    $number = static fn($v) => (is_int($v) || is_float($v)) && is_finite($v);
+    foreach ($p->rooms as $r) {
+        if (!is_array($r) || count($r) !== 4 || !is_string($r[0])
+            || !$number($r[1]) || !$number($r[2]) || !$number($r[3])
+            || $r[1] <= 0 || $r[2] <= 0) return null;
+        if ($personal && (!preg_match('/^.{1,36}$/uD', $r[0]) || $r[1] > 500
+            || $r[2] > 50000 || $r[3] < 5 || $r[3] > 35)) return null;
+    }
+    foreach ($d->prices as $a) {
+        if (!is_array($a) || count($a) !== 2 || !$number($a[0]) || $a[0] < 0
+            || !is_string($a[1]) || !preg_match('~^\d{2}/\d{2}/\d{4}$~D', $a[1])) return null;
+    }
+    $title = trim($p->title);
+    return $title === '' ? 'Dossier sans titre' : $title;
+}
+
+// La première ligne contient seulement les informations nécessaires à la liste.
+// Le JSON du dossier reste inchangé pour la reprise dans HydroPlan.
+function etudeLire(string $path, bool $full): array
+{
+    if (is_link($path) || !is_file($path)) throw new \RuntimeException();
+    $file = fopen($path, 'rb');
+    if (!$file) throw new \RuntimeException();
+    try {
+        $line = fgets($file, 32768);
+        if ($line === false || !str_ends_with($line, "\n")) throw new \RuntimeException();
+        $row = json_decode($line, true, 4, JSON_THROW_ON_ERROR);
+        if (!is_array($row) || !is_int($row['rev'] ?? null) || $row['rev'] < 1
+            || !array_key_exists('title', $row) || ($row['title'] !== null && !is_string($row['title']))
+            || !is_string($row['updated'] ?? null)) throw new \RuntimeException();
+        if ($full && $row['title'] !== null) {
+            $data = stream_get_contents($file, 200001);
+            if ($data === false || $data === '' || strlen($data) > 200000) throw new \RuntimeException();
+            $row['data'] = $data;
+        }
+        return $row;
+    } finally { fclose($file); }
+}
+
+function etudeEcrire(string $path, array $meta, string $data): void
+{
+    $bytes = json_encode($meta, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)."\n".$data;
+    $tmp = $path.'.'.bin2hex(random_bytes(16));
+    try {
+        if (file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes)
+            || !chmod($tmp, 0600) || !rename($tmp, $path)) throw new \RuntimeException();
+    } finally {
+        if (is_file($tmp)) unlink($tmp);
+    }
+}
+
+function etudes(string $dir, string $owner, array $post, int $nbPrix): array
+{
+    $fail = static fn(int $code) => [$code,['error'=>$code]];
+    if (!preg_match('/^[a-f0-9]{64}$/D', $owner)) return $fail(403);
+    $action = $post['action'] ?? null;
+    $id = $post['study'] ?? null;
+    if (!in_array($action, ['list','read','save','clear'], true)) return $fail(400);
+    if ($action === 'list' ? array_key_exists('study', $post) : (!is_string($id) || !preg_match(ETUDE_UUID, $id))) return $fail(400);
+    $write = $action === 'save' || $action === 'clear';
+    $rev = $post['revision'] ?? null;
+    if ($write && (!is_string($rev) || !preg_match('/^(0|[1-9][0-9]{0,14})$/D', $rev))) return $fail(400);
+    $data = $action === 'save' ? ($post['data'] ?? null) : '';
+    $title = null;
+    if ($action === 'save' && (!is_string($data) || ($title = etudeTitre($data, $nbPrix)) === null)) return $fail(400);
+
+    // Un verrou par compte couvre lecture de la révision, décision et renommage.
+    $folder = $dir.'/etudes-'.$owner;
+    try {
+        if (!is_dir($folder) && !@mkdir($folder, 0700) && !is_dir($folder)) return $fail(503);
+        if (is_link($folder) || is_link($folder.'/lock')) return $fail(503);
+        $lock = fopen($folder.'/lock', 'c+');
+        if (!$lock) return $fail(503);
+        try {
+            if (!flock($lock, $write ? LOCK_EX : LOCK_SH)) return $fail(503);
+            if ($action === 'list') {
+                $items = [];
+                foreach (new \DirectoryIterator($folder) as $file) {
+                    if ($file->getExtension() !== 'hp') continue;
+                    $key = $file->getBasename('.hp');
+                    if (!preg_match(ETUDE_UUID, $key)) continue;
+                    $meta = etudeLire($file->getPathname(), false);
+                    if ($meta['title'] !== null) $items[] = ['id'=>$key,'title'=>$meta['title'],'updated'=>$meta['updated'],'rev'=>$meta['rev']];
+                }
+                usort($items, static fn($a, $b) => strcmp($b['updated'], $a['updated']) ?: strcmp($b['id'], $a['id']));
+                return [200, ['items'=>$items,'legacy'=>false]];
+            }
+            $path = $folder.'/'.$id.'.hp';
+            clearstatcache(true, $path);
+            if (is_link($path)) return $fail(503);
+            $row = file_exists($path) ? etudeLire($path, $action === 'read') : null;
+            if ($action === 'read') {
+                if (($row['title'] ?? null) === null) return $fail(404);
+                return [200, ['rev'=>$row['rev'],'data'=>$row['data']]];
+            }
+            // Une suppression ne conserve ni le titre ni les données. La révision
+            // subsiste pour interdire la recréation depuis un ancien onglet.
+            if ($row === null ? ($action !== 'save' || $rev !== '0')
+                : ($row['title'] === null || (string)$row['rev'] !== $rev)) return $fail(409);
+            $next = (int)$rev + 1;
+            $updated = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
+            etudeEcrire($path, ['rev'=>$next,'title'=>$title,'updated'=>$updated], $data);
+            return [200, ['rev'=>$next]];
+        } finally { fclose($lock); }
+    } catch (\Throwable $e) { return $fail(503); }
+}
+
+// Format fermé du générateur dossierPdf. Chaque commande est reconnue à sa
+// position exacte et les seules images admises sont les masques de texte.
+function pdfDrawing(string $stream, int $page, int $count, string $version): bool
+{
+    if (!str_ends_with($stream, "\n") || !str_contains($stream, '(JLM CHAUFFAGE) Tj ET')
+        || !str_contains($stream, '(HydroPlan '.$version.'    /    ')
+        || !str_contains($stream, '(Page '.$page.' / '.$count.') Tj ET')) return false;
+
+    $token = <<<'RX'
+~\G(?:-?\d{1,9}(?:\.\d{1,6})?|/F[12]|BT|Tf|rg|RG|Tm|re|cm|[qQmlchfSBnwjJd]|\[\d++(?:\.\d++)?(?: \d++(?:\.\d++)?){0,15}\])(?=[ \n])~
+RX;
+    $glyph = <<<'RX'
+~\G/Span << /ActualText <feff([0-9a-f]{4,16384})> >> BDC\nq(?: -?\d{1,9}(?:\.\d{1,6})?){3} rg(?: -?\d{1,9}(?:\.\d{1,6})?){6} cm\nBI /W ([1-9]\d{0,3}) /H ([1-9]\d{0,2}) /IM true /BPC 1 /F /AHx ID\n([0-9a-f]++)>\nEI\nQ\nEMC\n~i
+RX;
+    $i = 0;
+    $n = strlen($stream);
+    while ($i < $n) {
+        if ($stream[$i] === ' ' || $stream[$i] === "\n") { ++$i; continue; }
+        if ($stream[$i] === '(') {
+            // Les seuls échappements produits par le navigateur sont \(, \) et \\.
+            ++$i;
+            $length = 0;
+            while ($i < $n && $stream[$i] !== ')') {
+                if (++$length > 4096 || ord($stream[$i]) < 32 || $stream[$i] === '(') return false;
+                if ($stream[$i] === '\\') {
+                    if (++$i >= $n || !str_contains('\\()', $stream[$i])) return false;
+                }
+                ++$i;
+            }
+            if (substr($stream, $i, 7) !== ') Tj ET') return false;
+            $i += 7;
+            if ($i >= $n || !str_contains(" \n", $stream[$i])) return false;
+            continue;
+        }
+        if ($stream[$i] === '/' && substr($stream, $i, 6) === '/Span ') {
+            if (preg_match($glyph, $stream, $matches, 0, $i) !== 1) return false;
+            $width = (int)$matches[2];
+            $height = (int)$matches[3];
+            if (strlen($matches[1]) % 4 !== 0 || $width > 8192 || $height > 512
+                || strlen($matches[4]) !== 2 * intdiv($width + 7, 8) * $height) return false;
+        } elseif (preg_match($token, $stream, $matches, 0, $i) !== 1) return false;
+        $i += strlen($matches[0]);
+    }
+    return true;
+}
+
+function pdfDossierValid(string $pdf, string $version): bool
+{
+    $pos = 0;
+    $offsets = [];
+    $take = static function (string $expected) use (&$pos, $pdf): bool {
+        $length = strlen($expected);
+        if (substr($pdf, $pos, $length) !== $expected) return false;
+        $pos += $length;
+        return true;
+    };
+    $object = static function () use (&$offsets, &$pos, $take): bool {
+        $offsets[] = $pos;
+        return $take(count($offsets)." 0 obj\n");
+    };
+    if (!$take("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+        || !$object() || !$take("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
+        || !$object() || !$take('<< /Type /Pages /Count ')
+        || !preg_match('~\G([1-9]\d{0,2}) ~', $pdf, $m, 0, $pos)) return false;
+    $count = (int)$m[1];
+    if ($count > 256) return false;
+    $kids = [];
+    for ($i = 0; $i < $count; ++$i) $kids[] = (6 + $i * 2).' 0 R';
+    if (!$take($count.' /Kids ['.implode(' ', $kids)."] >>\nendobj\n")) return false;
+    foreach (['Helvetica', 'Helvetica-Bold'] as $font) {
+        if (!$object() || !$take('<< /Type /Font /Subtype /Type1 /BaseFont /'.$font." /Encoding /WinAnsiEncoding >>\nendobj\n")) return false;
+    }
+    for ($page = 1; $page <= $count; ++$page) {
+        if (!$object() || !$take('<< /Length ') || !preg_match('~\G([1-9]\d{0,6}) ~', $pdf, $m, 0, $pos)) return false;
+        $length = (int)$m[1];
+        if (!$take($length." >>\nstream\n") || $length > strlen($pdf) - $pos
+            || !pdfDrawing(substr($pdf, $pos, $length), $page, $count, $version)) return false;
+        $pos += $length;
+        if (!$take("endstream\nendobj\n") || !$object()
+            || !$take('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '.(count($offsets)-1)." 0 R >>\nendobj\n")) return false;
+    }
+    $xref = $pos;
+    $size = count($offsets) + 1;
+    if (!$take("xref\n0 ".$size."\n0000000000 65535 f \n")) return false;
+    foreach ($offsets as $offset) {
+        if (!$take(str_pad((string)$offset, 10, '0', STR_PAD_LEFT)." 00000 n \n")) return false;
+    }
+    return $take("trailer\n<< /Size ".$size." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n") && $pos === strlen($pdf);
+}
+
+// L'appelant a déjà vérifié la session JLM, l'origine et le champ csrf.
+// Aucun accès à un fichier ou à la base de dossiers n'est nécessaire.
+function pdfDocument(array $post, string $version): ?array
+{
+    $disposition = $post['disposition'] ?? null;
+    $filename = $post['filename'] ?? null;
+    $encoded = $post['pdf'] ?? null;
+    if (array_diff_key($post, array_flip(['pdf','filename','disposition','csrf']))
+        || !in_array($disposition, ['inline','attachment'], true)
+        || !is_string($filename) || !is_string($encoded) || strlen($encoded) > 5333336
+        || !preg_match('~\AHydroPlan-(\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)-[\p{L}\p{N}_ -]{1,60}\.pdf\z~u', $filename, $matches)
+        || $matches[1] !== $version) return null;
+    $pdf = base64_decode($encoded, true);
+    if ($pdf === false || strlen($pdf) > 4000000 || base64_encode($pdf) !== $encoded
+        || !pdfDossierValid($pdf, $version)) return null;
+
+    // Nom de secours pour les anciens lecteurs. Le nom UTF-8 d'origine est conservé.
+    $ascii = strtr($filename, [
+        'à'=>'a','â'=>'a','ä'=>'a','À'=>'A','Â'=>'A','Ä'=>'A','ç'=>'c','Ç'=>'C',
+        'é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','É'=>'E','È'=>'E','Ê'=>'E','Ë'=>'E',
+        'î'=>'i','ï'=>'i','Î'=>'I','Ï'=>'I','ô'=>'o','ö'=>'o','Ô'=>'O','Ö'=>'O',
+        'û'=>'u','ü'=>'u','ù'=>'u','Û'=>'U','Ü'=>'U','Ù'=>'U','ÿ'=>'y','Ÿ'=>'Y'
+    ]);
+    $ascii = preg_replace('~[^a-zA-Z0-9._-]~u', '-', $ascii);
+    return [$pdf, $disposition.'; filename="'.$ascii."\"; filename*=UTF-8''".rawurlencode($filename)];
+}
+
+// The browser supplies an index only. URLs come exclusively from the verified application.
+function studioOffer(string $src, string $index): ?string
+{
+    if (!preg_match('/^[0-9]{1,3}$/D',$index) || !preg_match('/^const offers=(\[.*\])$/m',$src,$m)) return null;
+    $row = json_decode($m[1],true,8,JSON_THROW_ON_ERROR)[(int)$index] ?? null;
+    if (empty($row['marker']) || !is_string($row['url']??null) || !str_starts_with($row['url'],'https://')) return null;
+    return $row['url'];
+}
+
+function pricePage(string $source, string $index): never
+{
+    $url = studioOffer($source,$index);
+    if (!$url) stop(404);
+    session_write_close();
+    if (!function_exists('curl_init')) stop(503);
+    $c = curl_init($url);
+    $text = '';
+    curl_setopt_array($c, [CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,
+        CURLOPT_CONNECTTIMEOUT=>2,CURLOPT_TIMEOUT=>4,CURLOPT_USERAGENT=>'JLM-HydroPlan',CURLOPT_ENCODING=>'',
+        CURLOPT_WRITEFUNCTION=>static function ($handle,$part) use (&$text) {
+            if (strlen($text)+strlen($part)>3500000) return 0;
+            $text.=$part;
+            return strlen($part);
+        }]);
+    if (!curl_exec($c) || curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200 || !str_starts_with(strtolower((string)curl_getinfo($c,CURLINFO_CONTENT_TYPE)),'text/html')) stop(502);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $text;
+    exit;
+}
+
+function renderApp(string $src, string $nonce, bool $isStudio=false): never
+{
+    if (!$isStudio) {
     $catalogue = __DIR__.'/assets/hydroplan-catalogue.json';
     if (is_file($catalogue) && is_readable($catalogue) && filesize($catalogue)<4000000) {
         $src = str_replace('__JLM_DB__',base64_encode(file_get_contents($catalogue)), $src);
@@ -204,6 +556,7 @@ function renderApp(string $src, string $nonce): never
     $src = preg_replace('/^function persist\(\).*$/m', "function persist(){document.getElementById('auto').textContent='Pensez à enregistrer votre projet'}", $src);
     $src = preg_replace('/^try\{let last=localStorage.*$/m', '', $src);
     must(!str_contains($src, 'localStorage'));
+    }
     $bar = '<button type="button" class="plain" id="hp-leave" title="Retour à mon espace">Quitter</button>';
     $watch = <<<'JS'
 <script>
@@ -211,7 +564,7 @@ function renderApp(string $src, string $nonce): never
  const home='/espace-prive.php', stamp='SESSION_STAMP';
  const close=()=>{document.body.replaceChildren();location.replace(home)};
  const leave=document.getElementById('hp-leave');
- leave.onclick=()=>{if(confirm('Avez-vous enregistré votre projet ? Quitter HydroPlan efface le travail non enregistré.'))location.assign(home+'?p=compte')};
+ if(leave) leave.onclick=()=>{if(confirm('Avez-vous enregistré votre projet ? Quitter HydroPlan efface le travail non enregistré.'))location.assign(home+'?p=compte')};
  let active=true, busy=false;
  for(const ev of ['pointerdown','keydown','wheel'])addEventListener(ev,()=>active=true,{passive:true});
  async function check(){
@@ -232,7 +585,10 @@ function renderApp(string $src, string $nonce): never
 })();
 </script>
 JS;
-    $src = str_replace(['</header>', '</body>'], [$bar.'</header>', str_replace('SESSION_STAMP',$_SESSION['csrf'],$watch).'</body>'], $src);
+    if ($isStudio) {
+        $src = substr_replace($src,'<meta name="hp-session" content="'.$_SESSION['csrf'].'">',strpos($src,'<head>')+6,0);
+        $src = substr_replace($src,str_replace('SESSION_STAMP',$_SESSION['csrf'],$watch),strrpos($src,'</body>'),0);
+    } else $src = str_replace(['</header>', '</body>'], [$bar.'</header>', str_replace('SESSION_STAMP',$_SESSION['csrf'],$watch).'</body>'], $src);
     echo str_replace('<script>', '<script nonce="'.$nonce.'">', $src);
     exit;
 }
@@ -287,6 +643,7 @@ function portal(string $dir, array $config, string $nonce): void
             if ($u['state'] !== 'active') jump('', 'Cet accès a été désactivé. Contactez JLM Chauffage.');
             must(session_regenerate_id(true));
             $_SESSION = ['id'=>digest($email),'revision'=>$u['revision'],'csrf'=>nowId(),'birth'=>time(),'last'=>time()];
+            if ($page==='logiciel') jump('logiciel');
             jump(digest($email) === OWNER ? 'admin' : 'compte');
         }
         if ($act === 'activate') {
@@ -305,6 +662,12 @@ function portal(string $dir, array $config, string $nonce): void
             });
         }
         if ($me !== OWNER) stop(403);
+        if ($act==='publier' && $page==='admin') editionUpload($dir);
+        if (in_array($page,['etudes','pdf'],true)) {
+            $edition=editionActive($dir);
+            if (!$edition) stop(503);
+            editionPost($dir,$me,$page,$edition);
+        }
         if ($act === 'update' && $page === 'admin') {
             $upload = $_FILES['app'] ?? [];
             if (($upload['error'] ?? null) !== UPLOAD_ERR_OK || $upload['size'] !== 167478 ||
@@ -320,8 +683,18 @@ function portal(string $dir, array $config, string $nonce): void
     }
     if ($page==='session') stop(405);
     if ($me) $_SESSION['last']=time();
-    if ($page==='logiciel') {
+    if (in_array($page,['etudes','pdf'],true)) stop(405);
+    // L’édition privée conserve le périmètre de l’ancien atelier propriétaire.
+    $edition=$me===OWNER ? editionActive($dir) : null;
+    if ($page==='tarif') {
         if (!$me) stop(401);
+        if ($me!==OWNER) stop(403);
+        if (!$edition) stop(503);
+        pricePage($edition['html'],is_string($_GET['i']??null)?$_GET['i']:'');
+    }
+    if ($page==='atelier' && $edition) jump('logiciel');
+    if ($page==='logiciel' && $edition) editionServe($dir,$me,$nonce,$edition);
+    if ($page==='logiciel' && $me) {
         $src = software($dir);
         if (!$src) jump('compte','Le logiciel est en attente d’installation.');
         renderApp($src,$nonce);
@@ -341,7 +714,7 @@ function portal(string $dir, array $config, string $nonce): void
     $note = $_SESSION['note'] ?? '';
     unset($_SESSION['note']);
     $admin = $me===OWNER && $page==='admin';
-    $ready = $me && software($dir) !== null;
+    $ready = $me && ($edition || software($dir) !== null);
     $url = ENTRY;
 ?>
 <!doctype html><html lang="fr"><head>
@@ -417,14 +790,16 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
     unset($users[OWNER]); ?>
 <h1>Accès au logiciel</h1>
 <p>Vous êtes connecté en tant qu’administrateur. Pour valider un compte, cliquez sur « Autoriser » sous « En attente ». Le demandeur peut ensuite vérifier sa validation ou se connecter.</p>
-<?php if (!$ready): ?>
-<p class="notice">HydroPlan est indisponible. Contactez le responsable du site.</p>
-<?php else: ?><a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a><?php endif ?>
-<?php if (!is_file($dir.'/hydroplan-'.UPDATE.'.data')): ?>
+<?php if ($ready): ?>
+<a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a>
+<p>Version <?=esc($edition['version']??'4.1')?> · Accès par votre compte JLM</p>
+<?php else: ?><p class="notice">Installation en attente.</p><?php endif ?>
+<?php if (($edition['sha256']??null)!==JLM_EDITIONS[0]['sha256']): ?>
+<details><summary>Publier HydroPlan <?=esc(JLM_EDITIONS[0]['version'])?></summary>
 <form method="post" enctype="multipart/form-data"><?=$input?>
-<label>Mise à jour des calculs · HydroPlan.html<input type="file" name="app" accept=".html" required></label>
-<button name="action" value="update">Installer HydroPlan 4.1</button></form>
-<?php else: ?><p>HydroPlan 4.1 · Unités et contrôles de calcul</p><?php endif ?>
+<label>Fichier validé · HydroPlan-JLM-<?=esc(JLM_EDITIONS[0]['version'])?>.html<input type="file" name="app" accept=".html" required></label>
+<button name="action" value="publier">Installer la version validée</button></form></details>
+<?php endif ?>
 <?php foreach (['pending'=>'En attente','active'=>'Autorisés','suspended'=>'Suspendus ou refusés'] as $s=>$label):
     $group = array_filter($users,static fn($u)=>$u['state']===$s); ?>
 <h2><?=esc($label)?> · <?=count($group)?></h2>
@@ -437,12 +812,13 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 </form></div><?php endforeach; endforeach ?>
 <?php else: ?>
 <h1>Mes schémas hydrauliques</h1>
-<p>Enregistrez votre projet sur votre appareil avant de quitter. Utilisez ensuite « Ouvrir » pour reprendre votre fichier JSON.</p>
+<?php if ($edition): ?><p>HydroPlan <?=esc($edition['version'])?> · Enregistrez votre étude dans « Mes dossiers » avant de quitter.</p>
+<?php else: ?><p>Enregistrez votre projet sur votre appareil avant de quitter. Utilisez ensuite « Ouvrir » pour reprendre votre fichier JSON.</p><?php endif ?>
 <p>La session expire après 30 minutes d’inactivité ou 8 heures de connexion. Enregistrez régulièrement.</p>
 <?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir HydroPlan</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
 <?php endif ?>
 </section>
-<aside>JLM Chauffage utilise votre adresse pour gérer les accès. Les demandes en attente expirent après 30 jours. Les projets restent sur votre appareil. <a href="/mentions-legales">Informations et droits</a></aside></main>
+<aside>JLM Chauffage utilise votre adresse pour gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Les études enregistrées sont liées à votre compte JLM.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></aside></main>
 <script nonce="<?=$nonce?>">addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script>
 </body></html>
 <?php

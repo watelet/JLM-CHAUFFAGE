@@ -84,6 +84,11 @@ jobs:
             php -l server/espace-prive.php
             php tests/hydroplan.php
             echo "install=true" >> "$GITHUB_OUTPUT"
+            # Une livraison du portail seul ne republie pas le contenu du site.
+            PUBLIC_INPUTS=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/content/ src/assets/hydroplan-catalogue.json)
+            if [ -z "$PUBLIC_INPUTS" ]; then
+              echo "portal_only=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
       - name: Livrer uniquement le portail approuvé
         if: steps.current.outputs.publish == 'true' && steps.initial.outputs.install == 'true'
@@ -95,7 +100,7 @@ jobs:
           IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
         run: node scripts/install-hydroplan.mjs
       - name: Publier puis vérifier les pages publiques
-        if: steps.current.outputs.publish == 'true'
+        if: steps.current.outputs.publish == 'true' && steps.initial.outputs.portal_only != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
@@ -104,7 +109,7 @@ jobs:
           IONOS_SFTP_HOST_KEY_SHA256: ${{ secrets.IONOS_SFTP_HOST_KEY_SHA256 }}
         run: node scripts/deploy-content.mjs
       - name: Afficher le commit et le résultat de la publication
-        if: always() && steps.current.outputs.publish == 'true'
+        if: always() && steps.current.outputs.publish == 'true' && steps.initial.outputs.portal_only != 'true'
         shell: bash
         run: |
           node --input-type=module - <<'JS'
@@ -117,7 +122,7 @@ jobs:
           await appendFile(process.env.GITHUB_STEP_SUMMARY, `${label} : \`${commit}\`\n\nRésultat : ${report.status}.\n`);
           JS
       - name: Conserver le résultat sans identifiants
-        if: always() && steps.current.outputs.publish == 'true'
+        if: always() && steps.current.outputs.publish == 'true' && steps.initial.outputs.portal_only != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: publication-${{ github.run_id }}-${{ github.run_attempt }}

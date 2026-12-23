@@ -6,8 +6,8 @@ import { canPublishCommit, connectionOptions, validateConfig, scopedSftpClient, 
 
 const env=process.env, destination=publicDirectory+'/espace-prive.php';
 const hash=data=>createHash('sha256').update(data).digest('hex');
-const previous='15396c067f58de5ba41917e86dfce06ad34d53eab476e932ba0d6dfc1c927be7';
-const permitted='9866b1e6d3909c0f6453ddfb3e81d5b82d7774028948c052776150ad997358ac';
+const previous='9866b1e6d3909c0f6453ddfb3e81d5b82d7774028948c052776150ad997358ac';
+const permitted='1f52121b443eae3362732521beb34fb3dc7a7bda38b77cc8724aefc99efebff5';
 let client, installed=false, phase='configuration', backup;
 try {
   const config=validateConfig(JSON.parse(await readFile('config/publication.json','utf8')));
@@ -39,7 +39,7 @@ try {
     const r=await publicGet('/espace-prive.php'+query,fetch,env.GITHUB_SHA);
     const html=await r.text();
     if(!/no-store/i.test(r.headers.get('cache-control')) || !/noindex/i.test(r.headers.get('x-robots-tag'))) throw Error();
-    if(query==='?p=logiciel'?r.status!==401||html.length!==0:r.status!==200||!html.includes('id="hp-login"')) throw Error();
+    if(r.status!==200||!html.includes('id="hp-login"')||html.includes('name="hp-session"')) throw Error();
     if(query==='?p=admin' && !html.includes('Accéder à la gestion des utilisateurs')) throw Error();
     console.log('Contrôle anonyme',query||'connexion',r.status);
   }
