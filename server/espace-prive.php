@@ -197,6 +197,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.21.0','bytes'=>540638,'prices'=>19,'sha256'=>'8299a1d1080e540db3636016ad1fffdec9bbb2a31f904198cd82708c21325f57'],
     ['version'=>'5.20.0','bytes'=>531160,'prices'=>19,'sha256'=>'a0f7432b83e62a1aad933e0f73f0a586b02bfdfcbe98403c7c51a63dfec02ee1'],
     ['version'=>'5.19.0','bytes'=>525032,'prices'=>19,'sha256'=>'56f48f744f49ea7dc038a4af1517f3ffa1825147be5eabc01889a57bf9bb77c0'],
     ['version'=>'5.18.1','bytes'=>490701,'prices'=>19,'sha256'=>'c8d94c0cb6979bee15122398dbf713f3e31142db3c68990ad4d82b2ddbde49bc'],
