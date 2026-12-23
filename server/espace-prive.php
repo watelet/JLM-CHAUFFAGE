@@ -92,9 +92,9 @@ function enrollmentState(string $id, ?array $old): string
     return $old['state'] ?? 'pending';
 }
 
-function enroll(string $dir, string $key, string $password, ?string &$confirmed = null): string
+function enroll(string $dir, string $key, string $password, ?string &$confirmed = null, ?string &$confirmedRevision = null, bool $requireCompany = false): string
 {
-    $confirmed = null;
+    $confirmed = $confirmedRevision = null;
     if (!preg_match('/^[a-f0-9]{64}$/D', $key)) return 'expired';
     $hash = digest($key);
     if (!db($dir, static fn($d) => isset($d['links'][$hash]))) return 'expired';
@@ -102,7 +102,7 @@ function enroll(string $dir, string $key, string $password, ?string &$confirmed 
     $encoded = defined('PASSWORD_ARGON2ID')
         ? password_hash($password, PASSWORD_ARGON2ID)
         : password_hash($password, PASSWORD_BCRYPT, ['cost'=>12]);
-    return db($dir, static function (&$d) use ($hash,$encoded,&$confirmed) {
+    return db($dir, static function (&$d) use ($hash,$encoded,&$confirmed,&$confirmedRevision,$requireCompany) {
         $link = $d['links'][$hash] ?? null;
         if (!$link) return 'expired';
         $email = $link['email'];
@@ -111,7 +111,11 @@ function enroll(string $dir, string $key, string $password, ?string &$confirmed 
         if (($old['revision'] ?? '') !== $link['revision'] || ($old['state'] ?? '') === 'suspended') return 'expired';
         $state = enrollmentState($id,$old);
         $confirmed = $email;
-        $d['users'][$id] = ['email'=>$email,'hash'=>$encoded,'state'=>$state,'revision'=>nowId(),'since'=>$old['since'] ?? time()];
+        $confirmedRevision = nowId();
+        // Une réinitialisation ne modifie ni le profil ni les autorisations.
+        $profile = array_intersect_key($old ?? [],array_flip(['companyRequired','applicationCompany','libraryContributor','editionAccess']));
+        if ($requireCompany && !$old && $state==='pending') $profile['companyRequired']=true;
+        $d['users'][$id] = ['email'=>$email,'hash'=>$encoded,'state'=>$state,'revision'=>$confirmedRevision,'since'=>$old['since'] ?? time()] + $profile;
         foreach ($d['links'] as $k => $row) if ($row['email'] === $email) unset($d['links'][$k]);
         return $state;
     });
@@ -155,9 +159,24 @@ function moderate(string $dir, array $session, string $target, string $action, s
         if (current($d,$session) !== OWNER || $target === OWNER || !isset($d['users'][$target])) return false;
         $u = $d['users'][$target];
         if ($u['revision'] !== $revision) return false;
+        $grant=['grantLibrary'=>['libraryContributor',true],'revokeLibrary'=>['libraryContributor',false],'grantEdition'=>['editionAccess',true],'revokeEdition'=>['editionAccess',false]][$action] ?? null;
+        if ($grant) {
+            [$key,$allow]=$grant;
+            if ($u['state']!=='active' || ($u[$key]??false)===$allow) return false;
+            if ($key==='libraryContributor' && empty($u['editionAccess'])) return false;
+            $d['users'][$target][$key]=$allow;
+            if ($key==='editionAccess' && !$allow) unset($d['users'][$target]['libraryContributor']);
+            $d['users'][$target]['revision']=nowId();
+            return true;
+        }
         $state = ['pending'=>['approve'=>'active','reject'=>'suspended'],
             'active'=>['suspend'=>'suspended'], 'suspended'=>['resume'=>'active']][$u['state']][$action] ?? null;
         if (!$state) return false;
+        // La décision porte sur la version du profil affichée à l’administrateur.
+        if ($state==='active' && !empty($u['companyRequired']) && empty($u['applicationCompany'])) {
+            if ($action!=='resume') return false;
+            $state='pending';
+        }
         $d['users'][$target]['state'] = $state;
         $d['users'][$target]['revision'] = nowId();
         $d['users'][$target]['since'] = time();
@@ -197,6 +216,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.33.0','bytes'=>860287,'prices'=>19,'sha256'=>'47540baf9b20f39c3a1524dbbd0ba79dfd86ae2be2978a3f73aa8a7791be6562'],
     ['version'=>'5.32.0','bytes'=>856089,'prices'=>19,'sha256'=>'0c45d953747b7c83673be92f00c06ad730e7aa8223d151a61ed2fbb7401d6129'],
     ['version'=>'5.31.0','bytes'=>848373,'prices'=>19,'sha256'=>'492023cd653f7e60b0b1c63e9c4f719771a5d3347fa7139a64e95243c15f02d7'],
     ['version'=>'5.30.0','bytes'=>831778,'prices'=>19,'sha256'=>'73d9ca68321a8ca0d5f5a9c5ca7acfdc14c3cd94e73ea414fdd7baf113d8a5c7'],
@@ -384,18 +404,100 @@ function editionUpload(string $dir): never
     jump('admin','HydroPlan '.JLM_EDITIONS[0]['version'].' est disponible dans votre espace privé.');
 }
 
-// Le compte est résolu uniquement depuis la session existante. Aucune
-// identité ni adresse n'est acceptée depuis une URL ou un formulaire.
+// L'édition multicomptes est réservée aux sessions déjà autorisées par le portail.
+function privateEdition(string $dir, ?string $me): ?array
+{
+    if ($me===null) return null;
+    $edition=editionActive($dir);
+    if ($me===OWNER) return $edition;
+    if (!$edition || version_compare($edition['version'],'5.33.0','<')) return null;
+    if (!db($dir,static fn($d)=>current($d,$_SESSION)===$me && ($d['users'][$me]['editionAccess']??false)===true)) return null;
+    return $edition;
+}
+
+function editionIdentity(string $dir, string $me): array
+{
+    $u=db($dir,static fn($d)=>current($d,$_SESSION)===$me ? $d['users'][$me] : null);
+    if (!$u) stop(401);
+    $role=$me===OWNER ? 'owner' : (($u['libraryContributor']??false)===true ? 'contribute' : 'read');
+    return [$u,$role];
+}
+
+function companyAccount(string $dir, string $me, array $u, int $prices): array
+{
+    [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$prices);
+    if ($status===200 && $company['rev']===0 && isset($u['applicationCompany'])) {
+        $profile=json_encode($u['applicationCompany'],JSON_THROW_ON_ERROR);
+        if (companyValid($profile)) $company['data']=$profile;
+    }
+    return [$status,$company];
+}
+
+// Une référence qualifiée n'est produite et acceptée que pour l'administrateur.
+// L'identité ne vient jamais du JSON d'étude. Chaque écriture conserve le
+// verrou et la révision du compte d'origine, y compris après ouverture croisée.
+function editionStudies(string $dir, string $me, array $u, array $post, int $prices): array
+{
+    $action=$post['action']??'';
+    if ($action==='companyRead' && !array_diff_key($post,array_flip(['action','csrf','revision']))) {
+        return companyAccount($dir,$me,$u,$prices);
+    }
+    if (!in_array($action,['list','read','save','clear'],true)) return etudes($dir,$me,$post,$prices);
+    if (array_diff_key($post,array_flip(['action','study','revision','csrf','data']))) return [400,['error'=>400]];
+    $key=$post['study']??'';
+    $scoped=is_string($key) && str_contains($key,':');
+    if ($me!==OWNER) {
+        if ($scoped) return [403,['error'=>403]];
+        return etudes($dir,$me,$post,$prices);
+    }
+    if ($action!=='list' && !$scoped) return etudes($dir,$me,$post,$prices);
+    $accounts=db($dir,static function($d) {
+        if (current($d,$_SESSION)!==OWNER) return [];
+        $out=[];
+        foreach ($d['users'] as $id=>$row) {
+            if ($id!==OWNER && in_array($row['state'],['active','suspended'],true)
+                && $id===digest($row['email'])) $out[$id]=$row['email'];
+        }
+        return $out;
+    });
+    if ($action==='list') {
+        [$code,$list]=etudes($dir,$me,$post,$prices);
+        if ($code!==200) return [$code,$list];
+        foreach ($accounts as $id=>$label) {
+            $folder=$dir.'/etudes-'.$id;
+            if (!is_dir($folder)) continue;
+            [$code,$part]=etudes($dir,$id,['action'=>'list'],$prices);
+            if ($code!==200) return [$code,$part];
+            foreach ($part['items'] as $item) {
+                $item['id']=$id.':'.$item['id'];
+                $item['account']=$label;
+                $list['items'][]=$item;
+            }
+        }
+        usort($list['items'],static fn($a,$b)=>strcmp($b['updated'],$a['updated']) ?: strcmp($b['id'],$a['id']));
+        return [200,$list];
+    }
+    [$id,$uuid]=explode(':',$key,2);
+    if (!isset($accounts[$id]) || !preg_match(ETUDE_UUID,$uuid)) return [404,['error'=>404]];
+    // Un nouveau dossier ou une copie appartient toujours au compte connecté.
+    if ($action==='save' && ($post['revision']??'')==='0') return [403,['error'=>403]];
+    $post['study']=$uuid;
+    [$code,$result]=etudes($dir,$id,$post,$prices);
+    if ($code===200 && $action==='read') $result['account']=$accounts[$id];
+    return [$code,$result];
+}
+
+
 function editionServe(string $dir, string $me, string $nonce, array $release): never
 {
-    $email=db($dir,static fn($d)=>current($d,$_SESSION)===$me ? $d['users'][$me]['email'] : '');
-    if ($email==='') stop(401);
+    [$u,$role]=editionIdentity($dir,$me);
+    $email=$u['email'];
     $src=$release['html'];
     $pos=strpos($src,'<head>');
     must($pos!==false);
-    $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0'],true) && $me===OWNER) {
-        [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$release['prices']);
+    $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)) {
+        [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
             // Le logo peut être long. Conserver charset en début de document.
@@ -409,13 +511,15 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
 function editionPost(string $dir, string $me, string $page, array $release): never
 {
     // Le portail a déjà contrôlé l'origine, la session et le jeton CSRF.
-    if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docUpload','docRemove'], true)) {
-        if ($me!==OWNER || !in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0'],true)) stop(403);
+    [$u,$role]=editionIdentity($dir,$me);
+    if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
+        if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
         session_write_close();
-        documentsPost($dir,$me);
+        documentsPost($dir,$me,$role);
     }
     if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='application/x-www-form-urlencoded') stop(415);
     if ((int)($_SERVER['CONTENT_LENGTH']??0)>($page==='pdf' ? 6291456 : 650000)) stop(413);
@@ -432,8 +536,10 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && ($me!==OWNER || !in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0'],true))) stop(403);
-    [$status,$payload]=etudes($dir,$me,$_POST,$release['prices']);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true))) stop(403);
+    [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
+        ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
+        : etudes($dir,$me,$_POST,$release['prices']);
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($payload,JSON_THROW_ON_ERROR);
@@ -458,15 +564,17 @@ function documentsMeta(string $json): ?array
     return preg_match('/[^\p{Z}]/u',$meta['title']) ? $meta : null;
 }
 
-function documentsPost(string $dir, string $owner): never
+function documentsPost(string $dir, string $me, string $role): never
 {
-    $folder=$dir.'/documents-'.$owner;
-    must($owner===OWNER && preg_match('/^[a-f0-9]{64}$/D',$owner)===1);
+    if (!preg_match('/^[a-f0-9]{64}$/D',$me)
+        || !in_array($role,['owner','contribute','read'],true)
+        || (($role==='owner')!==($me===OWNER))) stop(403);
+    $folder=$dir.'/documents-'.OWNER;
     must(is_dir($folder) || @mkdir($folder,0700) || is_dir($folder));
     must(realpath($folder)===$folder && !is_link($folder.'/lock'));
     $lock=fopen($folder.'/lock','c+');
     must($lock!==false && flock($lock,LOCK_EX));
-    try { [$status,$payload]=documentsLocked($folder,field('action')); }
+    try { [$status,$payload]=documentsLocked($folder,field('action'),$me,$role); }
     finally { fclose($lock); }
     http_response_code($status);
     if (isset($payload['stream'])) {
@@ -484,15 +592,20 @@ function documentsPost(string $dir, string $owner): never
     exit;
 }
 
-// Sous verrou du seul compte concerné. Publication du binaire terminé avant le
-// remplacement atomique de l'index. Une coupure laisse l'ancien PDF lisible.
-function documentsLocked(string $folder, string $action): array
+// Un verrou commun protège à la fois visibilité, révisions et contenu des PDF.
+// Une contribution crée une nouvelle fiche sans donner la gestion du fonds.
+function documentsLocked(string $folder, string $action, string $me, string $role): array
 {
     $fail=static fn(int $s)=>[$s,['error'=>$s]];
+    $admin=$me===OWNER && $role==='owner';
     $upload=$action==='docUpload';
+    if (!$admin && !in_array($action,['docList','docRead'],true)
+        && !($upload && $role==='contribute' && field('rev')==='0')) return $fail(403);
+    if (!in_array($action,['docList','docRead','docEdit','docShare','docRemove','docUpload'],true)) return $fail(400);
     $allowed=['action','csrf'];
     if ($action!=='docList') array_push($allowed,'id','rev');
     if ($action==='docEdit' || $upload) $allowed[]='meta';
+    if ($action==='docShare') $allowed[]='shared';
     if ($upload) array_push($allowed,'transfer','offset','size','filename','sha');
     if (array_diff_key($_POST,array_flip($allowed)) || array_keys($_FILES)!==($upload?['chunk']:[])) return $fail(400);
     foreach ($_POST as $v) if (!is_string($v)) return $fail(400);
@@ -500,13 +613,17 @@ function documentsLocked(string $folder, string $action): array
     must(!is_link($index));
     $rows=file_exists($index) ? json_decode(file_get_contents($index),true,5,JSON_THROW_ON_ERROR) : [];
     must(is_array($rows));
-    $items=[]; $seen=[]; $bytes=0;
+    $items=[]; $seen=[]; $bytes=0; $count=0;
     foreach ($rows as $item) {
         if (!empty($item['removed'])) continue;
         must(preg_match('/^[a-f0-9]{64}$/D',$item['sha'])===1 && is_int($item['size']));
+        // Les anciens PDF n'ont aucun accord de partage implicite.
+        $item['shared']=($item['shared']??false)===true;
+        $visible=$admin || $item['shared'];
         unset($item['receipt']);
-        $items[]=$item;
-        $seen[$item['sha']]=$item['id'];
+        if ($visible) $items[]=$item;
+        $seen[$item['sha']]=$visible ? $item['id'] : false;
+        $count++;
         $bytes+=$item['size'];
     }
     // Les transferts interrompus restent invisibles et expirent après une heure.
@@ -527,6 +644,8 @@ function documentsLocked(string $folder, string $action): array
     $id=field('id'); $rev=field('rev');
     if (!preg_match(ETUDE_UUID,$id) || !preg_match('/^(0|[1-9][0-9]{0,14})$/D',$rev)) return $fail(400);
     $old=$rows[$id]??null;
+    if ($old!==null) $old['shared']=($old['shared']??false)===true;
+    if (!$admin && $old!==null && !$old['shared']) return $fail($upload ? 409 : 404);
     if (!$upload && (!$old || !empty($old['removed']))) return $fail(404);
     $conflict=(string)($old['rev']??0)!==$rev;
     if (!empty($old['removed']) || ($conflict && (!$upload || !isset($old['receipt']) || $old['rev']!==(int)$rev+1))) return $fail(409);
@@ -539,6 +658,16 @@ function documentsLocked(string $folder, string $action): array
         return [200,['stream'=>$fp,'filename'=>$old['filename']]];
     }
     $next=(int)$rev+1;
+    if ($action==='docShare') {
+        if (!in_array(field('shared'),['0','1'],true)) return $fail(400);
+        unset($old['receipt']);
+        $old['shared']=field('shared')==='1';
+        $old['rev']=$next;
+        $old['updated']=gmdate('c');
+        $rows[$id]=$old;
+        atomic($index,json_encode($rows,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+        return [200,['item'=>$old]];
+    }
     if ($action==='docRemove') {
         // La révision seule empêche la restauration par un ancien onglet.
         $rows[$id]=['removed'=>true,'rev'=>$next];
@@ -563,6 +692,9 @@ function documentsLocked(string $folder, string $action): array
         if (!$n || $offset+$n>$size) return $fail(400);
         if ($size>167772160 || $n>1572864) return $fail(413);
         $key=digest(json_encode([$id,$rev,$transfer,$size,$filename,$expected,$meta],JSON_THROW_ON_ERROR));
+        // Conserver les transferts de l'administrateur en cours de publication.
+        // Les ajouts délégués ont leur propre clé par compte et par transfert.
+        if (!$admin) $key=digest($me.':'.$key);
         $data=file_get_contents($chunk['tmp_name']);
         must(is_string($data) && strlen($data)===$n);
         // Une réponse perdue ne justifie jamais d'écraser la révision actuelle.
@@ -573,7 +705,7 @@ function documentsLocked(string $folder, string $action): array
             unset($old['receipt']);
             return [200,['item'=>$old]];
         }
-        if ($bytes-($old['size']??0)+$size>1073741824 || (!$old && count($items)>=2000)) return $fail(413);
+        if ($bytes-($old['size']??0)+$size>1073741824 || (!$old && $count>=2000)) return $fail(413);
         $part=$folder.'/'.$key.'.part';
         if (is_link($part)) return $fail(503);
         $written=is_file($part) ? filesize($part) : 0;
@@ -597,7 +729,8 @@ function documentsLocked(string $folder, string $action): array
             $sha=hash_file('sha256',$part);
             must($sha!==false);
             if ($expected!=='' && !hash_equals($expected,$sha)) return $fail(422);
-            if (isset($seen[$sha])) return [409,['duplicate'=>$seen[$sha]]];
+            // Aucun identifiant de document privé dans les réponses aux contributeurs.
+            if (isset($seen[$sha])) return $seen[$sha]===false ? $fail(409) : [409,['duplicate'=>$seen[$sha]]];
             $destination=$folder.'/'.$sha.'.bin';
             // Si le processus a été interrompu entre le renommage du PDF et
             // celui de l'index, réutiliser seulement un fichier intact. Une
@@ -612,7 +745,7 @@ function documentsLocked(string $folder, string $action): array
     } else {
         $sha=$old['sha']; $size=$old['size']; $filename=$old['filename'];
     }
-    $item=$meta+['id'=>$id,'rev'=>$next,'sha'=>$sha,'size'=>$size,'filename'=>$filename,'updated'=>gmdate('c')];
+    $item=$meta+['shared'=>$admin ? ($old['shared']??false) : true,'id'=>$id,'rev'=>$next,'sha'=>$sha,'size'=>$size,'filename'=>$filename,'updated'=>gmdate('c')];
     $rows[$id]=$upload ? $item+['receipt'=>$receipt] : $item;
     atomic($index,json_encode($rows,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
     if ($upload && $previous) must(unlink($previous));
@@ -812,10 +945,10 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 // 5.27.0 ou ultérieure, au plus un logo RVB de dimensions fixes en première page.
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
@@ -1019,6 +1152,41 @@ JS;
     exit;
 }
 
+// Seule la session issue de la vérification du mail ou du mot de passe
+// permet de compléter une demande. Aucun identifiant n’est accepté du formulaire.
+function registerCompany(string $dir, array $session, string $revision, array $company): ?string
+{
+    $email=$session['confirmed'] ?? '';
+    if (!$email || ($session['confirmedUntil'] ?? 0)<=time() || ($session['confirmedRevision'] ?? '')!==$revision
+        || empty($company['email']) || empty($company['phone']) || ($company['logo'] ?? null)!==''
+        || !companyValid((string)json_encode($company))) return null;
+    $id=digest($email);
+    return db($dir,static function (&$d) use ($id,$email,$revision,$company) {
+        $u=$d['users'][$id] ?? null;
+        if (!$u || $id===OWNER || $u['state']!=='pending' || $u['email']!==$email || $u['revision']!==$revision) return null;
+        $d['users'][$id]['applicationCompany']=$company;
+        return $d['users'][$id]['revision']=nowId();
+    });
+}
+
+function accountCompanyCard(string $dir, string $id, array $row): string
+{
+    $company=$row['applicationCompany'] ?? null;
+    // Un profil approuvé peut avoir mis à jour sa fiche depuis HydroPlan.
+    if (($row['state'] ?? '')!=='pending' && preg_match('/^[a-f0-9]{64}$/D',$id)
+        && is_file($dir.'/etudes-'.$id.'/entreprise.rgb')) {
+        [$status,$record]=etudes($dir,$id,['action'=>'companyRead'],19);
+        if ($status!==200) return '<small>Fiche entreprise indisponible</small>';
+        if (!empty($record['data'])) $company=json_decode($record['data'],true,4,JSON_THROW_ON_ERROR);
+    }
+    if (!$company) return '<small class="firm-empty">Entreprise non renseignée</small>';
+    $card='<div class="firm"><strong>'.esc($company['name']).'</strong><span>'.esc($company['address']).'</span>';
+    foreach (['phone'=>'Tél.','email'=>'E-mail','website'=>'Site'] as $key=>$label) {
+        if (($company[$key] ?? '')!=='') $card.='<span><b>'.$label.'</b> '.esc($company[$key]).'</span>';
+    }
+    return $card.'</div>';
+}
+
 function portal(string $dir, array $config, string $nonce): void
 {
     $page = is_string($_GET['p'] ?? null) ? $_GET['p'] : '';
@@ -1062,8 +1230,8 @@ function portal(string $dir, array $config, string $nonce): void
             $u = $allowed ? authenticate($dir,$email,field('password')) : null;
             if (!$u) jump('', 'Connexion impossible. Vérifiez vos identifiants ou réessayez dans 15 minutes.');
             if ($u['state'] === 'pending') {
-                $_SESSION['confirmed'] = $email;
-                $_SESSION['confirmedUntil'] = time()+1800;
+                must(session_regenerate_id(true));
+                $_SESSION = ['csrf'=>nowId(),'confirmed'=>$email,'confirmedRevision'=>$u['revision'],'confirmedUntil'=>time()+1800];
                 jump('attente');
             }
             if ($u['state'] !== 'active') jump('', 'Cet accès a été désactivé. Contactez JLM Chauffage.');
@@ -1072,13 +1240,29 @@ function portal(string $dir, array $config, string $nonce): void
             if ($page==='logiciel') jump('logiciel');
             jump(digest($email) === OWNER ? 'admin' : 'compte');
         }
+        if ($act==='registerCompany' && $page==='attente') {
+            if ($me || empty($_SESSION['confirmed']) || ($_SESSION['confirmedUntil'] ?? 0)<=time()) stop(403);
+            $company=['logo'=>''];
+            foreach (['name','address','phone','email','website'] as $key) $company[$key]=trim(field('firm_'.$key));
+            if (!$company['phone'] || !$company['email'] || !companyValid((string)json_encode($company))) {
+                if (strlen(implode('',$company))<2048) $_SESSION['firmDraft']=$company;
+                jump('attente','Vérifiez le nom, l’adresse, le téléphone et l’e-mail de l’entreprise. Le site internet est facultatif.');
+            }
+            $revision=registerCompany($dir,$_SESSION,field('revision'),$company);
+            if (!$revision) jump('attente','La demande a changé. Vérifiez les informations avant de recommencer.');
+            $_SESSION['confirmedRevision']=$revision;
+            jump('attente','Votre fiche entreprise est enregistrée. L’administrateur peut examiner votre demande.');
+        }
         if ($act === 'activate') {
             if (!quota($dir,'activate',digest(field('key')),$ip,$config['hash_secret'])) stop(429);
-            $result = field('password')===field('repeat') ? enroll($dir,field('key'),field('password'),$confirmed) : 'weak';
+            $result = field('password')===field('repeat') ? enroll($dir,field('key'),field('password'),$confirmed,$confirmedRevision,true) : 'weak';
             if ($result === 'active' || $result === 'pending') {
                 must(session_regenerate_id(true));
                 $_SESSION = ['csrf'=>nowId(), 'confirmed'=>$confirmed,'confirmedUntil'=>time()+1800];
-                if ($result === 'pending') jump('attente');
+                if ($result === 'pending') {
+                    $_SESSION['confirmedRevision']=$confirmedRevision;
+                    jump('attente');
+                }
                 if (digest($confirmed) === OWNER) jump('admin','Votre accès administrateur est activé. Saisissez votre mot de passe ci-dessous pour ouvrir HydroPlan et gérer les demandes.');
             }
             jump('', match ($result) {
@@ -1087,13 +1271,14 @@ function portal(string $dir, array $config, string $nonce): void
                 default=>'Lien expiré ou déjà utilisé. Demandez un nouveau lien.'
             });
         }
-        if ($me !== OWNER) stop(403);
-        if ($act==='publier' && $page==='admin') editionUpload($dir);
         if (in_array($page,['etudes','pdf'],true)) {
-            $edition=editionActive($dir);
-            if (!$edition) stop(503);
+            if (!$me) stop(403);
+            $edition=privateEdition($dir,$me);
+            if (!$edition) stop($me===OWNER ? 503 : 403);
             editionPost($dir,$me,$page,$edition);
         }
+        if ($me !== OWNER) stop(403);
+        if ($act==='publier' && $page==='admin') editionUpload($dir);
         if ($act === 'update' && $page === 'admin') {
             $upload = $_FILES['app'] ?? [];
             if (($upload['error'] ?? null) !== UPLOAD_ERR_OK || $upload['size'] !== 167478 ||
@@ -1110,18 +1295,16 @@ function portal(string $dir, array $config, string $nonce): void
     if ($page==='session') stop(405);
     if ($me) $_SESSION['last']=time();
     if (in_array($page,['etudes','pdf'],true)) stop(405);
-    // L’édition privée conserve le périmètre de l’ancien atelier propriétaire.
-    $edition=$me===OWNER ? editionActive($dir) : null;
+    $edition=privateEdition($dir,$me);
     if ($page==='altitude') {
         if (!$me) stop(401);
-        if ($me!==OWNER || !hash_equals($csrf, $_SERVER['HTTP_X_HP'] ?? '')) stop(403);
+        if (!$edition || !hash_equals($csrf, $_SERVER['HTTP_X_HP'] ?? '')) stop(403);
         if (!$edition) stop(503);
         altitudePage();
     }
     if ($page==='tarif') {
         if (!$me) stop(401);
-        if ($me!==OWNER) stop(403);
-        if (!$edition) stop(503);
+        if (!$edition) stop(403);
         pricePage($edition['html'],is_string($_GET['i']??null)?$_GET['i']:'');
     }
     if ($page==='atelier' && $edition) jump('logiciel');
@@ -1136,7 +1319,14 @@ function portal(string $dir, array $config, string $nonce): void
     if ($confirmed === '') unset($_SESSION['confirmed'],$_SESSION['confirmedUntil']);
     $waiting = !$me && $page==='attente' && $confirmed!=='';
     if ($waiting) {
-        $state = db($dir,static fn($d) => $d['users'][digest($confirmed)]['state'] ?? '');
+        $pending = db($dir,static fn($d) => $d['users'][digest($confirmed)] ?? null);
+        $state = $pending['state'] ?? '';
+        if ($state==='pending' && ($pending['revision'] ?? '')!==($_SESSION['confirmedRevision'] ?? null)) {
+            unset($_SESSION['confirmed'],$_SESSION['confirmedRevision'],$_SESSION['firmDraft']);
+            jump('', 'Reconnectez-vous pour compléter les informations de votre entreprise.');
+        }
+        $firm=$_SESSION['firmDraft'] ?? $pending['applicationCompany'] ?? ['email'=>strlen($confirmed)<=100 ? $confirmed : ''];
+        unset($_SESSION['firmDraft']);
         if ($state==='active') jump('', 'Accès validé. Saisissez votre mot de passe pour ouvrir HydroPlan.');
         if ($state!=='pending') {
             unset($_SESSION['confirmed']);
@@ -1167,6 +1357,10 @@ input{display:block;width:100%;margin-top:5px;min-width:0}button,.btn{cursor:poi
 button:hover,.btn:hover{background:#154963;color:white}.block{width:100%;margin:8px 0 18px}
 .ghost{background:#ebf4f8;color:#005d88;font-size:.92rem}.danger{color:#9e3325;background:#fff0ee}
 .row{border-top:1px solid #dae7ec;padding:16px 0;overflow-wrap:anywhere}.row small{display:block}
+.row>div{flex:1 1 340px;min-width:0}.row form{max-width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px}.row button{max-width:100%;font-size:.92rem}
+.firm{border-left:3px solid #f78f34;padding:6px 12px;margin:9px 0;background:#f5f8fa;color:#15394e;font-size:.92rem;overflow-wrap:anywhere}
+.firm span,.firm strong{display:block}.firm b{color:#495f6b;font-weight:600}.firm-empty{color:#81531c;margin-top:8px}
+.firm-form{border-top:1px solid #dae7ec;margin:18px 0;padding-top:10px}.firm-form summary{font-weight:700;cursor:pointer}
 .notice{background:#e8f4fa;border-left:4px solid #006da3;padding:14px;color:#15394e}
 aside{max-width:510px;margin:auto;font-size:.86rem;color:#48616e;padding:0 15px}
 :focus-visible{outline:3px solid #ec881e;outline-offset:3px}
@@ -1202,6 +1396,16 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <h1>Validation en attente</h1>
 <p>Votre adresse <strong><?=esc($confirmed)?></strong> est confirmée et votre mot de passe est enregistré.</p>
 <p>L’administrateur HydroPlan doit autoriser cette adresse. Après son accord, utilisez le même mot de passe.</p>
+<details class="firm-form" <?=empty($pending['applicationCompany']) || isset($firm['logo']) && $firm!==$pending['applicationCompany'] ? 'open' : ''?>>
+<summary><?=empty($pending['applicationCompany'])?'Identifier mon entreprise':'Modifier mon entreprise'?></summary>
+<p>Ces coordonnées permettent à l’administrateur d’identifier votre entreprise avant validation. Elles prérempliront votre fiche HydroPlan.</p>
+<form method="post" action="?p=attente"><?=$input?><input type="hidden" name="revision" value="<?=esc($pending['revision'])?>">
+<label>Nom de l’entreprise<input name="firm_name" autocomplete="organization" required maxlength="64" value="<?=esc($firm['name']??'')?>"></label>
+<label>Adresse complète, code postal et ville<input name="firm_address" autocomplete="street-address" required maxlength="115" value="<?=esc($firm['address']??'')?>"></label>
+<label>Téléphone professionnel<input name="firm_phone" type="tel" autocomplete="tel" required maxlength="32" value="<?=esc($firm['phone']??'')?>"></label>
+<label>E-mail professionnel<input name="firm_email" type="email" autocomplete="email" required maxlength="100" value="<?=esc($firm['email']??'')?>"></label>
+<label>Site internet (facultatif)<input name="firm_website" autocomplete="url" maxlength="100" placeholder="www.exemple.fr" value="<?=esc($firm['website']??'')?>"></label>
+<button name="action" value="registerCompany" class="block">Enregistrer mon entreprise</button></form></details>
 <a class="btn block" href="?p=attente">Vérifier ma validation</a>
 <div class="actions"><a href="<?=$url?>">Me connecter</a><a href="?p=admin">Connexion administrateur</a></div>
 <?php elseif (!$me && $page==='demande'): ?>
@@ -1221,7 +1425,7 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
     $users = db($dir, static fn($d) => current($d,$_SESSION)===OWNER ? $d['users'] : []);
     unset($users[OWNER]); ?>
 <h1>Accès au logiciel</h1>
-<p>Vous êtes connecté en tant qu’administrateur. Pour valider un compte, cliquez sur « Autoriser » sous « En attente ». Le demandeur peut ensuite vérifier sa validation ou se connecter.</p>
+<p>Vous êtes connecté en tant qu’administrateur. Vérifiez la fiche entreprise avant d’autoriser une demande. L’ajout de PDF communs est un droit distinct. Vous seul pouvez modifier, remplacer ou supprimer ces PDF. Un changement de droit impose une nouvelle connexion.</p>
 <?php if ($ready): ?>
 <a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a>
 <p>Version <?=esc($edition['version']??'4.1')?> · Accès par votre compte JLM</p>
@@ -1236,21 +1440,32 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
     $group = array_filter($users,static fn($u)=>$u['state']===$s); ?>
 <h2><?=esc($label)?> · <?=count($group)?></h2>
 <?php if (!$group): ?><small>Aucun compte</small><?php endif ?>
-<?php foreach ($group as $id=>$row): ?><div class="row"><div><strong><?=esc($row['email'])?></strong><small>Depuis le <?=date('d/m/Y',$row['since'])?></small></div>
+<?php foreach ($group as $id=>$row): ?><div class="row"><div><strong><?=esc($row['email'])?></strong><small>Depuis le <?=date('d/m/Y',$row['since'])?></small><?=accountCompanyCard($dir,$id,$row)?></div>
 <form method="post" class="actions"><?=$input?><input type="hidden" name="target" value="<?=esc($id)?>"><input type="hidden" name="revision" value="<?=esc($row['revision'])?>">
-<?php if ($s==='pending'): ?><button name="action" value="approve">Autoriser</button><button class="danger" name="action" value="reject">Refuser</button>
-<?php elseif ($s==='active'): ?><button class="danger" name="action" value="suspend">Suspendre</button>
+<?php if ($s==='pending'): ?><?php if (!empty($row['companyRequired']) && empty($row['applicationCompany'])): ?><small>Fiche entreprise à compléter</small><?php else: ?><button name="action" value="approve">Autoriser</button><?php endif ?><button class="danger" name="action" value="reject">Refuser</button>
+<?php elseif ($s==='active'): ?>
+<button class="ghost" name="action" value="<?=!empty($row['editionAccess'])?'revokeEdition':'grantEdition'?>"><?=!empty($row['editionAccess'])?'Retirer l’accès cloud':'Autoriser la version cloud'?></button>
+<?php if (!empty($row['editionAccess'])): ?>
+<?php if (!empty($row['libraryContributor'])): ?>
+<button class="ghost" name="action" value="revokeLibrary">Retirer le droit d’ajout de PDF</button>
+<?php else: ?>
+<button class="ghost" name="action" value="grantLibrary">Autoriser l’ajout de PDF communs</button>
+<?php endif ?>
+<?php endif ?>
+<button class="danger" name="action" value="suspend">Suspendre</button>
 <?php else: ?><button name="action" value="resume">Réactiver</button><?php endif ?>
 </form></div><?php endforeach; endforeach ?>
 <?php else: ?>
-<h1>Mes schémas hydrauliques</h1>
+<h1>Mon espace HydroPlan</h1>
+<?php $myRow=db($dir,static fn($d) => current($d,$_SESSION)===$me ? $d['users'][$me] : null); ?>
+<?php if ($myRow): ?><h2>Mon entreprise</h2><?=accountCompanyCard($dir,$me,$myRow)?><?php endif ?>
 <?php if ($edition): ?><p>HydroPlan <?=esc($edition['version'])?> · Vérifiez la sauvegarde dans « Mes dossiers » avant de quitter. Une copie locale est disponible dans « Fichier ».</p>
 <?php else: ?><p>Enregistrez votre projet sur votre appareil avant de quitter. Utilisez ensuite « Ouvrir » pour reprendre votre fichier JSON.</p><?php endif ?>
 <p>La session expire après 30 minutes d’inactivité ou 8 heures de connexion.</p>
 <?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir HydroPlan</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
 <?php endif ?>
 </section>
-<aside>JLM Chauffage utilise votre adresse pour gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Les études enregistrées sont liées à votre compte JLM.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></aside></main>
+<aside>JLM Chauffage utilise votre adresse e-mail et les coordonnées de votre entreprise pour examiner les demandes et gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Vos dossiers sont accessibles à vous et à l’administrateur JLM. Les autres utilisateurs ne peuvent pas les consulter.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></aside></main>
 <script nonce="<?=$nonce?>">addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script>
 </body></html>
 <?php
