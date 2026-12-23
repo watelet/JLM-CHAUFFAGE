@@ -197,6 +197,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.27.0','bytes'=>725457,'prices'=>19,'sha256'=>'67fa79cf713cfcba6879e4ba1b4fb81d314b9201b55bd3e3e6eae622e677c6fc'],
     ['version'=>'5.26.0','bytes'=>664500,'prices'=>19,'sha256'=>'a0feaa7ac2b2f96eb4f7882cc836a2139a64c65318ba7483a60a2af6a4e2d4cb'],
     ['version'=>'5.25.0','bytes'=>644066,'prices'=>19,'sha256'=>'66a84db9b67cb7e3ac62d2cf1f3eb44b9a06066d16a627f502a06babf4c6ee25'],
     ['version'=>'5.24.0','bytes'=>631945,'prices'=>19,'sha256'=>'b37b72af538d8345b1e87f5f4899e9aee0aedc6106740531b717b6c6fe89b728'],
@@ -388,6 +389,15 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'">',$pos+6,0);
+    if ($release['version']==='5.27.0' && $me===OWNER) {
+        [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$release['prices']);
+        $end=strpos($src,'</head>',$pos+6);
+        if ($status===200 && $end!==false) {
+            // Le logo peut être long. Conserver charset en début de document.
+            $tag='<meta name="hp-company" content="'.esc(json_encode($company,JSON_THROW_ON_ERROR)).'">';
+            $src=substr_replace($src,$tag,$end,0);
+        }
+    }
     renderApp($src,$nonce,true);
 }
 
@@ -407,6 +417,8 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
         exit;
     }
     if ($page!=='etudes') stop(404);
+    if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
+        && ($me!==OWNER || $release['version']!=='5.27.0')) stop(403);
     [$status,$payload]=etudes($dir,$me,$_POST,$release['prices']);
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
@@ -486,18 +498,42 @@ function etudeEcrire(string $path, array $meta, string $data): void
     }
 }
 
+// Coordonnées privées de l'entreprise. Logo en pixels RVB normalisés, sans
+// format de fichier à décoder, chemin, URL, métadonnées ni instructions.
+function companyValid(string $data): bool
+{
+    if (strlen($data) > 200000) return false;
+    $c = json_decode($data, false, 4);
+    if (!is_object($c) || count(get_object_vars($c)) !== 3
+        || !is_string($c->name ?? null) || !is_string($c->address ?? null)
+        || !is_string($c->logo ?? null)) return false;
+    foreach ([$c->name, $c->address] as $text) {
+        if (preg_match('/[\p{C}\p{Zl}\p{Zp}]/u', $text) !== 0 || !preg_match('/[^\p{Z}]/u', $text)) return false;
+    }
+    return preg_match('/^.{1,64}$/uD', $c->name) && preg_match('/^.{1,115}$/uD', $c->address)
+        && ($c->logo === '' || (strlen($c->logo) === 165888 && preg_match('/^[0-9a-f]++$/D', $c->logo)));
+}
+
 function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 {
     $fail = static fn(int $code) => [$code,['error'=>$code]];
     if (!preg_match('/^[a-f0-9]{64}$/D', $owner)) return $fail(403);
     $action = $post['action'] ?? null;
     $id = $post['study'] ?? null;
-    if (!in_array($action, ['list','read','save','clear'], true)) return $fail(400);
-    if ($action === 'list' ? array_key_exists('study', $post) : (!is_string($id) || !preg_match(ETUDE_UUID, $id))) return $fail(400);
-    $write = $action === 'save' || $action === 'clear';
+    $company = $action === 'companyRead' || $action === 'companySave';
+    if ($company) {
+        $allowed = ['action','csrf','revision'];
+        if ($action === 'companySave') $allowed[] = 'data';
+        if (array_diff_key($post, array_flip($allowed))) return $fail(400);
+    } else {
+        if (!in_array($action, ['list','read','save','clear'], true)) return $fail(400);
+        if ($action === 'list' ? array_key_exists('study', $post) : (!is_string($id) || !preg_match(ETUDE_UUID, $id))) return $fail(400);
+    }
+    $write = $action === 'save' || $action === 'clear' || $action === 'companySave';
     $rev = $post['revision'] ?? null;
     if ($write && (!is_string($rev) || !preg_match('/^(0|[1-9][0-9]{0,14})$/D', $rev))) return $fail(400);
-    $data = $action === 'save' ? ($post['data'] ?? null) : '';
+    $data = ($action === 'save' || $action === 'companySave') ? ($post['data'] ?? null) : '';
+    if ($action === 'companySave' && (!is_string($data) || !companyValid($data))) return $fail(400);
     $title = null;
     if ($action === 'save' && (!is_string($data) || ($title = etudeTitre($data, $nbPrix)) === null)) return $fail(400);
 
@@ -510,6 +546,20 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
         if (!$lock) return $fail(503);
         try {
             if (!flock($lock, $write ? LOCK_EX : LOCK_SH)) return $fail(503);
+            if ($company) {
+                // Une seule fiche par compte, hors de la liste des études et de leurs exports.
+                $path = $folder.'/entreprise.rgb';
+                clearstatcache(true, $path);
+                if (is_link($path)) return $fail(503);
+                $row = file_exists($path) ? etudeLire($path, true) : null;
+                if ($row !== null && ($row['title'] !== 'Entreprise' || !companyValid($row['data']))) return $fail(503);
+                $version = $row['rev'] ?? 0;
+                if ($action === 'companyRead') return [200, ['rev'=>$version,'data'=>$row['data'] ?? null]];
+                if ((string)$version !== $rev) return $fail(409);
+                $next = $version + 1;
+                etudeEcrire($path, ['rev'=>$next,'title'=>'Entreprise','updated'=>gmdate('c')], $data);
+                return [200, ['rev'=>$next]];
+            }
             if ($action === 'list') {
                 $items = [];
                 foreach (new \DirectoryIterator($folder) as $file) {
@@ -543,10 +593,13 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 }
 
 // Format fermé du générateur dossierPdf. Chaque commande est reconnue à sa
-// position exacte et les seules images admises sont les masques de texte.
+// position exacte. Images autorisées : masques de texte et, en version
+// 5.27.0, au plus un logo RVB de dimensions fixes en première page.
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    if (!str_ends_with($stream, "\n") || !str_contains($stream, '(JLM CHAUFFAGE) Tj ET')
+    $profile = $version === '5.27.0';
+    if (!str_ends_with($stream, "\n")
+        || !(str_contains($stream, '(JLM CHAUFFAGE) Tj ET') || ($profile && str_contains($stream, '(Entreprise) Tj ET')))
         || !str_contains($stream, '(HydroPlan '.$version.'    /    ')
         || !str_contains($stream, '(Page '.$page.' / '.$count.') Tj ET')) return false;
 
@@ -556,6 +609,10 @@ RX;
     $glyph = <<<'RX'
 ~\G/Span << /ActualText <feff([0-9a-f]{4,16384})> >> BDC\nq(?: -?\d{1,9}(?:\.\d{1,6})?){3} rg(?: -?\d{1,9}(?:\.\d{1,6})?){6} cm\nBI /W ([1-9]\d{0,3}) /H ([1-9]\d{0,2}) /IM true /BPC 1 /F /AHx ID\n([0-9a-f]++)>\nEI\nQ\nEMC\n~i
 RX;
+    $logo = <<<'RX'
+~\Gq (\d{1,3}(?:\.\d{1,6})?) 0 0 (\d{1,3}(?:\.\d{1,6})?) (\d{1,3}(?:\.\d{1,6})?) (\d{1,3}(?:\.\d{1,6})?) cm\nBI /W 288 /H 96 /CS /RGB /BPC 8 /F /AHx ID\n([0-9a-f]++)>\nEI\nQ\n~
+RX;
+    $allowLogo = $profile && $page === 1;
     $i = 0;
     $n = strlen($stream);
     while ($i < $n) {
@@ -576,7 +633,12 @@ RX;
             if ($i >= $n || !str_contains(" \n", $stream[$i])) return false;
             continue;
         }
-        if ($stream[$i] === '/' && substr($stream, $i, 6) === '/Span ') {
+        if ($allowLogo && $stream[$i] === 'q' && preg_match($logo, $stream, $matches, 0, $i) === 1) {
+            if (strlen($matches[5]) !== 165888 || (float)$matches[1] <= 0 || (float)$matches[2] <= 0
+                || (float)$matches[1] + (float)$matches[3] > 595.28
+                || (float)$matches[2] + (float)$matches[4] > 841.89) return false;
+            $allowLogo = false;
+        } elseif ($stream[$i] === '/' && substr($stream, $i, 6) === '/Span ') {
             if (preg_match($glyph, $stream, $matches, 0, $i) !== 1) return false;
             $width = (int)$matches[2];
             $height = (int)$matches[3];
