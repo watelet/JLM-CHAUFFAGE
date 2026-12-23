@@ -216,6 +216,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.34.0','bytes'=>902805,'prices'=>19,'sha256'=>'1b9eae75e94143257533baf9c3a2c8fef5b90cbafc950739d78303d286c7f8d5'],
     ['version'=>'5.33.0','bytes'=>860287,'prices'=>19,'sha256'=>'47540baf9b20f39c3a1524dbbd0ba79dfd86ae2be2978a3f73aa8a7791be6562'],
     ['version'=>'5.32.0','bytes'=>856089,'prices'=>19,'sha256'=>'0c45d953747b7c83673be92f00c06ad730e7aa8223d151a61ed2fbb7401d6129'],
     ['version'=>'5.31.0','bytes'=>848373,'prices'=>19,'sha256'=>'492023cd653f7e60b0b1c63e9c4f719771a5d3347fa7139a64e95243c15f02d7'],
@@ -496,7 +497,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0'],true)) {
         [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -514,7 +515,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     [$u,$role]=editionIdentity($dir,$me);
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
         if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
-        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -536,7 +537,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true))) stop(403);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0'],true))) stop(403);
     [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
         ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
         : etudes($dir,$me,$_POST,$release['prices']);
@@ -945,10 +946,10 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 // 5.27.0 ou ultérieure, au plus un logo RVB de dimensions fixes en première page.
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
