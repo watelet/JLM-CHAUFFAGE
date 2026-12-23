@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/content/**', 'src/assets/hydroplan-catalogue.json', 'server/espace-prive.php']
+    paths: ['src/content/**', 'src/assets/hydroplan-catalogue.json', 'server/espace-prive.php', 'scripts/install-hydroplan.mjs']
 
 permissions:
   contents: read
@@ -80,7 +80,8 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          if git diff --diff-filter=M --name-only "$BEFORE" "$GITHUB_SHA" -- server/espace-prive.php | grep -Fxq 'server/espace-prive.php'; then
+          PORTAL_INPUTS=$(git diff --name-only --diff-filter=M "$BEFORE" "$GITHUB_SHA" -- server/espace-prive.php scripts/install-hydroplan.mjs)
+          if [ -n "$PORTAL_INPUTS" ]; then
             php -l server/espace-prive.php
             php tests/hydroplan.php
             echo "install=true" >> "$GITHUB_OUTPUT"
