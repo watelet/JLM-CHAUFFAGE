@@ -6,8 +6,8 @@ import { canPublishCommit, connectionOptions, validateConfig, scopedSftpClient, 
 
 const env=process.env, destination=publicDirectory+'/espace-prive.php';
 const hash=data=>createHash('sha256').update(data).digest('hex');
-const previous='6fbab2225bf821cc33ed04bc96da55cd743aa09498300752c3282ffab0dc0e1f';
-const permitted='a363beda548218421371e986590787b140385771ce3abd6cc6e688a4a5ee7598';
+const previous='a363beda548218421371e986590787b140385771ce3abd6cc6e688a4a5ee7598';
+const permitted='5f93a63c58c6ebf82e47abd0044949f3b5adf116061aa470e864d7898d15460f';
 let original;
 let client, installed=false, phase='configuration', backup;
 try {
