@@ -197,6 +197,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.29.0','bytes'=>784981,'prices'=>19,'sha256'=>'3bac0f3f74fceaf9711d266cac3e727835b2b53988d12a985d548047fab72f2d'],
     ['version'=>'5.28.0','bytes'=>775446,'prices'=>19,'sha256'=>'c7958b2bbd660e6ba6c4da6149314554d7cdecf7b5086a1a3cbe8d710db6b04d'],
     ['version'=>'5.27.0','bytes'=>725457,'prices'=>19,'sha256'=>'67fa79cf713cfcba6879e4ba1b4fb81d314b9201b55bd3e3e6eae622e677c6fc'],
     ['version'=>'5.26.0','bytes'=>664500,'prices'=>19,'sha256'=>'a0feaa7ac2b2f96eb4f7882cc836a2139a64c65318ba7483a60a2af6a4e2d4cb'],
@@ -390,7 +391,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0'],true) && $me===OWNER) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0'],true) && $me===OWNER) {
         [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -406,7 +407,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
 {
     // Le portail a déjà contrôlé l'origine, la session et le jeton CSRF.
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docUpload','docRemove'], true)) {
-        if ($me!==OWNER || $release['version']!=='5.28.0') stop(403);
+        if ($me!==OWNER || !in_array($release['version'],['5.28.0','5.29.0'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -428,7 +429,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && ($me!==OWNER || !in_array($release['version'],['5.27.0','5.28.0'],true))) stop(403);
+        && ($me!==OWNER || !in_array($release['version'],['5.27.0','5.28.0','5.29.0'],true))) stop(403);
     [$status,$payload]=etudes($dir,$me,$_POST,$release['prices']);
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
@@ -693,12 +694,25 @@ function companyValid(string $data): bool
 {
     if (strlen($data) > 200000) return false;
     $c = json_decode($data, false, 4);
-    if (!is_object($c) || count(get_object_vars($c)) !== 3
+    if (!is_object($c) || array_diff_key(get_object_vars($c), array_flip(['name','address','logo','phone','email','website']))
         || !is_string($c->name ?? null) || !is_string($c->address ?? null)
         || !is_string($c->logo ?? null)) return false;
     foreach ([$c->name, $c->address] as $text) {
         if (preg_match('/[\p{C}\p{Zl}\p{Zp}]/u', $text) !== 0 || !preg_match('/[^\p{Z}]/u', $text)) return false;
     }
+    // Les coordonnées de contact sont facultatives, y compris sur les anciennes fiches.
+    foreach (['phone'=>32, 'email'=>100, 'website'=>100] as $key=>$limit) {
+        if (property_exists($c, $key) && (!is_string($c->$key) || strlen($c->$key) > $limit)) return false;
+    }
+    $phone = $c->phone ?? '';
+    $email = $c->email ?? '';
+    $website = $c->website ?? '';
+    if ($phone !== '' && (!preg_match('/^\+?[0-9 ().-]{6,32}$/D', $phone)
+        || !preg_match('/^[0-9]{6,18}$/D', preg_replace('/[^0-9]/', '', $phone)))) return false;
+    $domain = '(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}';
+    if ($email !== '' && (strpos($email, '@') > 64
+        || !preg_match("~^[a-z0-9_%+'-]+(?:\\.[a-z0-9_%+'-]+)*@".$domain.'$~iD', $email))) return false;
+    if ($website !== '' && !preg_match('~^(?:https?://)?'.$domain."(?:[/?#][a-z0-9._\\~!$&'()*+,;=:@%/?#-]*)?$~iD", $website)) return false;
     return preg_match('/^.{1,64}$/uD', $c->name) && preg_match('/^.{1,115}$/uD', $c->address)
         && ($c->logo === '' || (strlen($c->logo) === 165888 && preg_match('/^[0-9a-f]++$/D', $c->logo)));
 }
@@ -745,6 +759,15 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
                 $version = $row['rev'] ?? 0;
                 if ($action === 'companyRead') return [200, ['rev'=>$version,'data'=>$row['data'] ?? null]];
                 if ((string)$version !== $rev) return $fail(409);
+                // Un ancien formulaire ne connaît pas forcément ces trois champs.
+                // Seule une valeur vide explicite efface une coordonnée enregistrée.
+                if ($row !== null) {
+                    $current = json_decode($data, true, 4, JSON_THROW_ON_ERROR);
+                    $previous = json_decode($row['data'], true, 4, JSON_THROW_ON_ERROR);
+                    if (array_diff_key($previous, $current)) {
+                        $data = json_encode($current + $previous, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                    }
+                }
                 $next = $version + 1;
                 etudeEcrire($path, ['rev'=>$next,'title'=>'Entreprise','updated'=>gmdate('c')], $data);
                 return [200, ['rev'=>$next]];
@@ -783,12 +806,17 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 
 // Format fermé du générateur dossierPdf. Chaque commande est reconnue à sa
 // position exacte. Images autorisées : masques de texte et, en version
-// 5.27.0, au plus un logo RVB de dimensions fixes en première page.
+// 5.27.0 ou ultérieure, au plus un logo RVB de dimensions fixes en première page.
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0'],true);
+    // Le nom varie selon la fiche. Reconnaître le filet orange et les
+    // positions A4 autorisées du pied personnalisé de la version 5.29.
+    $custom = $version === '5.29.0'
+        ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
+        : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
-        || !(str_contains($stream, '(JLM CHAUFFAGE) Tj ET') || ($profile && str_contains($stream, '(Entreprise) Tj ET')))
+        || !(str_contains($stream, '(JLM CHAUFFAGE) Tj ET') || $custom)
         || !str_contains($stream, '(HydroPlan '.$version.'    /    ')
         || !str_contains($stream, '(Page '.$page.' / '.$count.') Tj ET')) return false;
 
