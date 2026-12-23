@@ -197,6 +197,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.28.0','bytes'=>775446,'prices'=>19,'sha256'=>'c7958b2bbd660e6ba6c4da6149314554d7cdecf7b5086a1a3cbe8d710db6b04d'],
     ['version'=>'5.27.0','bytes'=>725457,'prices'=>19,'sha256'=>'67fa79cf713cfcba6879e4ba1b4fb81d314b9201b55bd3e3e6eae622e677c6fc'],
     ['version'=>'5.26.0','bytes'=>664500,'prices'=>19,'sha256'=>'a0feaa7ac2b2f96eb4f7882cc836a2139a64c65318ba7483a60a2af6a4e2d4cb'],
     ['version'=>'5.25.0','bytes'=>644066,'prices'=>19,'sha256'=>'66a84db9b67cb7e3ac62d2cf1f3eb44b9a06066d16a627f502a06babf4c6ee25'],
@@ -389,7 +390,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'">',$pos+6,0);
-    if ($release['version']==='5.27.0' && $me===OWNER) {
+    if (in_array($release['version'],['5.27.0','5.28.0'],true) && $me===OWNER) {
         [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -403,6 +404,15 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
 
 function editionPost(string $dir, string $me, string $page, array $release): never
 {
+    // Le portail a déjà contrôlé l'origine, la session et le jeton CSRF.
+    if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docUpload','docRemove'], true)) {
+        if ($me!==OWNER || $release['version']!=='5.28.0') stop(403);
+        if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
+        if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
+        $_SESSION['last']=time();
+        session_write_close();
+        documentsPost($dir,$me);
+    }
     if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='application/x-www-form-urlencoded') stop(415);
     if ((int)($_SERVER['CONTENT_LENGTH']??0)>($page==='pdf' ? 6291456 : 650000)) stop(413);
     $_SESSION['last']=time();
@@ -418,12 +428,191 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && ($me!==OWNER || $release['version']!=='5.27.0')) stop(403);
+        && ($me!==OWNER || !in_array($release['version'],['5.27.0','5.28.0'],true))) stop(403);
     [$status,$payload]=etudes($dir,$me,$_POST,$release['prices']);
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($payload,JSON_THROW_ON_ERROR);
     exit;
+}
+
+
+// Bibliothèque privée. Ni le nom d'origine ni les champs de l'utilisateur ne
+// servent de chemin. Les études ne transportent aucune pièce documentaire.
+function documentsMeta(string $json): ?array
+{
+    if (strlen($json)>12000) return null;
+    $fields=['title'=>140,'brand'=>60,'series'=>90,'category'=>40,'notes'=>320,'tags'=>200];
+    $meta=json_decode($json,true,3);
+    if (!is_array($meta) || count($meta)!==count($fields)) return null;
+    foreach ($fields as $key=>$limit) {
+        $s=$meta[$key]??null;
+        if (!is_string($s) || !preg_match('/^.{0,'.$limit.'}$/usD',$s)) return null;
+        if ($key==='notes') $s=str_replace(["\r","\n"],'',$s);
+        if (preg_match('/[\p{C}\p{Zl}\p{Zp}]/u',$s)!==0) return null;
+    }
+    return preg_match('/[^\p{Z}]/u',$meta['title']) ? $meta : null;
+}
+
+function documentsPost(string $dir, string $owner): never
+{
+    $folder=$dir.'/documents-'.$owner;
+    must($owner===OWNER && preg_match('/^[a-f0-9]{64}$/D',$owner)===1);
+    must(is_dir($folder) || @mkdir($folder,0700) || is_dir($folder));
+    must(realpath($folder)===$folder && !is_link($folder.'/lock'));
+    $lock=fopen($folder.'/lock','c+');
+    must($lock!==false && flock($lock,LOCK_EX));
+    try { [$status,$payload]=documentsLocked($folder,field('action')); }
+    finally { fclose($lock); }
+    http_response_code($status);
+    if (isset($payload['stream'])) {
+        // Le fichier est déjà ouvert. Une autre opération peut changer l'index
+        // sans bloquer le téléchargement ni substituer une autre version.
+        header('Content-Type: application/pdf');
+        header("Content-Disposition: attachment; filename=\"document.pdf\"; filename*=UTF-8''".rawurlencode($payload['filename']));
+        header("Content-Security-Policy: sandbox; default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        fpassthru($payload['stream']);
+        fclose($payload['stream']);
+    } else {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload,JSON_THROW_ON_ERROR);
+    }
+    exit;
+}
+
+// Sous verrou du seul compte concerné. Publication du binaire terminé avant le
+// remplacement atomique de l'index. Une coupure laisse l'ancien PDF lisible.
+function documentsLocked(string $folder, string $action): array
+{
+    $fail=static fn(int $s)=>[$s,['error'=>$s]];
+    $upload=$action==='docUpload';
+    $allowed=['action','csrf'];
+    if ($action!=='docList') array_push($allowed,'id','rev');
+    if ($action==='docEdit' || $upload) $allowed[]='meta';
+    if ($upload) array_push($allowed,'transfer','offset','size','filename','sha');
+    if (array_diff_key($_POST,array_flip($allowed)) || array_keys($_FILES)!==($upload?['chunk']:[])) return $fail(400);
+    foreach ($_POST as $v) if (!is_string($v)) return $fail(400);
+    $index=$folder.'/index.json';
+    must(!is_link($index));
+    $rows=file_exists($index) ? json_decode(file_get_contents($index),true,5,JSON_THROW_ON_ERROR) : [];
+    must(is_array($rows));
+    $items=[]; $seen=[]; $bytes=0;
+    foreach ($rows as $item) {
+        if (!empty($item['removed'])) continue;
+        must(preg_match('/^[a-f0-9]{64}$/D',$item['sha'])===1 && is_int($item['size']));
+        unset($item['receipt']);
+        $items[]=$item;
+        $seen[$item['sha']]=$item['id'];
+        $bytes+=$item['size'];
+    }
+    // Les transferts interrompus restent invisibles et expirent après une heure.
+    $staged=0; $parts=0;
+    foreach (new \DirectoryIterator($folder) as $entry) {
+        if ($entry->isDot()) continue;
+        must(!$entry->isLink() && $entry->isFile());
+        $name=$entry->getFilename();
+        if (preg_match('/^[a-f0-9]{64}\.part$/D',$name)) {
+            if ($entry->getMTime()<time()-3600) must(unlink($entry->getPathname()));
+            else { $staged+=$entry->getSize(); $parts++; }
+        }
+    }
+    if ($action==='docList') {
+        usort($items,static fn($a,$b)=>strcmp($b['updated'],$a['updated']) ?: strcmp($a['title'],$b['title']));
+        return [200,['items'=>$items]];
+    }
+    $id=field('id'); $rev=field('rev');
+    if (!preg_match(ETUDE_UUID,$id) || !preg_match('/^(0|[1-9][0-9]{0,14})$/D',$rev)) return $fail(400);
+    $old=$rows[$id]??null;
+    if (!$upload && (!$old || !empty($old['removed']))) return $fail(404);
+    $conflict=(string)($old['rev']??0)!==$rev;
+    if (!empty($old['removed']) || ($conflict && (!$upload || !isset($old['receipt']) || $old['rev']!==(int)$rev+1))) return $fail(409);
+    $previous=$old ? $folder.'/'.$old['sha'].'.bin' : null;
+    if ($previous) must(!is_link($previous) && is_file($previous) && filesize($previous)===$old['size']);
+    if ($action==='docRead') {
+        if (!hash_equals($old['sha'],hash_file('sha256',$previous))) return $fail(503);
+        $fp=fopen($previous,'rb');
+        must($fp!==false);
+        return [200,['stream'=>$fp,'filename'=>$old['filename']]];
+    }
+    $next=(int)$rev+1;
+    if ($action==='docRemove') {
+        // La révision seule empêche la restauration par un ancien onglet.
+        $rows[$id]=['removed'=>true,'rev'=>$next];
+        atomic($index,json_encode($rows,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+        must(unlink($previous));
+        return [200,['ok'=>true]];
+    }
+    $meta=documentsMeta(field('meta'));
+    if ($meta===null) return $fail(400);
+    if ($upload) {
+        $transfer=field('transfer'); $filename=field('filename'); $expected=field('sha');
+        if (!preg_match(ETUDE_UUID,$transfer) || !preg_match('/^[1-9][0-9]{0,9}$/D',field('size'))
+            || !preg_match('/^(0|[1-9][0-9]{0,9})$/D',field('offset'))
+            || !preg_match('/^.{1,251}\.pdf$/iuD',$filename) || strpbrk($filename,"/\\")!==false
+            || preg_match('/[\p{C}\p{Zl}\p{Zp}]/u',$filename)!==0
+            || ($expected!=='' && !preg_match('/^[a-f0-9]{64}$/D',$expected))) return $fail(400);
+        $size=(int)field('size'); $offset=(int)field('offset');
+        $chunk=$_FILES['chunk'];
+        if (($chunk['error']??null)!==UPLOAD_ERR_OK || !is_string($chunk['tmp_name']??null)
+            || !is_uploaded_file($chunk['tmp_name'])) return $fail(400);
+        $n=filesize($chunk['tmp_name']);
+        if (!$n || $offset+$n>$size) return $fail(400);
+        if ($size>167772160 || $n>1572864) return $fail(413);
+        $key=digest(json_encode([$id,$rev,$transfer,$size,$filename,$expected,$meta],JSON_THROW_ON_ERROR));
+        $data=file_get_contents($chunk['tmp_name']);
+        must(is_string($data) && strlen($data)===$n);
+        // Une réponse perdue ne justifie jamais d'écraser la révision actuelle.
+        // On réémet seulement l'accusé exact de la dernière tranche validée.
+        if ($offset+$n===$size) $receipt=digest($key.':'.$offset.':'.digest($data));
+        if ($conflict) {
+            if (!isset($receipt) || !hash_equals($old['receipt'],$receipt)) return $fail(409);
+            unset($old['receipt']);
+            return [200,['item'=>$old]];
+        }
+        if ($bytes-($old['size']??0)+$size>1073741824 || (!$old && count($items)>=2000)) return $fail(413);
+        $part=$folder.'/'.$key.'.part';
+        if (is_link($part)) return $fail(503);
+        $written=is_file($part) ? filesize($part) : 0;
+        if ($offset+$n===$written) {
+            if (file_get_contents($part,false,null,$offset,$n)!==$data) return $fail(409);
+        } else {
+            if ($offset!==$written) return $fail(409);
+            if ((!$written && $parts>=32) || $staged+$n>335544320) return $fail(413);
+            if (!$offset && !str_starts_with($data,'%PDF-')) return $fail(422);
+            if (file_put_contents($part,$data,FILE_APPEND)!==$n) {
+                if (is_file($part)) unlink($part);
+                return $fail(503);
+            }
+        }
+        if ($offset+$n<$size) return [200,['offset'=>$offset+$n]];
+        try {
+            clearstatcache(true,$part);
+            must(filesize($part)===$size);
+            $tail=file_get_contents($part,false,null,max(0,$size-1024));
+            if (!$tail || !str_ends_with(rtrim($tail),"%%EOF")) return $fail(422);
+            $sha=hash_file('sha256',$part);
+            must($sha!==false);
+            if ($expected!=='' && !hash_equals($expected,$sha)) return $fail(422);
+            if (isset($seen[$sha])) return [409,['duplicate'=>$seen[$sha]]];
+            $destination=$folder.'/'.$sha.'.bin';
+            // Si le processus a été interrompu entre le renommage du PDF et
+            // celui de l'index, réutiliser seulement un fichier intact. Une
+            // simple consultation ne supprime jamais un PDF hors index.
+            must(!is_link($destination));
+            if (file_exists($destination)) {
+                must(is_file($destination) && filesize($destination)===$size && hash_equals($sha,hash_file('sha256',$destination)));
+            } else must(rename($part,$destination));
+        } finally {
+            if (is_file($part)) unlink($part);
+        }
+    } else {
+        $sha=$old['sha']; $size=$old['size']; $filename=$old['filename'];
+    }
+    $item=$meta+['id'=>$id,'rev'=>$next,'sha'=>$sha,'size'=>$size,'filename'=>$filename,'updated'=>gmdate('c')];
+    $rows[$id]=$upload ? $item+['receipt'=>$receipt] : $item;
+    atomic($index,json_encode($rows,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+    if ($upload && $previous) must(unlink($previous));
+    return [200,['item'=>$item]];
 }
 
 // Appeler après contrôle de la session JLM et du jeton CSRF. L'identité provient
@@ -597,7 +786,7 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 // 5.27.0, au plus un logo RVB de dimensions fixes en première page.
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = $version === '5.27.0';
+    $profile = in_array($version,['5.27.0','5.28.0'],true);
     if (!str_ends_with($stream, "\n")
         || !(str_contains($stream, '(JLM CHAUFFAGE) Tj ET') || ($profile && str_contains($stream, '(Entreprise) Tj ET')))
         || !str_contains($stream, '(HydroPlan '.$version.'    /    ')
