@@ -197,8 +197,119 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.19.0','bytes'=>525032,'prices'=>19,'sha256'=>'56f48f744f49ea7dc038a4af1517f3ffa1825147be5eabc01889a57bf9bb77c0'],
     ['version'=>'5.18.1','bytes'=>490701,'prices'=>19,'sha256'=>'c8d94c0cb6979bee15122398dbf713f3e31142db3c68990ad4d82b2ddbde49bc'],
 ];
+
+// https://geo.api.gouv.fr/decoupage-administratif/communes
+// https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/calcul-altimetrique/
+const ALTITUDE_COMMUNES = 'https://geo.api.gouv.fr/communes?codePostal=';
+const ALTITUDE_IGN = 'https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?';
+const ALTITUDE_INSEE = '/\A(?:0[1-9]|[1-9][0-9]|2[AB])[0-9]{3}\z/';
+
+function altitudeGet(string $url): string
+{
+    if ((!str_starts_with($url, ALTITUDE_COMMUNES) && !str_starts_with($url, ALTITUDE_IGN))
+        || !function_exists('curl_init')) throw new \RuntimeException();
+    $http = curl_init($url);
+    if (!$http) throw new \RuntimeException();
+    $body = '';
+    if (!curl_setopt_array($http, [
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_FOLLOWLOCATION => false, CURLOPT_MAXREDIRS => 0,
+        CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_CONNECTTIMEOUT_MS => 1200, CURLOPT_TIMEOUT_MS => 3200,
+        CURLOPT_HTTPHEADER => ['Accept: application/json'], CURLOPT_USERAGENT => 'JLM-HydroPlan',
+        CURLOPT_WRITEFUNCTION => static function ($handle, string $part) use (&$body): int {
+            if (strlen($body) + strlen($part) > 262144) return 0;
+            $body .= $part;
+            return strlen($part);
+        },
+    ]) || !curl_exec($http) || curl_getinfo($http, CURLINFO_RESPONSE_CODE) !== 200
+        || !preg_match('~^application/(?:geo\+)?json(?:\s*;|$)~i', (string)curl_getinfo($http, CURLINFO_CONTENT_TYPE))) {
+        throw new \RuntimeException();
+    }
+    return $body;
+}
+
+function altitudeNumber(mixed $n, float $min, float $max): bool
+{
+    return (is_float($n) || is_int($n)) && is_finite($n) && $n >= $min && $n <= $max;
+}
+
+function altitudeCommune(mixed $row, string $cp): array
+{
+    if (!is_string($row->code ?? null) || !preg_match(ALTITUDE_INSEE, $row->code)
+        || !is_string($row->nom ?? null) || !preg_match('/\A[\p{L}\p{M}0-9 .\x{27}’()‐‑-]{1,120}\z/u', $row->nom)
+        || !preg_match('/\p{L}/u', $row->nom)
+        || !is_array($row->codesPostaux ?? null) || !in_array($cp, $row->codesPostaux, true)) {
+        throw new \RuntimeException();
+    }
+    foreach (['mairie', 'centre'] as $point) {
+        $geo = $row->$point ?? null;
+        $coords = $geo->coordinates ?? null;
+        if (($geo->type ?? null) !== 'Point' || !is_array($coords) || count($coords) !== 2) continue;
+        [$lon, $lat] = $coords;
+        if (!altitudeNumber($lon, -180, 180) || !altitudeNumber($lat, -90, 90)
+            || ($lat == 0 && $lon == 0)) continue;
+        return ['code'=>$row->code, 'nom'=>trim($row->nom), 'lat'=>$lat, 'lon'=>$lon, 'point'=>$point];
+    }
+    throw new \RuntimeException();
+}
+
+// La seconde requête repart du code postal. Le navigateur ne fournit jamais
+// les coordonnées transmises à l’IGN, ni une adresse de chantier.
+function altitudeLookup(array $query, callable $fetch, string $method = 'GET'): array
+{
+    $cp = $query['cp'] ?? null;
+    $code = $query['code'] ?? null;
+    if ($method !== 'GET') return [405, ['error'=>405]];
+    if (($query['p'] ?? null) !== 'altitude' || array_diff_key($query, ['p'=>1, 'cp'=>1, 'code'=>1])
+        || !is_string($cp) || !preg_match('/\A(?!00)[0-9]{5}\z/', $cp)
+        || (array_key_exists('code', $query) && (!is_string($code) || !preg_match(ALTITUDE_INSEE, $code)))) {
+        return [400, ['error'=>400]];
+    }
+    try {
+        $rows = json_decode($fetch(ALTITUDE_COMMUNES.$cp.'&fields=code,nom,centre,codesPostaux,mairie'), false, 16, JSON_THROW_ON_ERROR);
+        if (!is_array($rows) || count($rows) > 500) throw new \RuntimeException();
+        $communes = [];
+        foreach ($rows as $row) {
+            $c = altitudeCommune($row, $cp);
+            if (isset($communes[$c['code']])) throw new \RuntimeException();
+            $communes[$c['code']] = $c;
+        }
+        if ($code === null) return [200, ['communes'=>array_values($communes)]];
+        if (!isset($communes[$code])) return [404, ['error'=>404]];
+        $c = $communes[$code];
+        $url = ALTITUDE_IGN.'lon='.number_format($c['lon'], 7, '.', '')
+            .'&lat='.number_format($c['lat'], 7, '.', '')
+            .'&resource=ign_rge_alti_wld&measures=false&zonly=false';
+        $data = json_decode($fetch($url), false, 16, JSON_THROW_ON_ERROR);
+        $values = $data->elevations ?? null;
+        if (!is_array($values) || count($values) !== 1) throw new \RuntimeException();
+        $v = $values[0];
+        // L’IGN renvoie -99999 hors zone. Ne jamais le transformer en altitude zéro.
+        if (!altitudeNumber($v->z ?? null, 0, 5000) || !altitudeNumber($v->lat ?? null, -90, 90)
+            || !altitudeNumber($v->lon ?? null, -180, 180)
+            || abs($v->lat - $c['lat']) > 0.00001 || abs($v->lon - $c['lon']) > 0.00001) {
+            throw new \RuntimeException();
+        }
+        return [200, ['altitude'=>(int)round($v->z), 'point'=>$c['point'], 'code'=>$code]];
+    } catch (\Throwable) {
+        return [503, ['error'=>503]];
+    }
+}
+
+// Appel uniquement après contrôle de la session propriétaire dans le portail.
+function altitudePage(): never
+{
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    header('Cache-Control: private, no-store, max-age=0');
+    header('Content-Type: application/json; charset=utf-8');
+    [$status, $payload] = altitudeLookup($_GET, altitudeGet(...), $_SERVER['REQUEST_METHOD'] ?? '');
+    http_response_code($status);
+    echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 function editionPath(string $dir, array $release): string
 {
@@ -686,6 +797,12 @@ function portal(string $dir, array $config, string $nonce): void
     if (in_array($page,['etudes','pdf'],true)) stop(405);
     // L’édition privée conserve le périmètre de l’ancien atelier propriétaire.
     $edition=$me===OWNER ? editionActive($dir) : null;
+    if ($page==='altitude') {
+        if (!$me) stop(401);
+        if ($me!==OWNER || !hash_equals($csrf, $_SERVER['HTTP_X_HP'] ?? '')) stop(403);
+        if (!$edition) stop(503);
+        altitudePage();
+    }
     if ($page==='tarif') {
         if (!$me) stop(401);
         if ($me!==OWNER) stop(403);
