@@ -207,7 +207,29 @@ const ALTITUDE_COMMUNES = 'https://geo.api.gouv.fr/communes?codePostal=';
 const ALTITUDE_IGN = 'https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?';
 const ALTITUDE_INSEE = '/\A(?:0[1-9]|[1-9][0-9]|2[AB])[0-9]{3}\z/';
 
-function altitudeGet(string $url): string
+// Une seule reprise sur incident réseau ou indisponibilité passagère.
+// Les refus, limites de débit et réponses non conformes restent définitifs.
+function altitudeRetry(callable $attempt, float $until): string
+{
+    for ($i = 0; $i < 2; ++$i) {
+        $ms = min(3500, (int)floor(($until - hrtime(true)) / 1e6));
+        if ($ms < 300) break;
+        [$errno, $status, $type, $body] = $attempt($ms);
+        if ($errno === 0 && $status === 200) {
+            if (preg_match('~^application/(?:geo\+)?json(?:\s*;|$)~i', $type)) return $body;
+            break;
+        }
+        if ($status !== 0 && !in_array($status, [200, 408, 502, 503, 504], true)) break;
+        // Codes libcurl indépendants des alias de l’extension PHP : résolution,
+        // connexion, délai, réponse vide, envoi et réception.
+        // https://curl.se/libcurl/c/libcurl-errors.html
+        if ($errno !== 0 && !in_array($errno, [6, 7, 28, 52, 55, 56], true)) break;
+        if ($i === 0) usleep(120000);
+    }
+    throw new \RuntimeException();
+}
+
+function altitudeGet(string $url, int $ms): array
 {
     if ((!str_starts_with($url, ALTITUDE_COMMUNES) && !str_starts_with($url, ALTITUDE_IGN))
         || !function_exists('curl_init')) throw new \RuntimeException();
@@ -217,18 +239,19 @@ function altitudeGet(string $url): string
     if (!curl_setopt_array($http, [
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_FOLLOWLOCATION => false, CURLOPT_MAXREDIRS => 0,
         CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_CONNECTTIMEOUT_MS => 1200, CURLOPT_TIMEOUT_MS => 3200,
+        CURLOPT_CONNECTTIMEOUT_MS => min(2100, $ms), CURLOPT_TIMEOUT_MS => $ms,
         CURLOPT_HTTPHEADER => ['Accept: application/json'], CURLOPT_USERAGENT => 'JLM-HydroPlan',
         CURLOPT_WRITEFUNCTION => static function ($handle, string $part) use (&$body): int {
             if (strlen($body) + strlen($part) > 262144) return 0;
             $body .= $part;
             return strlen($part);
         },
-    ]) || !curl_exec($http) || curl_getinfo($http, CURLINFO_RESPONSE_CODE) !== 200
-        || !preg_match('~^application/(?:geo\+)?json(?:\s*;|$)~i', (string)curl_getinfo($http, CURLINFO_CONTENT_TYPE))) {
-        throw new \RuntimeException();
-    }
-    return $body;
+    ])) throw new \RuntimeException();
+    $ok = curl_exec($http);
+    $errno = curl_errno($http);
+    if ($ok === false && !$errno) throw new \RuntimeException();
+    return [$errno, curl_getinfo($http, CURLINFO_RESPONSE_CODE),
+        (string)curl_getinfo($http, CURLINFO_CONTENT_TYPE), $body];
 }
 
 function altitudeNumber(mixed $n, float $min, float $max): bool
@@ -305,7 +328,10 @@ function altitudePage(): never
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     header('Cache-Control: private, no-store, max-age=0');
     header('Content-Type: application/json; charset=utf-8');
-    [$status, $payload] = altitudeLookup($_GET, altitudeGet(...), $_SERVER['REQUEST_METHOD'] ?? '');
+    // Deux étapes côté navigateur avec une échéance globale de 13 secondes.
+    $until = hrtime(true) + (isset($_GET['code']) ? 6.7e9 : 4.7e9);
+    $fetch = static fn(string $url): string => altitudeRetry(static fn(int $ms): array => altitudeGet($url, $ms), $until);
+    [$status, $payload] = altitudeLookup($_GET, $fetch, $_SERVER['REQUEST_METHOD'] ?? '');
     http_response_code($status);
     echo json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     exit;
