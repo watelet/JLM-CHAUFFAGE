@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-28",
   "products": [
     {
       "id": "m0",
@@ -13,7 +13,7 @@
       ],
       "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m1",
@@ -27,7 +27,7 @@
       ],
       "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m2",
@@ -41,7 +41,7 @@
       ],
       "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/E-PAC_MT_3R_PP_1service/Brochure%20commerciale/Broc_E-PAC_MT_3R_PP_1service.pdf#page=7",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m3",
@@ -55,7 +55,7 @@
       ],
       "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m4",
@@ -69,7 +69,7 @@
       ],
       "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m5",
@@ -83,7 +83,7 @@
       ],
       "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m6",
@@ -97,7 +97,7 @@
       ],
       "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "m7",
@@ -111,7 +111,7 @@
       ],
       "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o562621v272_Web-2025-BOSCH_brochure-Compress5800AWS-210x297.pdf#page=3",
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk0",
@@ -125,7 +125,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk1",
@@ -139,7 +139,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk2",
@@ -153,7 +153,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk4",
@@ -167,7 +167,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk5",
@@ -181,7 +181,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "dk6",
@@ -195,7 +195,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va0",
@@ -209,7 +209,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va1",
@@ -223,7 +223,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va2",
@@ -237,7 +237,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va3",
@@ -251,7 +251,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va4",
@@ -265,7 +265,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va5",
@@ -279,7 +279,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va6",
@@ -293,7 +293,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "va8",
@@ -307,7 +307,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "me1",
@@ -321,7 +321,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "me50",
@@ -335,7 +335,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "me60",
@@ -349,7 +349,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "me2",
@@ -363,7 +363,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "bo1",
@@ -377,7 +377,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "bo2",
@@ -391,7 +391,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg0",
@@ -400,12 +400,12 @@
       "name": "LG THERMA V · HN1639HC NK0 + HM143HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1639hc-nk0-hm143hf-ub60/",
       "kw": [
+        13,
         null,
-        null,
-        null
+        10.3
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg1",
@@ -414,12 +414,12 @@
       "name": "LG THERMA V · HN1616HC NK0 + HM161HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1616hc-nk0-hm161hf-ub60/",
       "kw": [
+        13.8,
         null,
-        null,
-        null
+        10.9
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg2",
@@ -428,12 +428,12 @@
       "name": "LG THERMA V · HN1616HY NK0 + HM091HF UB40",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/hn1616hy-nk0-hm091hf-ub40/",
       "kw": [
+        9,
         null,
-        null,
-        null
+        8
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg3",
@@ -442,12 +442,12 @@
       "name": "LG THERMA V · HN1639HC NK0 + HM163HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1639hc-nk0-hm163hf-ub60/",
       "kw": [
+        13.8,
         null,
-        null,
-        null
+        10.9
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg4",
@@ -456,12 +456,12 @@
       "name": "LG THERMA V · PHCS0 ENCXLEU + HM143HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/phcs0-encxleu-hm143hf-ub60/",
       "kw": [
+        13,
         null,
-        null,
-        null
+        10.3
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg5",
@@ -470,12 +470,12 @@
       "name": "LG THERMA V · PHCS0 ENCXLEU + HM163HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/phcs0-encxleu-hm163hf-ub60/",
       "kw": [
+        13.8,
         null,
-        null,
-        null
+        10.9
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg6",
@@ -484,12 +484,12 @@
       "name": "LG THERMA V · HN1639HY NK0 + HM073HF UB40",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/hn1639hy-nk0-hm073hf-ub40/",
       "kw": [
+        7,
         null,
-        null,
-        null
+        7
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "lg7",
@@ -498,12 +498,12 @@
       "name": "LG THERMA V · PHCS0 ENCXLEU + HM121HF UB60",
       "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/phcs0-encxleu-hm121hf-ub60/",
       "kw": [
+        11.8,
         null,
-        null,
-        null
+        9.3
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar0",
@@ -517,7 +517,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar1",
@@ -531,7 +531,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar2",
@@ -545,7 +545,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar3",
@@ -559,7 +559,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar4",
@@ -573,7 +573,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar5",
@@ -587,7 +587,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar6",
@@ -601,7 +601,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar7",
@@ -615,7 +615,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "ar8",
@@ -629,7 +629,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "at1",
@@ -643,7 +643,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "at2",
@@ -657,7 +657,7 @@
         null
       ],
       "state": "documenté",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "arch0",
@@ -671,7 +671,7 @@
         null
       ],
       "state": "archive",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "arch1",
@@ -685,7 +685,7 @@
         null
       ],
       "state": "archive",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "arch2",
@@ -699,7 +699,7 @@
         null
       ],
       "state": "archive",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "arch3",
@@ -713,7 +713,7 @@
         null
       ],
       "state": "archive",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
     },
     {
       "id": "arch4",
@@ -727,7 +727,861 @@
         null
       ],
       "state": "archive",
-      "checked": "2026-12-21"
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkedla04e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EDLA04E3V3",
+      "name": "Daikin Altherma 3 M · EDLA04E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        5.38,
+        5.3,
+        4
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkedla06e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EDLA06E3V3",
+      "name": "Daikin Altherma 3 M · EDLA06E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        6.25,
+        6.26,
+        4.91
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkedla08e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EDLA08E3V3",
+      "name": "Daikin Altherma 3 M · EDLA08E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        7.28,
+        7.3,
+        6.74
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkebla04e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EBLA04E3V3",
+      "name": "Daikin Altherma 3 M · EBLA04E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        5.38,
+        5.3,
+        4
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkebla06e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EBLA06E3V3",
+      "name": "Daikin Altherma 3 M · EBLA06E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        6.25,
+        6.26,
+        4.91
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dkebla08e3v3",
+      "brand": "Daikin",
+      "model": "Altherma 3 M · EBLA08E3V3",
+      "name": "Daikin Altherma 3 M · EBLA08E3V3",
+      "url": "https://easyspec.daikin.fr/Easyspec/2-BASE_WEB/2-altherma/Documentations/A-PAC_MT_3M_PP_Chaud_AI/Brochure%20commerciale/Broc_A-PAC_MT_3M_PP_Chaud_AI.pdf#page=7",
+      "kw": [
+        7.28,
+        7.3,
+        6.74
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dk4hm04",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX07A4V / EPSKS04AV3",
+      "name": "Daikin Altherma 4 H · EPBX07A4V / EPSKS04AV3",
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/H3-PAC_HT_4H_PP_1service/Brochure%20commerciale/Broc_H3-PAC_HT_4H_PP_1service.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        5.2
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dk4hm06",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX07A4V / EPSKS06AV3",
+      "name": "Daikin Altherma 4 H · EPBX07A4V / EPSKS06AV3",
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/H3-PAC_HT_4H_PP_1service/Brochure%20commerciale/Broc_H3-PAC_HT_4H_PP_1service.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        6.3
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dk4hm07",
+      "brand": "Daikin",
+      "model": "Altherma 4 H · EPBX07A4V / EPSKS07AV3",
+      "name": "Daikin Altherma 4 H · EPBX07A4V / EPSKS07AV3",
+      "url": "https://easyspec.daikin.fr/easyspec/altherma/Documentations/H3-PAC_HT_4H_PP_1service/Brochure%20commerciale/Broc_H3-PAC_HT_4H_PP_1service.pdf#page=4",
+      "kw": [
+        null,
+        null,
+        8.2
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "vasp4582",
+      "brand": "Vaillant",
+      "model": "aroTHERM Split plus · VWL 45/8.2 AS 230V S3",
+      "name": "Vaillant aroTHERM Split plus · VWL 45/8.2 AS 230V S3",
+      "url": "https://www.vaillant.fr/produits/arotherm-split-plus-8-2/",
+      "kw": [
+        3.45,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "vasp6582",
+      "brand": "Vaillant",
+      "model": "aroTHERM Split plus · VWL 65/8.2 AS 230V S3",
+      "name": "Vaillant aroTHERM Split plus · VWL 65/8.2 AS 230V S3",
+      "url": "https://www.vaillant.fr/produits/arotherm-split-plus-8-2/",
+      "kw": [
+        4.89,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "vasp8582",
+      "brand": "Vaillant",
+      "model": "aroTHERM Split plus · VWL 85/8.2 AS 230V S3",
+      "name": "Vaillant aroTHERM Split plus · VWL 85/8.2 AS 230V S3",
+      "url": "https://www.vaillant.fr/produits/arotherm-split-plus-8-2/",
+      "kw": [
+        6.39,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz50vmur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ50VAA + ERPX-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ50VAA + ERPX-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=111",
+      "kw": [
+        5.2,
+        4.9,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz60vmur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ60VAA + ERPX-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ60VAA + ERPX-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=111",
+      "kw": [
+        6.2,
+        5.9,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz50v200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ50VAA + ERPT20X-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ50VAA + ERPT20X-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=112",
+      "kw": [
+        5.2,
+        4.9,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz60v200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ60VAA + ERPT20X-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ60VAA + ERPT20X-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=112",
+      "kw": [
+        6.2,
+        5.9,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85vmur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85VAA + ERPX-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85VAA + ERPX-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=115",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100vmur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100VAA + ERPX-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100VAA + ERPX-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=115",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120vmur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120VAA + ERPX-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120VAA + ERPX-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=115",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85ymur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85YAA + ERPX-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85YAA + ERPX-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=116",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100ymur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100YAA + ERPX-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100YAA + ERPX-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=116",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120ymur",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120YAA + ERPX-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120YAA + ERPX-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=116",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85v200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85VAA + ERPT20X-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85VAA + ERPT20X-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=117",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100v200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100VAA + ERPT20X-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100VAA + ERPT20X-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=117",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120v200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120VAA + ERPT20X-VM6E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120VAA + ERPT20X-VM6E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=117",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85y200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85YAA + ERPT20X-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85YAA + ERPT20X-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=118",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100y200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100YAA + ERPT20X-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100YAA + ERPT20X-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=118",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120y200",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120YAA + ERPT20X-YM9E",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120YAA + ERPT20X-YM9E",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=118",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85v300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85VAA + ERPT30X-VM6EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85VAA + ERPT30X-VM6EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=119",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100v300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100VAA + ERPT30X-VM6EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100VAA + ERPT30X-VM6EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=119",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120v300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120VAA + ERPT30X-VM6EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120VAA + ERPT30X-VM6EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=119",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz85y300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ85YAA + ERPT30X-YM9EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ85YAA + ERPT30X-YM9EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=120",
+      "kw": [
+        9.5,
+        9.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz100y300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ100YAA + ERPT30X-YM9EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ100YAA + ERPT30X-YM9EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=120",
+      "kw": [
+        11.3,
+        11.1,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "mewz120y300",
+      "brand": "Mitsubishi Electric",
+      "model": "Ecodan R290 · PUZ-WZ120YAA + ERPT30X-YM9EE",
+      "name": "Mitsubishi Electric Ecodan R290 · PUZ-WZ120YAA + ERPT30X-YM9EE",
+      "url": "https://confort.mitsubishielectric.fr/sites/default/files/2025-10/ECODAN_CATALOGUE_INTERACTIF_2026_light.pdf#page=120",
+      "kw": [
+        13.4,
+        13.2,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000539",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 4 O-S · 8755000539",
+      "name": "Bosch Compress 3800i AW · 4 O-S · 8755000539",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        4,
+        null,
+        4.1
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000540",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 6 O-S · 8755000540",
+      "name": "Bosch Compress 3800i AW · 6 O-S · 8755000540",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        5.9,
+        null,
+        5.5
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000541",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 7 O-S · 8755000541",
+      "name": "Bosch Compress 3800i AW · 7 O-S · 8755000541",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        7,
+        null,
+        6.9
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000542",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 10 O-S · 8755000542",
+      "name": "Bosch Compress 3800i AW · 10 O-S · 8755000542",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        10.3,
+        null,
+        9.8
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000543",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 13 O-S · 8755000543",
+      "name": "Bosch Compress 3800i AW · 13 O-S · 8755000543",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        12.5,
+        null,
+        12.8
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000544",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 10 O-T · 8755000544",
+      "name": "Bosch Compress 3800i AW · 10 O-T · 8755000544",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        10.3,
+        null,
+        10
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "bo8755000545",
+      "brand": "Bosch",
+      "model": "Compress 3800i AW · 13 O-T · 8755000545",
+      "name": "Bosch Compress 3800i AW · 13 O-T · 8755000545",
+      "url": "https://www.bosch-homecomfort.com/ocsmedia/optimized/full/o638109v272_Compress_3800i_AW_brochure.pdf#page=11",
+      "kw": [
+        12.8,
+        null,
+        13.1
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "lghy071",
+      "brand": "LG",
+      "model": "THERMA V · HN1616HY NK0 + HM071HF UB40",
+      "name": "LG THERMA V · HN1616HY NK0 + HM071HF UB40",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-hydrosplits-standard/hn1616hy-nk0-hm071hf-ub40/",
+      "kw": [
+        7,
+        null,
+        7
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "lghc141",
+      "brand": "LG",
+      "model": "THERMA V · HN1616HC NK0 + HM141HF UB60",
+      "name": "LG THERMA V · HN1616HC NK0 + HM141HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1616hc-nk0-hm141hf-ub60/",
+      "kw": [
+        13,
+        null,
+        10.3
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "lghc121",
+      "brand": "LG",
+      "model": "THERMA V · HN1616HC NK0 + HM121HF UB60",
+      "name": "LG THERMA V · HN1616HC NK0 + HM121HF UB60",
+      "url": "https://www.lg.com/fr/business/chauffage-climatisation/solutions-tertiaires/pompes-a-chaleur-air-eau/r290-monobloc/hn1616hc-nk0-hm121hf-ub60/",
+      "kw": [
+        11.8,
+        null,
+        9.3
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "ar3301886",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 35 S Net R32 · 3301886",
+      "name": "Ariston Nimbus Plus 35 S Net R32 · 3301886",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-s-net-r32",
+      "kw": [
+        3.7,
+        null,
+        4.1
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "ar3301887",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 50 S Net R32 · 3301887",
+      "name": "Ariston Nimbus Plus 50 S Net R32 · 3301887",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-s-net-r32",
+      "kw": [
+        4.7,
+        null,
+        4.7
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "ar3301888",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 80 S Net R32 · 3301888",
+      "name": "Ariston Nimbus Plus 80 S Net R32 · 3301888",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-s-net-r32",
+      "kw": [
+        7.2,
+        null,
+        7.6
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "ar3301889",
+      "brand": "Ariston",
+      "model": "Nimbus Plus 80 S-T Net R32 · 3301889",
+      "name": "Ariston Nimbus Plus 80 S-T Net R32 · 3301889",
+      "url": "https://www.ariston.com/fr-fr/produits/chauffage/pompe-a-chaleur-air-eau/nimbus-plus-s-net-r32",
+      "kw": [
+        7.2,
+        null,
+        7.6
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atemdd5m",
+      "brand": "Atlantic",
+      "model": "Alféa Extensa M Duo 5 kW",
+      "name": "Atlantic Alféa Extensa M Duo 5 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Extensa-M",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atemdd6m",
+      "brand": "Atlantic",
+      "model": "Alféa Extensa M Duo 6 kW",
+      "name": "Atlantic Alféa Extensa M Duo 6 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Extensa-M",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atemdd8m",
+      "brand": "Atlantic",
+      "model": "Alféa Extensa M Duo 8 kW",
+      "name": "Atlantic Alféa Extensa M Duo 8 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Extensa-M",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexs9m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S 9 kW",
+      "name": "Atlantic Alféa Excellia S 9 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexs12m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S 12 kW",
+      "name": "Atlantic Alféa Excellia S 12 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexs12t",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S 12 kW Tri",
+      "name": "Atlantic Alféa Excellia S 12 kW Tri",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexs14m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S 14 kW",
+      "name": "Atlantic Alféa Excellia S 14 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexs14t",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S 14 kW Tri",
+      "name": "Atlantic Alféa Excellia S 14 kW Tri",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexd9m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S Duo 9 kW",
+      "name": "Atlantic Alféa Excellia S Duo 9 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexd12m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S Duo 12 kW",
+      "name": "Atlantic Alféa Excellia S Duo 12 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexd12t",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S Duo 12 kW Tri",
+      "name": "Atlantic Alféa Excellia S Duo 12 kW Tri",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexd14m",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S Duo 14 kW",
+      "name": "Atlantic Alféa Excellia S Duo 14 kW",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "atexd14t",
+      "brand": "Atlantic",
+      "model": "Alféa Excellia S Duo 14 kW Tri",
+      "name": "Atlantic Alféa Excellia S Duo 14 kW Tri",
+      "url": "https://www.atlantic.fr/Chauffer-le-logement/Pompe-a-chaleur/Pompe-a-chaleur-air-eau/Alfea-Excellia-S",
+      "kw": [
+        null,
+        null,
+        null
+      ],
+      "state": "documenté",
+      "checked": "2026-12-28"
     }
   ]
 }
