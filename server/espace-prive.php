@@ -216,6 +216,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.42.0','bytes'=>1136054,'prices'=>19,'sha256'=>'3246d046d0585c3919eef2e936e9aa59a8813babc7c8ab62febe1d817d38e44e'],
     ['version'=>'5.41.0','bytes'=>1116346,'prices'=>19,'sha256'=>'f2b39567f6367b2d4472845c11c803ef21432f5ceb218e53fb27226a166a247b'],
     ['version'=>'5.40.0','bytes'=>1103674,'prices'=>19,'sha256'=>'0c330d15287ba305666e8eba6965b7ba3632af3ccd7c6913c3e80fbf16dd3566'],
     ['version'=>'5.39.0','bytes'=>1096006,'prices'=>19,'sha256'=>'175e6ca86ce74715bc8a2c2a6b93858c37e28814e439571c5d52103aa3e729c8'],
@@ -505,7 +506,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0'],true)) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0'],true)) {
         [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -523,7 +524,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     [$u,$role]=editionIdentity($dir,$me);
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
         if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
-        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0'],true)) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -545,7 +546,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0'],true))) stop(403);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0'],true))) stop(403);
     [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
         ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
         : etudes($dir,$me,$_POST,$release['prices']);
@@ -974,10 +975,10 @@ function pdfBrand(string $version): string
 
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
