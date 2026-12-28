@@ -196,8 +196,8 @@ function stop(int $status): never { http_response_code($status); exit; }
 function deliver(array $config, string $email, string $url): bool
 {
     $config['recipient'] = $email;
-    $body = "Bonjour,\n\nPour confirmer votre adresse et choisir votre mot de passe HydroPlan, ouvrez ce lien personnel dans les 30 minutes.\n\n$url\n\nCe lien est à usage unique. Ne le transférez à personne. Si vous n’avez rien demandé, ignorez ce message.\n\nJLM Chauffage";
-    return \Jlm\Contact\sendMessage($config,$email,'HydroPlan - votre lien personnel',
+    $body = "Bonjour,\n\nPour confirmer votre adresse et choisir votre mot de passe KlimaProjet, ouvrez ce lien personnel dans les 30 minutes.\n\n$url\n\nCe lien est à usage unique. Ne le transférez à personne. Si vous n’avez rien demandé, ignorez ce message.\n\nJLM Chauffage";
+    return \Jlm\Contact\sendMessage($config,$email,'KlimaProjet - votre lien personnel',
         chunk_split(base64_encode($body)), ['From'=>'JLM Chauffage <'.$config['from_email'].'>',
         'MIME-Version'=>'1.0','Content-Type'=>'text/plain; charset=UTF-8','Content-Transfer-Encoding'=>'base64']);
 }
@@ -216,6 +216,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.40.0','bytes'=>1103674,'prices'=>19,'sha256'=>'0c330d15287ba305666e8eba6965b7ba3632af3ccd7c6913c3e80fbf16dd3566'],
     ['version'=>'5.39.0','bytes'=>1096006,'prices'=>19,'sha256'=>'175e6ca86ce74715bc8a2c2a6b93858c37e28814e439571c5d52103aa3e729c8'],
     ['version'=>'5.38.0','bytes'=>1027595,'prices'=>19,'sha256'=>'79e948811ee9ac59e8b107e96729b77a1fffbc7420cbd2366d5f587c69f8d8f1'],
     ['version'=>'5.37.0','bytes'=>951865,'prices'=>19,'sha256'=>'5eb063782c700972199d9129c6b6796748d612835e0ba60916e20ec7d7915485'],
@@ -408,7 +409,7 @@ function editionUpload(string $dir): never
         !is_string($file['tmp_name']??null) || !is_uploaded_file($file['tmp_name'])) stop(400);
     $content=file_get_contents($file['tmp_name']);
     if (!is_string($content) || !editionInstall($dir,$content)) stop(400);
-    jump('admin','HydroPlan '.JLM_EDITIONS[0]['version'].' est disponible dans votre espace privé.');
+    jump('admin','KlimaProjet '.JLM_EDITIONS[0]['version'].' est disponible dans votre espace privé.');
 }
 
 // L'édition multicomptes est réservée aux sessions déjà autorisées par le portail.
@@ -503,7 +504,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0'],true)) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0'],true)) {
         [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -521,7 +522,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     [$u,$role]=editionIdentity($dir,$me);
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
         if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
-        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0'],true)) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -543,7 +544,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     }
     if ($page!=='etudes') stop(404);
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0'],true))) stop(403);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0'],true))) stop(403);
     [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
         ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
         : etudes($dir,$me,$_POST,$release['prices']);
@@ -797,7 +798,7 @@ function etudeTitre(string $data, int $nbPrix): ?string
 }
 
 // La première ligne contient seulement les informations nécessaires à la liste.
-// Le JSON du dossier reste inchangé pour la reprise dans HydroPlan.
+// Le JSON du dossier reste inchangé pour la reprise dans KlimaProjet.
 function etudeLire(string $path, bool $full): array
 {
     if (is_link($path) || !is_file($path)) throw new \RuntimeException();
@@ -965,17 +966,22 @@ function etudes(string $dir, string $owner, array $post, int $nbPrix): array
 // Format fermé du générateur dossierPdf. Chaque commande est reconnue à sa
 // position exacte. Images autorisées : masques de texte et, en version
 // 5.27.0 ou ultérieure, au plus un logo RVB de dimensions fixes en première page.
+function pdfBrand(string $version): string
+{
+    return version_compare($version, '5.40.0', '>=') ? 'KlimaProjet' : 'HydroPlan';
+}
+
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
         || !(str_contains($stream, '(JLM CHAUFFAGE) Tj ET') || $custom)
-        || !str_contains($stream, '(HydroPlan '.$version.'    /    ')
+        || !str_contains($stream, '('.pdfBrand($version).' '.$version.'    /    ')
         || !str_contains($stream, '(Page '.$page.' / '.$count.') Tj ET')) return false;
 
     $token = <<<'RX'
@@ -1079,7 +1085,7 @@ function pdfDocument(array $post, string $version): ?array
     if (array_diff_key($post, array_flip(['pdf','filename','disposition','csrf']))
         || !in_array($disposition, ['inline','attachment'], true)
         || !is_string($filename) || !is_string($encoded) || strlen($encoded) > 5333336
-        || !preg_match('~\AHydroPlan-(\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)-[\p{L}\p{N}_ -]{1,60}\.pdf\z~u', $filename, $matches)
+        || !preg_match('~\A'.pdfBrand($version).'-(\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)-[\p{L}\p{N}_ -]{1,60}\.pdf\z~u', $filename, $matches)
         || $matches[1] !== $version) return null;
     $pdf = base64_decode($encoded, true);
     if ($pdf === false || strlen($pdf) > 4000000 || base64_encode($pdf) !== $encoded
@@ -1145,7 +1151,7 @@ function renderApp(string $src, string $nonce, bool $isStudio=false): never
  const home='/espace-prive.php', stamp='SESSION_STAMP';
  const close=()=>{document.body.replaceChildren();location.replace(home)};
  const leave=document.getElementById('hp-leave');
- if(leave) leave.onclick=()=>{if(confirm('Avez-vous enregistré votre projet ? Quitter HydroPlan efface le travail non enregistré.'))location.assign(home+'?p=compte')};
+ if(leave) leave.onclick=()=>{if(confirm('Avez-vous enregistré votre projet ? Quitter KlimaProjet efface le travail non enregistré.'))location.assign(home+'?p=compte')};
  let active=true, busy=false;
  for(const ev of ['pointerdown','keydown','wheel'])addEventListener(ev,()=>active=true,{passive:true});
  async function check(){
@@ -1194,7 +1200,7 @@ function registerCompany(string $dir, array $session, string $revision, array $c
 function accountCompanyCard(string $dir, string $id, array $row): string
 {
     $company=$row['applicationCompany'] ?? null;
-    // Un profil approuvé peut avoir mis à jour sa fiche depuis HydroPlan.
+    // Un profil approuvé peut avoir mis à jour sa fiche depuis KlimaProjet.
     if (($row['state'] ?? '')!=='pending' && preg_match('/^[a-f0-9]{64}$/D',$id)
         && is_file($dir.'/etudes-'.$id.'/entreprise.rgb')) {
         [$status,$record]=etudes($dir,$id,['action'=>'companyRead'],19);
@@ -1285,7 +1291,7 @@ function portal(string $dir, array $config, string $nonce): void
                     $_SESSION['confirmedRevision']=$confirmedRevision;
                     jump('attente');
                 }
-                if (digest($confirmed) === OWNER) jump('admin','Votre accès administrateur est activé. Saisissez votre mot de passe ci-dessous pour ouvrir HydroPlan et gérer les demandes.');
+                if (digest($confirmed) === OWNER) jump('admin','Votre accès administrateur est activé. Saisissez votre mot de passe ci-dessous pour ouvrir KlimaProjet et gérer les demandes.');
             }
             jump('', match ($result) {
                 'active'=>'Mot de passe enregistré. Vous pouvez vous connecter.',
@@ -1309,7 +1315,7 @@ function portal(string $dir, array $config, string $nonce): void
             if (!is_string($data) || digest($data) !== UPDATE) stop(400);
             atomic($dir.'/hydroplan-'.UPDATE.'.data', $data);
             must(software($dir) === $data);
-            jump('admin','HydroPlan 4.1 installé. Enregistrez les études ouvertes avant de changer de version.');
+            jump('admin','Logiciel 4.1 installé. Enregistrez les études ouvertes avant de changer de version.');
         }
         $ok = moderate($dir,$_SESSION,field('target'),$act,field('revision'));
         jump('admin', $ok ? 'Décision enregistrée.' : 'Décision non appliquée. Vérifiez le statut actuel.');
@@ -1349,7 +1355,7 @@ function portal(string $dir, array $config, string $nonce): void
         }
         $firm=$_SESSION['firmDraft'] ?? $pending['applicationCompany'] ?? ['email'=>strlen($confirmed)<=100 ? $confirmed : ''];
         unset($_SESSION['firmDraft']);
-        if ($state==='active') jump('', 'Accès validé. Saisissez votre mot de passe pour ouvrir HydroPlan.');
+        if ($state==='active') jump('', 'Accès validé. Saisissez votre mot de passe pour ouvrir KlimaProjet.');
         if ($state!=='pending') {
             unset($_SESSION['confirmed']);
             jump('', 'Demande indisponible. Contactez JLM Chauffage.');
@@ -1363,29 +1369,36 @@ function portal(string $dir, array $config, string $nonce): void
 ?>
 <!doctype html><html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HydroPlan · Espace privé — JLM Chauffage</title>
+<title>KlimaProjet · Espace privé — JLM Chauffage</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#15394e;background:#f1f6f8;font:16px/1.5 system-ui,sans-serif}
+:root{--ink:#001932;--blue:#0052e4;--hot:#fd521a;--cyan:#10c4e9;--sky:#b8e3fb;--line:#d6e5f1}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 85% 140px,#e0f6ff,transparent 55%),#f3f8fc;font:16px/1.5 system-ui,sans-serif}
 header,nav,.row,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-header{background:white;border-bottom:1px solid #d5e0e5;padding:16px max(5%,(100vw - 1060px)/2)}
-img{display:block;width:116px}a{color:#006898;text-underline-offset:4px}nav a{font-size:.92rem}
-main{width:min(94%,990px);margin:clamp(28px,6vh,70px) auto}section{margin:0 auto 20px;max-width:510px;background:white;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 6px 24px #12354a0a;border:1px solid #dce7eb}
-.wide{max-width:none}.eyebrow{display:flex;align-items:center;gap:9px;color:#056997;text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem}
-.eyebrow:before{content:"";width:21px;height:4px;background:#f78f34;border-radius:3px}
-h1{font-size:clamp(27px,4vw,36px);line-height:1.16;letter-spacing:-.04em;margin:14px 0}
-h2{font-size:20px}p,small{color:#495f6b}label{display:block;font-weight:600;margin:16px 0}
-input,button,.btn{font:inherit;border:1px solid #afc5ce;padding:12px;border-radius:9px}
-input{display:block;width:100%;margin-top:5px;min-width:0}button,.btn{cursor:pointer;background:#006da3;color:white;font-weight:650;text-align:center;text-decoration:none;display:inline-block;border:0;padding:12px 18px}
-button:hover,.btn:hover{background:#154963;color:white}.block{width:100%;margin:8px 0 18px}
-.ghost{background:#ebf4f8;color:#005d88;font-size:.92rem}.danger{color:#9e3325;background:#fff0ee}
-.row{border-top:1px solid #dae7ec;padding:16px 0;overflow-wrap:anywhere}.row small{display:block}
+header{background:white;border-bottom:1px solid var(--line);padding:16px max(5%,(100vw - 1060px)/2)}
+img{display:block;width:116px}a{color:#0048be;text-underline-offset:4px}nav a{font-size:.92rem}
+main{width:min(94%,990px);margin:clamp(24px,6vh,70px) auto}
+section{margin:0 auto 20px;max-width:510px;background:white;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 12px 38px #032f5910;border:1px solid var(--line);overflow-wrap:anywhere}
+.wide{max-width:none}
+.kp-brand{display:flex;align-items:center;gap:10px;padding-block:0 22px;position:relative;margin-bottom:22px}
+.kp-brand svg{width:clamp(40px,11vw,50px);height:auto;flex-shrink:0;display:block}
+.kp-brand b{display:block;font:800 clamp(25px,6vw,32px)/1.16 system-ui,sans-serif;letter-spacing:-.05em}
+.kp-brand small{display:block;color:var(--ink);font-size:clamp(11px,2.7vw,13px);line-height:1.55;letter-spacing:.02em}
+.kp-brand:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--blue) 0 8%,var(--hot) 8% 12%,var(--cyan) 12% 24%,var(--sky) 24% 100%);border-radius:3px}
+h1{font-size:clamp(26px,4vw,33px);line-height:1.16;letter-spacing:-.04em;margin:14px 0}
+h2{font-size:20px}p,small{color:#3f546c}label{display:block;font-weight:600;margin:16px 0}
+input,button,.btn{font:inherit;border:1px solid #aebfd1;padding:12px;border-radius:9px;color:inherit;max-width:100%}
+input{display:block;width:100%;margin-top:5px;min-width:0}button,.btn{cursor:pointer;background:var(--blue);color:white;font-weight:650;text-align:center;text-decoration:none;display:inline-block;border:0;padding:12px 18px}
+button:hover,.btn:hover{background:#003eac;color:white}.block{width:100%;margin:8px 0 18px}
+.ghost{background:#e8f4ff;color:#0045ac;font-size:.92rem}.danger{color:#9e3325;background:#fff0ee}.danger:hover{background:#a22c14}
+.row{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}.row small{display:block}
 .row>div{flex:1 1 340px;min-width:0}.row form{max-width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px}.row button{max-width:100%;font-size:.92rem}
-.firm{border-left:3px solid #f78f34;padding:6px 12px;margin:9px 0;background:#f5f8fa;color:#15394e;font-size:.92rem;overflow-wrap:anywhere}
-.firm span,.firm strong{display:block}.firm b{color:#495f6b;font-weight:600}.firm-empty{color:#81531c;margin-top:8px}
-.firm-form{border-top:1px solid #dae7ec;margin:18px 0;padding-top:10px}.firm-form summary{font-weight:700;cursor:pointer}
-.notice{background:#e8f4fa;border-left:4px solid #006da3;padding:14px;color:#15394e}
-aside{max-width:510px;margin:auto;font-size:.86rem;color:#48616e;padding:0 15px}
-:focus-visible{outline:3px solid #ec881e;outline-offset:3px}
+.firm{border-left:3px solid var(--cyan);padding:6px 12px;margin:9px 0;background:#f2f9ff;color:var(--ink);font-size:.92rem;overflow-wrap:anywhere}
+.firm span,.firm strong{display:block}.firm b{color:#415971;font-weight:600}.firm-empty{color:#81531c;margin-top:8px}
+.firm-form{border-top:1px solid var(--line);margin:18px 0;padding-top:10px}summary{font-weight:700;cursor:pointer}
+.notice{background:#ecf7ff;border-left:4px solid var(--blue);padding:14px;color:var(--ink)}
+aside{max-width:510px;margin:auto;font-size:.86rem;color:#425b74;padding:0 15px}
+:focus-visible{outline:3px solid #0052e4;outline-offset:3px}
 </style></head>
 <body><header><a href="/"><img src="/assets/logo-jlm.png" alt="JLM Chauffage"></a><nav>
 <?php if ($me): ?>
@@ -1394,7 +1407,7 @@ aside{max-width:510px;margin:auto;font-size:.86rem;color:#48616e;padding:0 15px}
 <form method="post"><?=$input?><button class="ghost" name="action" value="logout">Déconnexion</button></form>
 <?php else: ?><a href="/">Retour au site</a><?php endif ?>
 </nav></header><main><section class="<?=$admin?'wide':''?>">
-<div class="eyebrow">HydroPlan · Espace privé</div>
+<div class="kp-brand"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 219 205"><path fill="#0052E4" d="M0 0 H68 V65 L136 0 H205 L142 62 C114 89 92 90 67 99 C36 110 16 136 0 182 Z"/><path fill="#FD521A" d="M1 205 C21 159 45 131 82 116 C99 109 112 103 124 92 L219 205 H131 L70 133 V205 Z"/></svg><div><b>KlimaProjet</b><small>Chauffage et climatisation</small></div></div>
 <?php if ($note): ?><p class="notice" role="status"><?=esc($note)?></p><?php endif ?>
 <?php if ($page === 'activation'): ?>
 <h1>Choisir mon mot de passe</h1>
@@ -1417,10 +1430,10 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <?php elseif ($waiting): ?>
 <h1>Validation en attente</h1>
 <p>Votre adresse <strong><?=esc($confirmed)?></strong> est confirmée et votre mot de passe est enregistré.</p>
-<p>L’administrateur HydroPlan doit autoriser cette adresse. Après son accord, utilisez le même mot de passe.</p>
+<p>L’administrateur KlimaProjet doit autoriser cette adresse. Après son accord, utilisez le même mot de passe.</p>
 <details class="firm-form" <?=empty($pending['applicationCompany']) || isset($firm['logo']) && $firm!==$pending['applicationCompany'] ? 'open' : ''?>>
 <summary><?=empty($pending['applicationCompany'])?'Identifier mon entreprise':'Modifier mon entreprise'?></summary>
-<p>Ces coordonnées permettent à l’administrateur d’identifier votre entreprise avant validation. Elles prérempliront votre fiche HydroPlan.</p>
+<p>Ces coordonnées permettent à l’administrateur d’identifier votre entreprise avant validation. Elles prérempliront votre fiche KlimaProjet.</p>
 <form method="post" action="?p=attente"><?=$input?><input type="hidden" name="revision" value="<?=esc($pending['revision'])?>">
 <label>Nom de l’entreprise<input name="firm_name" autocomplete="organization" required maxlength="64" value="<?=esc($firm['name']??'')?>"></label>
 <label>Adresse complète, code postal et ville<input name="firm_address" autocomplete="street-address" required maxlength="115" value="<?=esc($firm['address']??'')?>"></label>
@@ -1436,8 +1449,8 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <form method="post"><?=$input?><label>Adresse e-mail<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
 <button class="block" name="action" value="mail">Recevoir mon lien</button></form><a href="<?=$url?>">Retour à la connexion</a>
 <?php elseif (!$me): ?>
-<h1><?=$page==='admin'?'Accès administrateur':'Connexion à HydroPlan'?></h1>
-<p><?=$page==='admin'?'Utilisez l’adresse administrateur désignée. Pour sa première connexion, choisissez « Demander un accès » avec cette adresse.':'Créez vos schémas de chauffage et reprenez vos études enregistrées.'?></p>
+<h1><?=$page==='admin'?'Accès administrateur':'Connexion à KlimaProjet'?></h1>
+<p><?=$page==='admin'?'Utilisez l’adresse administrateur désignée. Pour sa première connexion, choisissez « Demander un accès » avec cette adresse.':'Retrouvez vos études de chauffage et de climatisation, vos schémas et vos devis.'?></p>
 <form method="post" id="hp-login"><?=$input?>
 <label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="254" value="<?=esc($page==='admin' && digest($confirmed)!==OWNER ? '' : $confirmed)?>"></label>
 <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
@@ -1449,13 +1462,13 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <h1>Accès au logiciel</h1>
 <p>Vous êtes connecté en tant qu’administrateur. Vérifiez la fiche entreprise avant d’autoriser une demande. L’ajout de PDF communs est un droit distinct. Vous seul pouvez modifier, remplacer ou supprimer ces PDF. Un changement de droit impose une nouvelle connexion.</p>
 <?php if ($ready): ?>
-<a class="btn" href="?p=logiciel">Ouvrir HydroPlan</a>
+<a class="btn" href="?p=logiciel">Ouvrir KlimaProjet</a>
 <p>Version <?=esc($edition['version']??'4.1')?> · Accès par votre compte JLM</p>
 <?php else: ?><p class="notice">Installation en attente.</p><?php endif ?>
 <?php if (($edition['sha256']??null)!==JLM_EDITIONS[0]['sha256']): ?>
-<details><summary>Publier HydroPlan <?=esc(JLM_EDITIONS[0]['version'])?></summary>
+<details><summary>Publier KlimaProjet <?=esc(JLM_EDITIONS[0]['version'])?></summary>
 <form method="post" enctype="multipart/form-data"><?=$input?>
-<label>Fichier validé · HydroPlan-JLM-<?=esc(JLM_EDITIONS[0]['version'])?>.html<input type="file" name="app" accept=".html" required></label>
+<label>Fichier validé · KlimaProjet-JLM-<?=esc(JLM_EDITIONS[0]['version'])?>.html<input type="file" name="app" accept=".html" required></label>
 <button name="action" value="publier">Installer la version validée</button></form></details>
 <?php endif ?>
 <?php foreach (['pending'=>'En attente','active'=>'Autorisés','suspended'=>'Suspendus ou refusés'] as $s=>$label):
@@ -1478,13 +1491,13 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <?php else: ?><button name="action" value="resume">Réactiver</button><?php endif ?>
 </form></div><?php endforeach; endforeach ?>
 <?php else: ?>
-<h1>Mon espace HydroPlan</h1>
+<h1>Mon espace KlimaProjet</h1>
 <?php $myRow=db($dir,static fn($d) => current($d,$_SESSION)===$me ? $d['users'][$me] : null); ?>
 <?php if ($myRow): ?><h2>Mon entreprise</h2><?=accountCompanyCard($dir,$me,$myRow)?><?php endif ?>
-<?php if ($edition): ?><p>HydroPlan <?=esc($edition['version'])?> · Vérifiez la sauvegarde dans « Mes dossiers » avant de quitter. Une copie locale est disponible dans « Fichier ».</p>
+<?php if ($edition): ?><p>KlimaProjet <?=esc($edition['version'])?> · Vérifiez la sauvegarde dans « Mes dossiers » avant de quitter. Une copie locale est disponible dans « Fichier ».</p>
 <?php else: ?><p>Enregistrez votre projet sur votre appareil avant de quitter. Utilisez ensuite « Ouvrir » pour reprendre votre fichier JSON.</p><?php endif ?>
 <p>La session expire après 30 minutes d’inactivité ou 8 heures de connexion.</p>
-<?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir HydroPlan</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
+<?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir KlimaProjet</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
 <?php endif ?>
 </section>
 <aside>JLM Chauffage utilise votre adresse e-mail et les coordonnées de votre entreprise pour examiner les demandes et gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Vos dossiers sont accessibles à vous et à l’administrateur JLM. Les autres utilisateurs ne peuvent pas les consulter.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></aside></main>
