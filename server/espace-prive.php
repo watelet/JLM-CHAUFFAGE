@@ -216,6 +216,7 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.46.9','bytes'=>2056659,'prices'=>19,'sha256'=>'8f28fbf2f62fd9bd3a435752d248f0c64048b030f6e4c68385129d60aa38a505'],
     ['version'=>'5.46.8','bytes'=>1936694,'prices'=>19,'sha256'=>'03ea20164252cfc0c22d02012a5ab20735e21a145b21d718569870ccfefbf63f'],
     ['version'=>'5.46.7','bytes'=>1927481,'prices'=>19,'sha256'=>'510471f07ea61fbb8d1156bc47cce0857708c44d40759a95717de5b612417f16'],
     ['version'=>'5.46.6','bytes'=>1831047,'prices'=>19,'sha256'=>'c29a70e34a2856f6df19e18fa1ac60a764374c0dde5dee4f389327ab2eaa5165'],
@@ -578,7 +579,7 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8'],true)) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8','5.46.9'],true)) {
         [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
@@ -604,7 +605,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     [$u,$role]=editionIdentity($dir,$me);
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
         if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
-        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8'],true)) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8','5.46.9'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -634,7 +635,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
         exit;
     }
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8'],true))) stop(403);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8','5.46.9'],true))) stop(403);
     [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
         ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
         : etudes($dir,$me,$_POST,$release['prices']);
@@ -1063,10 +1064,10 @@ function pdfBrand(string $version): string
 
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8','5.46.9'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4','5.46.5','5.46.6','5.46.7','5.46.8','5.46.9'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
@@ -1084,6 +1085,8 @@ RX;
 ~\Gq (\d{1,3}(?:\.\d{1,6})?) 0 0 (\d{1,3}(?:\.\d{1,6})?) (\d{1,3}(?:\.\d{1,6})?) (\d{1,3}(?:\.\d{1,6})?) cm\nBI /W 288 /H 96 /CS /RGB /BPC 8 /F /AHx ID\n([0-9a-f]++)>\nEI\nQ\n~
 RX;
     $allowLogo = $profile && $page === 1;
+    $allowCover = $page === 1 && $version === '5.46.9';
+    $coverPrefix = "q 595.28 0 0 297.64 0 480.25 cm\nBI ";
     $i = 0;
     $n = strlen($stream);
     while ($i < $n) {
@@ -1102,6 +1105,15 @@ RX;
             if (substr($stream, $i, 7) !== ') Tj ET') return false;
             $i += 7;
             if ($i >= $n || !str_contains(" \n", $stream[$i])) return false;
+            continue;
+        }
+        if ($allowCover && $stream[$i] === 'q' && substr($stream, $i, strlen($coverPrefix)) === $coverPrefix) {
+            // SHA-256 de la commande intégrale, matrice et saut de ligne final inclus.
+            $bytes = 183523;
+            if ($n - $i < $bytes || !hash_equals('81e3e6c311b4b8fdaadaecc4563c3736b113f00ac136fbcad80143320a690689',
+                hash('sha256', substr($stream, $i, $bytes)))) return false;
+            $allowCover = false;
+            $i += $bytes;
             continue;
         }
         if ($allowLogo && $stream[$i] === 'q' && preg_match($logo, $stream, $matches, 0, $i) === 1) {
