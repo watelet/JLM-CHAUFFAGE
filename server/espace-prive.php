@@ -216,6 +216,9 @@ function software(string $dir): ?string
 // La première édition approuvée ET installée gagne. La version précédente
 // demeure utilisable pendant la préparation de la suivante.
 const JLM_EDITIONS = [
+    ['version'=>'5.46.4','bytes'=>2076188,'prices'=>19,'sha256'=>'5504545806f4e0e900cddeab62c4e8cd8017247ba9f40a8394456c0bc84ca0e3'],
+    ['version'=>'5.46.3','bytes'=>2054199,'prices'=>19,'sha256'=>'cdecfa1e5cbd883a2c9044cf915a0f845444ec6361ebcb5056354e4eab23a323'],
+    ['version'=>'5.46.2','bytes'=>2005273,'prices'=>19,'sha256'=>'30ed608953d8a4bd20a0b5ba68ee5050326183542ac15765acf6be37ff9e386a'],
     ['version'=>'5.46.1','bytes'=>1681654,'prices'=>19,'sha256'=>'c75a4fb5779a24e6ea2ab5792125fe9fbd0d5f55030f11c4fab2b933a21c790c'],
     ['version'=>'5.46.0','bytes'=>1665482,'prices'=>19,'sha256'=>'aa5bca2b37c1837ff3926da688415deb3498e75289f4771f0563e82e828eb28b'],
     ['version'=>'5.45.5','bytes'=>1631111,'prices'=>19,'sha256'=>'195c098e7b9323ced8563c062e2b9d701722b27bac25cb105a06d9f25070375a'],
@@ -292,7 +295,7 @@ function altitudeGet(string $url, int $ms): array
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_FOLLOWLOCATION => false, CURLOPT_MAXREDIRS => 0,
         CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_CONNECTTIMEOUT_MS => min(2100, $ms), CURLOPT_TIMEOUT_MS => $ms,
-        CURLOPT_HTTPHEADER => ['Accept: application/json'], CURLOPT_USERAGENT => 'JLM-HydroPlan',
+        CURLOPT_HTTPHEADER => ['Accept: application/json'], CURLOPT_USERAGENT => 'KlimaProjet',
         CURLOPT_WRITEFUNCTION => static function ($handle, string $part) use (&$body): int {
             if (strlen($body) + strlen($part) > 262144) return 0;
             $body .= $part;
@@ -442,6 +445,62 @@ function editionIdentity(string $dir, string $me): array
     return [$u,$role];
 }
 
+// Les paramètres sont privés et indépendants des coordonnées comme des dossiers.
+// Le compte est toujours celui de la session, y compris en consultation croisée.
+function validSettings563(string $data): bool
+{
+    if (strlen($data)>24000) return false;
+    $p=json_decode($data,false,6);
+    if (!is_object($p) || count((array)$p)!==2 || !is_object($p->brands??null)
+        || count((array)$p->brands)!==3 || !is_object($p->rates??null) || count((array)$p->rates)>180) return false;
+    $air=['','Daikin','Mitsubishi Electric','Hitachi'];
+    $water=array_merge($air,['Vaillant','Atlantic','Panasonic','Bosch','LG']);
+    foreach (['air'=>$air,'water'=>$water,'hybrid'=>$water] as $k=>$allowed) {
+        if (!in_array($p->brands->$k??null,$allowed,true)) return false;
+    }
+    foreach ($p->rates as $key=>$v) {
+        if (!is_string($key) || !str_starts_with($key,'D55/') || strlen($key)>240
+            || !(is_int($v)||is_float($v)) || !is_finite($v) || $v<0 || $v>95 || abs($v*100-round($v*100))>1e-7) return false;
+        $pair=json_decode(substr($key,4),false,3);
+        if (!is_array($pair) || count($pair)!==2 || $key!=='D55/'.json_encode($pair,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) return false;
+        foreach ($pair as $text) {
+            if (!is_string($text) || trim($text)==='' || preg_match('/[<>\p{C}]/u',$text)!==0) return false;
+        }
+    }
+    return true;
+}
+
+function settings563(string $dir,string $me,array $post): array
+{
+    $fail=static fn(int $code)=>[$code,['error'=>$code]];
+    if (!preg_match('/^[a-f0-9]{64}$/D',$me)) return $fail(403);
+    $write=($post['action']??null)==='prefsSave';
+    $fields=['action','revision','csrf'];
+    if ($write) $fields[]='data';
+    if (array_diff_key($post,array_flip($fields)) || (!$write && ($post['action']??null)!=='prefsRead')) return $fail(400);
+    if ($write && (!is_string($post['revision']??null) || !preg_match('/^(0|[1-9][0-9]{0,14})$/D',$post['revision'])
+        || !is_string($post['data']??null) || !validSettings563($post['data']))) return $fail(400);
+    $folder=$dir.'/etudes-'.$me;
+    try {
+        if (is_link($folder) || (!is_dir($folder) && !@mkdir($folder,0700) && !is_dir($folder)) || is_link($folder.'/lock')) return $fail(503);
+        $lock=fopen($folder.'/lock','c+');
+        if (!$lock) return $fail(503);
+        try {
+            if (!flock($lock,$write?LOCK_EX:LOCK_SH)) return $fail(503);
+            $path=$folder.'/preferences.kp';
+            clearstatcache(true,$path);
+            if (is_link($path)) return $fail(503);
+            $row=file_exists($path)?etudeLire($path,true):null;
+            if ($row!==null && ($row['title']!=='Paramètres' || !validSettings563($row['data']))) return $fail(503);
+            $rev=$row['rev']??0;
+            if (!$write) return [200,['rev'=>$rev,'data'=>$row['data']??null]];
+            if ($post['revision']!==(string)$rev) return $fail(409);
+            etudeEcrire($path,['rev'=>$rev+1,'title'=>'Paramètres','updated'=>gmdate('c')],$post['data']);
+            return [200,['rev'=>$rev+1]];
+        } finally {fclose($lock);}
+    } catch (\Throwable $e) {return $fail(503);}
+}
+
 function companyAccount(string $dir, string $me, array $u, int $prices): array
 {
     [$status,$company]=etudes($dir,$me,['action'=>'companyRead'],$prices);
@@ -515,12 +574,20 @@ function editionServe(string $dir, string $me, string $nonce, array $release): n
     $pos=strpos($src,'<head>');
     must($pos!==false);
     $src=substr_replace($src,'<meta name="hp-account" content="'.esc($email).'"><meta name="hp-library" content="'.$role.'">',$pos+6,0);
-    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1'],true)) {
+    if (in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4'],true)) {
         [$status,$company]=companyAccount($dir,$me,$u,$release['prices']);
         $end=strpos($src,'</head>',$pos+6);
         if ($status===200 && $end!==false) {
             // Le logo peut être long. Conserver charset en début de document.
             $tag='<meta name="hp-company" content="'.esc(json_encode($company,JSON_THROW_ON_ERROR)).'">';
+            $src=substr_replace($src,$tag,$end,0);
+        }
+    }
+    if (version_compare($release['version'],'5.46.3','>=')) {
+        [$code,$prefs]=settings563($dir,$me,['action'=>'prefsRead']);
+        $end=strpos($src,'</head>',$pos+6);
+        if ($code===200 && $end!==false) {
+            $tag='<meta name="kp-settings" content="'.esc(json_encode($prefs,JSON_THROW_ON_ERROR)).'">';
             $src=substr_replace($src,$tag,$end,0);
         }
     }
@@ -533,7 +600,7 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
     [$u,$role]=editionIdentity($dir,$me);
     if ($page==='etudes' && in_array(field('action'), ['docList','docRead','docEdit','docShare','docUpload','docRemove'], true)) {
         if (field('action')==='docShare' && version_compare($release['version'],'5.33.0','<')) stop(403);
-        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1'],true)) stop(403);
+        if (!in_array($release['version'],['5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4'],true)) stop(403);
         if (strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='multipart/form-data') stop(415);
         if ((int)($_SERVER['CONTENT_LENGTH']??0)>1700000) stop(413);
         $_SESSION['last']=time();
@@ -554,8 +621,16 @@ function editionPost(string $dir, string $me, string $page, array $release): nev
         exit;
     }
     if ($page!=='etudes') stop(404);
+    if (in_array($_POST['action']??null,['prefsRead','prefsSave'],true)) {
+        if (version_compare($release['version'],'5.46.3','<')) stop(403);
+        [$status,$payload]=settings563($dir,$me,$_POST);
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload,JSON_THROW_ON_ERROR);
+        exit;
+    }
     if (in_array($_POST['action'] ?? null,['companyRead','companySave'],true)
-        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1'],true))) stop(403);
+        && (!in_array($release['version'],['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4'],true))) stop(403);
     [$status,$payload]=version_compare($release['version'],'5.33.0','>=')
         ? editionStudies($dir,$me,$u,$_POST,$release['prices'])
         : etudes($dir,$me,$_POST,$release['prices']);
@@ -984,10 +1059,10 @@ function pdfBrand(string $version): string
 
 function pdfDrawing(string $stream, int $page, int $count, string $version): bool
 {
-    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1'],true);
+    $profile = in_array($version,['5.27.0','5.28.0','5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4'],true);
     // Le nom varie selon la fiche. Reconnaître le filet orange et les
     // positions A4 autorisées du pied personnalisé de la version 5.29.
-    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1'],true)
+    $custom = in_array($version,['5.29.0','5.30.0','5.31.0','5.32.0','5.33.0','5.34.0','5.35.0','5.35.1','5.36.0','5.37.0','5.38.0','5.39.0','5.40.0','5.41.0','5.42.0','5.43.0','5.44.0','5.45.0','5.45.1','5.45.2','5.45.4','5.45.5','5.46.0','5.46.1','5.46.2','5.46.3','5.46.4'],true)
         ? preg_match('/\n1 0\.6 0\.118 rg 36 (?:46\.89|52\.89|56\.39) 31 2 re f\n/', $stream) === 1
         : ($profile && str_contains($stream, '(Entreprise) Tj ET'));
     if (!str_ends_with($stream, "\n")
@@ -1131,7 +1206,7 @@ function pricePage(string $source, string $index): never
     $c = curl_init($url);
     $text = '';
     curl_setopt_array($c, [CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,
-        CURLOPT_CONNECTTIMEOUT=>2,CURLOPT_TIMEOUT=>4,CURLOPT_USERAGENT=>'JLM-HydroPlan',CURLOPT_ENCODING=>'',
+        CURLOPT_CONNECTTIMEOUT=>2,CURLOPT_TIMEOUT=>4,CURLOPT_USERAGENT=>'KlimaProjet',CURLOPT_ENCODING=>'',
         CURLOPT_WRITEFUNCTION=>static function ($handle,$part) use (&$text) {
             if (strlen($text)+strlen($part)>3500000) return 0;
             $text.=$part;
@@ -1273,7 +1348,7 @@ function portal(string $dir, array $config, string $nonce): void
                 $_SESSION = ['csrf'=>nowId(),'confirmed'=>$email,'confirmedRevision'=>$u['revision'],'confirmedUntil'=>time()+1800];
                 jump('attente');
             }
-            if ($u['state'] !== 'active') jump('', 'Cet accès a été désactivé. Contactez JLM Chauffage.');
+            if ($u['state'] !== 'active') jump('', 'Cet accès a été désactivé. Contactez l’administrateur.');
             must(session_regenerate_id(true));
             $_SESSION = ['id'=>digest($email),'revision'=>$u['revision'],'csrf'=>nowId(),'birth'=>time(),'last'=>time()];
             if ($page==='logiciel') jump('logiciel');
@@ -1369,7 +1444,7 @@ function portal(string $dir, array $config, string $nonce): void
         if ($state==='active') jump('', 'Accès validé. Saisissez votre mot de passe pour ouvrir KlimaProjet.');
         if ($state!=='pending') {
             unset($_SESSION['confirmed']);
-            jump('', 'Demande indisponible. Contactez JLM Chauffage.');
+            jump('', 'Demande indisponible. Contactez l’administrateur.');
         }
     }
     $note = $_SESSION['note'] ?? '';
@@ -1380,7 +1455,7 @@ function portal(string $dir, array $config, string $nonce): void
 ?>
 <!doctype html><html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KlimaProjet · Espace privé — JLM Chauffage</title>
+<title>KlimaProjet · Espace privé</title>
 <style>
 :root{--ink:#001932;--blue:#0052e4;--hot:#fd521a;--cyan:#10c4e9;--sky:#b8e3fb;--line:#d6e5f1}
 *{box-sizing:border-box}
@@ -1411,12 +1486,12 @@ button:hover,.btn:hover{background:#003eac;color:white}.block{width:100%;margin:
 aside{max-width:510px;margin:auto;font-size:.86rem;color:#425b74;padding:0 15px}
 :focus-visible{outline:3px solid #0052e4;outline-offset:3px}
 </style></head>
-<body><header><a href="/"><img src="/assets/logo-jlm.png" alt="JLM Chauffage"></a><nav>
+<body><header><a href="/" class="ghost btn">Retour au site</a><nav>
 <?php if ($me): ?>
-<?php if ($me === OWNER): ?><a href="?p=admin">Utilisateurs</a><a href="/admin/">Administration JLM</a><?php endif ?>
+<?php if ($me === OWNER): ?><a href="?p=admin">Utilisateurs</a><a href="/admin/">Administration du site</a><?php endif ?>
 <a href="?p=compte">Mon espace</a>
 <form method="post"><?=$input?><button class="ghost" name="action" value="logout">Déconnexion</button></form>
-<?php else: ?><a href="/">Retour au site</a><?php endif ?>
+<?php endif ?>
 </nav></header><main><section class="<?=$admin?'wide':''?>">
 <div class="kp-brand"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 219 205"><path fill="#0052E4" d="M0 0 H68 V65 L136 0 H205 L142 62 C114 89 92 90 67 99 C36 110 16 136 0 182 Z"/><path fill="#FD521A" d="M1 205 C21 159 45 131 82 116 C99 109 112 103 124 92 L219 205 H131 L70 133 V205 Z"/></svg><div><b>KlimaProjet</b><small>Chauffage et climatisation</small></div></div>
 <?php if ($note): ?><p class="notice" role="status"><?=esc($note)?></p><?php endif ?>
@@ -1474,12 +1549,12 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <p>Vous êtes connecté en tant qu’administrateur. Vérifiez la fiche entreprise avant d’autoriser une demande. L’ajout de PDF communs est un droit distinct. Vous seul pouvez modifier, remplacer ou supprimer ces PDF. Un changement de droit impose une nouvelle connexion.</p>
 <?php if ($ready): ?>
 <a class="btn" href="?p=logiciel">Ouvrir KlimaProjet</a>
-<p>Version <?=esc($edition['version']??'4.1')?> · Accès par votre compte JLM</p>
+<p>Version <?=esc($edition['version']??'4.1')?> · Accès par votre compte</p>
 <?php else: ?><p class="notice">Installation en attente.</p><?php endif ?>
 <?php if (($edition['sha256']??null)!==JLM_EDITIONS[0]['sha256']): ?>
 <details><summary>Publier KlimaProjet <?=esc(JLM_EDITIONS[0]['version'])?></summary>
 <form method="post" enctype="multipart/form-data"><?=$input?>
-<label>Fichier validé · KlimaProjet-JLM-<?=esc(JLM_EDITIONS[0]['version'])?>.html<input type="file" name="app" accept=".html" required></label>
+<label>Fichier validé · KlimaProjet <?=esc(JLM_EDITIONS[0]['version'])?> (HTML)<input type="file" name="app" accept=".html" required></label>
 <button name="action" value="publier">Installer la version validée</button></form></details>
 <?php endif ?>
 <?php foreach (['pending'=>'En attente','active'=>'Autorisés','suspended'=>'Suspendus ou refusés'] as $s=>$label):
@@ -1511,7 +1586,7 @@ b.setCustomValidity(b.value!==a.value?'Saisissez deux fois le même mot de passe
 <?php if ($ready): ?><a class="btn block" href="?p=logiciel">Ouvrir KlimaProjet</a><?php else: ?><p class="notice">Installation en attente. Contactez l’administrateur.</p><?php endif ?>
 <?php endif ?>
 </section>
-<aside>JLM Chauffage utilise votre adresse e-mail et les coordonnées de votre entreprise pour examiner les demandes et gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Vos dossiers sont accessibles à vous et à l’administrateur JLM. Les autres utilisateurs ne peuvent pas les consulter.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></aside></main>
+<aside><details><summary>Confidentialité et gestion des accès</summary><p>JLM Chauffage utilise votre adresse e-mail et les coordonnées de votre entreprise pour examiner les demandes et gérer les accès. Les demandes en attente expirent après 30 jours. <?php if ($edition): ?>Vos dossiers sont accessibles à vous et à l’administrateur. Les autres utilisateurs ne peuvent pas les consulter.<?php else: ?>Les projets restent sur votre appareil.<?php endif ?> <a href="/mentions-legales">Informations et droits</a></p></details></aside></main>
 <script nonce="<?=$nonce?>">addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script>
 </body></html>
 <?php
@@ -1547,5 +1622,5 @@ function start(): void
 
 if (PHP_SAPI !== 'cli') {
     try { start(); }
-    catch (\Throwable $e) { http_response_code(503); echo 'Service temporairement indisponible. Réessayez plus tard ou contactez JLM Chauffage.'; }
+    catch (\Throwable $e) { http_response_code(503); echo 'Service temporairement indisponible. Réessayez plus tard ou contactez l’administrateur.'; }
 }

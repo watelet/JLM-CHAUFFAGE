@@ -6,8 +6,8 @@ import { canPublishCommit, connectionOptions, validateConfig, scopedSftpClient, 
 
 const env=process.env, destination=publicDirectory+'/espace-prive.php';
 const hash=data=>createHash('sha256').update(data).digest('hex');
-const previous='a89f361ca50aa6fb2cfac9f5e7b27ead57081f1d7b0849edbe7b6885b2d5cca4';
-const permitted='53a4544f711b91133c5889d4555daa6e1362fcdae84b59c510f0dcc350ae3dc7';
+const previous='53a4544f711b91133c5889d4555daa6e1362fcdae84b59c510f0dcc350ae3dc7';
+const permitted='7166bfbb2745d913de6a8dcac09eb3f02f99c3d243e8a53cf98c274f39d1beb1';
 let original;
 let client, installed=false, phase='configuration', backup;
 try {
@@ -15,7 +15,7 @@ try {
   if(!await canPublishCommit(env)) throw Error();
   const data=await readFile('server/espace-prive.php');
   if(hash(data)!==permitted) throw Error();
-  client=scopedSftpClient(new Client('hydroplan'), config.sftpRoot??publicDirectory);
+  client=scopedSftpClient(new Client('klimaprojet'), config.sftpRoot??publicDirectory);
   phase='identification';
   await client.connect(connectionOptions(env));
   await assertExistingPublicSite(client);
@@ -58,7 +58,7 @@ try {
     if(hash(await client.get(destination))!==original) throw Error('Restauration à contrôler');
     console.log('Portail précédent restauré et vérifié.');
   }
-  console.error('Installation HydroPlan interrompue pendant la phase',phase);
+  console.error('Installation KlimaProjet interrompue pendant la phase',phase);
   process.exitCode=1;
 } finally {
   if(client) await client.end().catch(()=>{});
